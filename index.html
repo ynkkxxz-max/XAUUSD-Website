@@ -88,7 +88,7 @@
 
       -moz-osx-font-smoothing: grayscale;
 
-      background-color: #06090F;
+      background-color: #04060B;
 
       color: var(--text);
 
@@ -102,23 +102,19 @@
 
       background-image: 
 
-        /* 1. Cyber Ambient Neon Lights */
+        /* Deep Space Neural Mesh Ambient Glows */
 
-        radial-gradient(circle at 15% 0%, rgba(0, 240, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 12% 18%, rgba(0, 229, 255, 0.08) 0%, transparent 42%),
 
-        radial-gradient(circle at 85% 15%, rgba(0, 230, 118, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 86% 24%, rgba(255, 51, 102, 0.07) 0%, transparent 40%),
 
-        radial-gradient(circle at 50% 60%, rgba(41, 121, 255, 0.06) 0%, transparent 55%),
+        radial-gradient(circle at 82% 82%, rgba(255, 51, 102, 0.06) 0%, transparent 45%),
 
-        radial-gradient(circle at 85% 95%, rgba(255, 179, 0, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 22% 85%, rgba(0, 180, 255, 0.06) 0%, transparent 45%),
 
-        /* 2. Cyberpunk Matrix Micro-Grid Lines */
+        radial-gradient(circle at 50% 50%, rgba(10, 16, 30, 0.65) 0%, #04060B 100%);
 
-        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-
-        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-
-      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      background-size: 100% 100%;
 
       background-attachment: fixed;
 
@@ -168,9 +164,9 @@
 
 
 
-    /* Ambient Candlestick Animated Cyber Background Canvas */
+    /* Neural Constellation Mesh Animated Background Canvas */
 
-    #candlestickBgCanvas {
+    #neuralBgCanvas {
 
       position: fixed;
 
@@ -186,13 +182,13 @@
 
       z-index: 0;
 
-      opacity: 0.35; /* Crisp, beautifully visible institutional background for all screens */
+      opacity: 1;
 
     }
 
 
 
-    /* Ambient scanline texture for true Hollywood terminal aesthetic */
+    /* Subtle vignette so foreground terminal cards pop cleanly */
 
     body::before {
 
@@ -208,7 +204,7 @@
 
       height: 100vh;
 
-      background: radial-gradient(ellipse at center, transparent 0%, rgba(2, 4, 8, 0.6) 100%);
+      background: radial-gradient(ellipse at center, rgba(4, 6, 11, 0.15) 0%, rgba(2, 4, 8, 0.52) 100%);
 
       pointer-events: none;
 
@@ -218,7 +214,7 @@
 
 
 
-    body > *:not(#candlestickBgCanvas) {
+    body > *:not(#neuralBgCanvas) {
 
       position: relative;
 
@@ -6345,9 +6341,9 @@
 
 
 
-    <!-- Ambient Cyber Candlestick Chart Motion Canvas -->
+    <!-- Neural Constellation Mesh Motion Canvas -->
 
-    <canvas id="candlestickBgCanvas"></canvas>
+    <canvas id="neuralBgCanvas"></canvas>
 
 
 
@@ -14125,9 +14121,9 @@
 
 
 
-    function initCandlestickMotionBackground() {
+    function initNeuralMeshBackground() {
 
-      const canvas = document.getElementById('candlestickBgCanvas');
+      const canvas = document.getElementById('neuralBgCanvas');
 
       if (!canvas) return;
 
@@ -14137,259 +14133,251 @@
 
 
 
-      let width = canvas.width = window.innerWidth;
+      let width = window.innerWidth;
 
-      let height = canvas.height = window.innerHeight;
+      let height = window.innerHeight;
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let particles = [];
+
+      let maxDist = 145;
+
+      const mouse = { x: null, y: null, radius: 150 };
 
 
 
-      // CPI Volatility & Institutional SMC Wave Patterns
+      const palette = [
 
-      // Cycle A: Explosive CPI Swings matching original setup (8 large swings, 14 candles)
+        { r: 0, g: 229, b: 255, weight: 0.54 },   // Cyan
 
-      const patternA = [
+        { r: 255, g: 51, b: 102, weight: 0.32 },  // Crimson Rose
 
-        { isBull: true,  topY: 0.74, botY: 0.94, wickTop: 0.68, wickBot: 0.98 }, // 1. Surge up from bottom
+        { r: 226, g: 232, b: 240, weight: 0.09 }, // Crisp Starlight
 
-        { isBull: false, topY: 0.76, botY: 0.92, wickTop: 0.72, wickBot: 0.96 }, // 2. Pullback down
-
-        { isBull: true,  topY: 0.60, botY: 0.84, wickTop: 0.54, wickBot: 0.88 }, // 3. Push up
-
-        { isBull: false, topY: 0.64, botY: 0.80, wickTop: 0.58, wickBot: 0.85 }, // 4. Dip down
-
-        { isBull: true,  topY: 0.44, botY: 0.70, wickTop: 0.38, wickBot: 0.75 }, // 5. Pre-CPI rally
-
-        { isBull: false, topY: 0.48, botY: 0.66, wickTop: 0.42, wickBot: 0.72 }, // 6. Trap retrace
-
-        { isBull: true,  topY: 0.06, botY: 0.68, wickTop: 0.02, wickBot: 0.74 }, // 7. 💥 MEGA SPIKE UP (High ceiling)
-
-        { isBull: false, topY: 0.08, botY: 0.90, wickTop: 0.04, wickBot: 0.96 }, // 8. VIOLENT CRASH DOWN (Deep sweep)
-
-        { isBull: true,  topY: 0.32, botY: 0.84, wickTop: 0.25, wickBot: 0.90 }, // 9. V-Shape Rocket Up
-
-        { isBull: false, topY: 0.36, botY: 0.55, wickTop: 0.30, wickBot: 0.60 }, // 10. Pause consolidation
-
-        { isBull: true,  topY: 0.16, botY: 0.46, wickTop: 0.10, wickBot: 0.52 }, // 11. Expansion surge
-
-        { isBull: false, topY: 0.20, botY: 0.38, wickTop: 0.15, wickBot: 0.44 }, // 12. Retrace
-
-        { isBull: true,  topY: 0.04, botY: 0.30, wickTop: 0.01, wickBot: 0.35 }, // 13. Moon Breakout to border
-
-        { isBull: true,  topY: -0.05, botY: 0.18, wickTop: -0.10, wickBot: 0.24 } // 14. SHOOT OFF-SCREEN!
+        { r: 255, g: 215, b: 0, weight: 0.05 }    // Subtle Gold Accent
 
       ];
 
 
 
-      // Cycle B: Deep Liquidity Sweep into Bullish Expansion (12 candles)
+      function pickColor() {
 
-      const patternB = [
+        const rnd = Math.random();
 
-        { isBull: false, topY: 0.28, botY: 0.48, wickTop: 0.22, wickBot: 0.54 },
+        let acc = 0;
 
-        { isBull: true,  topY: 0.25, botY: 0.45, wickTop: 0.20, wickBot: 0.50 },
+        for (const c of palette) {
 
-        { isBull: false, topY: 0.42, botY: 0.68, wickTop: 0.36, wickBot: 0.74 },
+          acc += c.weight;
 
-        { isBull: false, topY: 0.58, botY: 0.88, wickTop: 0.52, wickBot: 0.96 }, // Deep SSL Hunt
-
-        { isBull: true,  topY: 0.48, botY: 0.90, wickTop: 0.42, wickBot: 0.95 }, // Pinbar Reversal
-
-        { isBull: true,  topY: 0.28, botY: 0.58, wickTop: 0.20, wickBot: 0.62 }, // Strong Recovery
-
-        { isBull: false, topY: 0.32, botY: 0.48, wickTop: 0.26, wickBot: 0.52 },
-
-        { isBull: true,  topY: 0.14, botY: 0.38, wickTop: 0.08, wickBot: 0.44 },
-
-        { isBull: true,  topY: 0.04, botY: 0.24, wickTop: 0.01, wickBot: 0.28 },
-
-        { isBull: false, topY: 0.08, botY: 0.20, wickTop: 0.02, wickBot: 0.25 },
-
-        { isBull: true,  topY: -0.06, botY: 0.12, wickTop: -0.10, wickBot: 0.18 }
-
-      ];
-
-
-
-      let candleSpacing = 24;
-
-      let candleWidth = 11;
-
-      let candles = [];
-
-
-
-      // State for sequential candle walking formation (Original Old Design)
-
-      let activeIndex = 0;       // Which candle is currently printing
-
-      let formationProgress = 0; // 0.0 to 1.0 (growth of active candle)
-
-      let growthSpeed = 0.045;   // Lively, energetic step speed
-
-
-
-      function buildCandles() {
-
-        width = canvas.width = window.innerWidth;
-
-        height = canvas.height = window.innerHeight;
-
-
-
-        // Spacing: compact & perfectly proportioned across all devices
-
-        candleSpacing = Math.max(18, Math.min(24, width / 12));
-
-        candleWidth = Math.max(8, candleSpacing * 0.48);
-
-
-
-        // Calculate total candles needed to span 100% of screen width (even on large 4K monitors)
-
-        const totalNeeded = Math.ceil(width / candleSpacing) + 4;
-
-        const allSpikes = [];
-
-        let patCycle = 0;
-
-
-
-        while (allSpikes.length < totalNeeded) {
-
-          const activePat = (patCycle % 2 === 0) ? patternA : patternB;
-
-          allSpikes.push(...activePat);
-
-          patCycle++;
+          if (rnd <= acc) return c;
 
         }
 
-
-
-        candles = [];
-
-        for (let i = 0; i < totalNeeded; i++) {
-
-          const sp = allSpikes[i];
-
-          const open = height * (sp.isBull ? sp.botY : sp.topY);
-
-          const finalClose = height * (sp.isBull ? sp.topY : sp.botY);
-
-          const finalHigh = height * sp.wickTop;
-
-          const finalLow = height * sp.wickBot;
-
-
-
-          candles.push({
-
-            x: (i + 0.8) * candleSpacing,
-
-            open,
-
-            finalClose,
-
-            finalHigh,
-
-            finalLow,
-
-            isBull: sp.isBull,
-
-            currentClose: open,
-
-            currentHigh: open,
-
-            currentLow: open,
-
-            completed: false
-
-          });
-
-        }
-
-
-
-        activeIndex = 0;
-
-        formationProgress = 0;
+        return palette[0];
 
       }
 
 
 
-      window.addEventListener('resize', buildCandles);
+      function buildMesh() {
 
-      buildCandles();
+        width = window.innerWidth;
+
+        height = window.innerHeight;
+
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+
+        canvas.height = Math.floor(height * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+
+
+        maxDist = Math.min(165, Math.max(115, width * 0.11));
+
+        const count = Math.min(115, Math.max(42, Math.floor((width * height) / 14500)));
+
+
+
+        particles = [];
+
+        for (let i = 0; i < count; i++) {
+
+          const color = pickColor();
+
+          const angle = Math.random() * Math.PI * 2;
+
+          const speed = 0.16 + Math.random() * 0.28;
+
+          particles.push({
+
+            x: Math.random() * width,
+
+            y: Math.random() * height,
+
+            vx: Math.cos(angle) * speed,
+
+            vy: Math.sin(angle) * speed,
+
+            radius: 1.0 + Math.random() * 1.65,
+
+            color,
+
+            pulsePhase: Math.random() * Math.PI * 2,
+
+            pulseSpeed: 0.015 + Math.random() * 0.025
+
+          });
+
+        }
+
+      }
+
+
+
+      window.addEventListener('resize', buildMesh);
+
+      window.addEventListener('mousemove', (e) => {
+
+        mouse.x = e.clientX;
+
+        mouse.y = e.clientY;
+
+      }, { passive: true });
+
+      window.addEventListener('mouseleave', () => {
+
+        mouse.x = null;
+
+        mouse.y = null;
+
+      }, { passive: true });
+
+
+
+      buildMesh();
 
 
 
       function render() {
 
+        if (document.hidden) {
+
+          requestAnimationFrame(render);
+
+          return;
+
+        }
+
+
+
         ctx.clearRect(0, 0, width, height);
 
 
 
-        // Advance active candle formation step-by-step (Sequential growth one by one)
+        // Update particle positions smoothly
 
-        if (activeIndex < candles.length) {
+        for (let i = 0; i < particles.length; i++) {
 
-          formationProgress += growthSpeed;
+          const p = particles[i];
 
-          const target = candles[activeIndex];
+          p.x += p.vx;
 
+          p.y += p.vy;
 
-
-          // Interpolate current candle height from open to finalClose
-
-          target.currentClose = target.open + (target.finalClose - target.open) * Math.min(1.0, formationProgress);
-
-          target.currentHigh = target.open + (target.finalHigh - target.open) * Math.min(1.0, formationProgress);
-
-          target.currentLow = target.open + (target.finalLow - target.open) * Math.min(1.0, formationProgress);
+          p.pulsePhase += p.pulseSpeed;
 
 
 
-          if (formationProgress >= 1.0) {
+          if (p.x < -12) p.x = width + 12;
 
-            target.completed = true;
+          else if (p.x > width + 12) p.x = -12;
 
-            target.currentClose = target.finalClose;
+          if (p.y < -12) p.y = height + 12;
 
-            target.currentHigh = target.finalHigh;
+          else if (p.y > height + 12) p.y = -12;
 
-            target.currentLow = target.finalLow;
+        }
 
-            formationProgress = 0;
 
-            activeIndex++;
+
+        // Draw connecting neural lines between nearby nodes
+
+        ctx.lineWidth = 0.85;
+
+        for (let i = 0; i < particles.length; i++) {
+
+          const a = particles[i];
+
+          for (let j = i + 1; j < particles.length; j++) {
+
+            const b = particles[j];
+
+            const dx = a.x - b.x;
+
+            const dy = a.y - b.y;
+
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < maxDist * maxDist) {
+
+              const dist = Math.sqrt(distSq);
+
+              const alpha = (1 - dist / maxDist) * 0.38;
+
+              const r = (a.color.r + b.color.r) >> 1;
+
+              const g = (a.color.g + b.color.g) >> 1;
+
+              const bl = (a.color.b + b.color.b) >> 1;
+
+              ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
+
+              ctx.beginPath();
+
+              ctx.moveTo(a.x, a.y);
+
+              ctx.lineTo(b.x, b.y);
+
+              ctx.stroke();
+
+            }
 
           }
 
-        } else {
 
-          // Once all candles across the screen are built, pause 2.2 seconds then reset and loop endlessly
 
-          formationProgress += growthSpeed;
+          // Subtle cursor connection on desktop
 
-          if (formationProgress > 2.2) {
+          if (mouse.x !== null && mouse.y !== null) {
 
-            activeIndex = 0;
+            const mdx = a.x - mouse.x;
 
-            formationProgress = 0;
+            const mdy = a.y - mouse.y;
 
-            candles.forEach(c => {
+            const mDistSq = mdx * mdx + mdy * mdy;
 
-              c.completed = false;
+            if (mDistSq < mouse.radius * mouse.radius) {
 
-              c.currentClose = c.open;
+              const mDist = Math.sqrt(mDistSq);
 
-              c.currentHigh = c.open;
+              const mAlpha = (1 - mDist / mouse.radius) * 0.3;
 
-              c.currentLow = c.open;
+              ctx.strokeStyle = `rgba(${a.color.r}, ${a.color.g}, ${a.color.b}, ${mAlpha.toFixed(3)})`;
 
-            });
+              ctx.beginPath();
+
+              ctx.moveTo(a.x, a.y);
+
+              ctx.lineTo(mouse.x, mouse.y);
+
+              ctx.stroke();
+
+            }
 
           }
 
@@ -14397,79 +14385,49 @@
 
 
 
-        // Draw only revealed/currently forming candles (Walking effect)
+        // Draw glowing nodes
 
-        const maxDraw = Math.min(activeIndex, candles.length - 1);
+        for (let i = 0; i < particles.length; i++) {
 
-        for (let i = 0; i <= maxDraw; i++) {
+          const p = particles[i];
 
-          const c = candles[i];
+          const pulse = 0.72 + 0.28 * Math.sin(p.pulsePhase);
 
-          const isBull = c.isBull;
-
-
-
-          const bodyColor = isBull ? 'rgba(0, 230, 118, 0.38)' : 'rgba(255, 75, 75, 0.35)';
-
-          const wickColor = isBull ? 'rgba(0, 230, 118, 0.52)' : 'rgba(255, 75, 75, 0.48)';
+          const { r, g, b } = p.color;
 
 
 
-          // Subtle ambient glow
+          // Soft outer halo
 
-          ctx.shadowBlur = 8;
+          const haloGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 4.2);
 
-          ctx.shadowColor = isBull ? 'rgba(0, 230, 118, 0.35)' : 'rgba(255, 75, 75, 0.3)';
+          haloGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.45 * pulse).toFixed(3)})`);
 
+          haloGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
 
-
-          // Draw Wick
-
-          ctx.strokeStyle = wickColor;
-
-          ctx.lineWidth = 1.6;
+          ctx.fillStyle = haloGrad;
 
           ctx.beginPath();
 
-          ctx.moveTo(c.x, c.currentHigh);
+          ctx.arc(p.x, p.y, p.radius * 4.2, 0, Math.PI * 2);
 
-          ctx.lineTo(c.x, c.currentLow);
-
-          ctx.stroke();
+          ctx.fill();
 
 
 
-          // Draw Giant Candle Body
+          // Crisp inner core
 
-          ctx.fillStyle = bodyColor;
-
-          const top = Math.min(c.open, c.currentClose);
-
-          const bodyH = Math.max(5, Math.abs(c.currentClose - c.open));
-
-
-
-          // Draw stylish rounded rectangle candle
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.88 * pulse).toFixed(3)})`;
 
           ctx.beginPath();
 
-          if (ctx.roundRect) {
-
-            ctx.roundRect(c.x - candleWidth / 2, top, candleWidth, bodyH, 3);
-
-          } else {
-
-            ctx.fillRect(c.x - candleWidth / 2, top, candleWidth, bodyH);
-
-          }
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
 
           ctx.fill();
 
         }
 
 
-
-        ctx.shadowBlur = 0;
 
         requestAnimationFrame(render);
 
@@ -14487,7 +14445,7 @@
 
     initHighImpactNewsCountdown();
 
-    initCandlestickMotionBackground();
+    initNeuralMeshBackground();
 
     // OPTIONAL URL PARAMETER SYNC (100% STANDALONE CLIENT MODE)
     // Priority 1: Check URL search parameters if opened via website link
