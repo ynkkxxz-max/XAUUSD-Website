@@ -1692,7 +1692,7 @@
           </button>
           <button class="nav-link" data-page="institutions" onclick="showPage('institutions')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path><path d="M9 18v.01"></path></svg>
-            <span data-i18n="nav_institutions">ស្ថាប័នទិញលក់ធំៗ</span>
+            <span data-i18n="nav_institutions">Big Institutions</span>
           </button>
           <button class="nav-link" data-page="info" onclick="showPage('info')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
@@ -1704,7 +1704,7 @@
           </button>
           <button class="nav-link" data-page="calculator" onclick="showPage('calculator')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="12" x2="8" y2="12.01"></line><line x1="12" y1="12" x2="12" y2="12.01"></line><line x1="16" y1="12" x2="16" y2="12.01"></line><line x1="8" y1="16" x2="8" y2="16.01"></line><line x1="12" y1="16" x2="12" y2="16.01"></line><line x1="16" y1="16" x2="16" y2="16.01"></line></svg>
-            <span data-i18n="nav_lot">Lot</span>
+            <span data-i18n="nav_lot">Lot Calculator</span>
           </button>
         </nav>
 
@@ -1966,25 +1966,25 @@
         </div>
       </section>
 
-      <!-- PAGE 3: BIG INSTITUTIONS / WHALES PAGE (ស្ថាប័នទិញលក់ធំៗ) -->
+      <!-- PAGE 3: BIG INSTITUTIONS / WHALES PAGE -->
       <section id="page-institutions" class="page-view">
         <div class="section-head">
           <div class="eyebrow-badge" data-i18n="inst_badge">XAU/USD • WHALE &amp; INSTITUTIONAL FLOW</div>
-          <h2 id="instTitleHtml">ស្ថាប័នទិញលក់ធំៗ <span>XAU/USD</span></h2>
-          <p data-i18n="inst_desc">តាមដានចលនាទិញលក់ធំៗរបស់ស្ថាប័នធំៗ តំបន់ Liquidity និងទំនោរប្រមូលទិញ ឬលក់មាសផ្សាយផ្ទាល់។</p>
+          <h2 id="instTitleHtml">Big Institutions <span>XAU/USD</span> Flow</h2>
+          <p data-i18n="inst_desc">Track live large institutional buy/sell gold blocks, liquidity walls, and smart money accumulation.</p>
         </div>
 
         <div class="inst-top-grid">
           <div class="inst-stat-card">
-            <small data-i18n="inst_buy_wall">តំបន់ស្ថាប័នទិញ (Buy Support)</small>
+            <small data-i18n="inst_buy_wall">Institutional Buy Wall</small>
             <strong style="color:var(--bull);" id="instBuyZone">--</strong>
           </div>
           <div class="inst-stat-card">
-            <small data-i18n="inst_sell_wall">តំបន់ស្ថាប័នលក់ (Sell Resistance)</small>
+            <small data-i18n="inst_sell_wall">Institutional Sell Wall</small>
             <strong style="color:var(--bear);" id="instSellZone">--</strong>
           </div>
           <div class="inst-stat-card">
-            <small data-i18n="inst_bias">កម្លាំងលំហូរសាច់ប្រាក់ (Flow)</small>
+            <small data-i18n="inst_bias">Smart Money Flow Bias</small>
             <strong style="color:var(--gold);" id="instNetFlow">Scanning...</strong>
           </div>
         </div>
@@ -1993,13 +1993,13 @@
           <div class="panel-title-row">
             <div class="step-badge">
               <span class="live-dot"></span>
-              <span data-i18n="inst_feed_title">បញ្ជីបញ្ជាទិញលក់ធំៗផ្ទាល់ (Live Whale Block Orders)</span>
+              <span data-i18n="inst_feed_title">Live Whale Block Orders (XAU/USD)</span>
             </div>
             <span style="font-size:11px; color:var(--text-muted); font-weight:700;">XAU/USD Real-Time Feed</span>
           </div>
 
           <div class="whale-feed-list" id="whaleFeedList">
-            <div class="whale-row"><span data-i18n="inst_loading">កំពុងភ្ជាប់ទិន្នន័យទិញលក់ធំៗ...</span><span>--</span></div>
+            <div class="whale-row"><span data-i18n="inst_loading">Connecting live institutional gold order feed...</span><span>--</span></div>
           </div>
         </div>
       </section>
@@ -2329,12 +2329,12 @@
     const I18N = {
       km: {
         brand_sub: 'AI TRADING SIGNALS',
-        nav_home: 'Home',
-        nav_signal: 'Signal',
+        nav_home: 'ទំព័រដើម',
+        nav_signal: 'Signal មាស',
         nav_institutions: 'ស្ថាប័នទិញលក់ធំៗ',
-        nav_info: 'Information',
-        nav_chart: 'Live Chat',
-        nav_lot: 'Lot',
+        nav_info: 'ព័ត៌មានទីផ្សារ',
+        nav_chart: 'ជជែក & ក្រាហ្វិក Live',
+        nav_lot: 'គណនា Lot',
         inst_badge: 'XAU/USD • ចលនាស្ថាប័ន & WHALE',
         inst_title_html: 'ស្ថាប័នទិញលក់ធំៗ <span>XAU/USD</span>',
         inst_desc: 'តាមដានចលនាទិញលក់ធំៗរបស់ស្ថាប័នធំៗ តំបន់ Liquidity និងទំនោរប្រមូលទិញ ឬលក់មាសផ្សាយផ្ទាល់។',
@@ -2445,10 +2445,10 @@
         brand_sub: 'AI TRADING SIGNALS',
         nav_home: 'Home',
         nav_signal: 'Signal',
-        nav_institutions: 'ស្ថាប័នទិញលក់ធំៗ',
+        nav_institutions: 'Big Institutions',
         nav_info: 'Information',
         nav_chart: 'Live Chat',
-        nav_lot: 'Lot',
+        nav_lot: 'Lot Calculator',
         inst_badge: 'XAU/USD • WHALE & INSTITUTIONAL FLOW',
         inst_title_html: 'Big Institutions <span>XAU/USD</span> Flow',
         inst_desc: 'Track live large institutional buy/sell gold blocks, liquidity walls, and smart money accumulation.',
