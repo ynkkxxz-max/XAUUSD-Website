@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="km">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GOLD FX — XAU/USD AI Trading Terminal</title>
-  <meta name="description" content="GOLD FX XAU/USD Live Spot Price, AI Gold Signal Engine, Chart Vision Analyzer & Lot Size Calculator.">
+  <title>GOLD FX — XAU/USD Precision Gold Trading Terminal</title>
+  <meta name="description" content="GOLD FX — Exclusive XAU/USD Gold Trading Terminal with Live Spot Sync, AI Gold Signals, Chart Vision Analyzer, and Lot Risk Calculator.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,39 +13,19 @@
   <style>
     :root {
       --font-main: 'Inter', 'Kantumruy Pro', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      --bg-page: #F8FAFC;
-      --bg-veil: rgba(248, 250, 252, 0.86);
-      --bg-nav: rgba(255, 255, 255, 0.9);
-      --bg-card: rgba(255, 255, 255, 0.94);
-      --bg-soft: #F1F5F9;
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #64748B;
-      --border-subtle: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(217, 119, 6, 0.28);
-      --gold: #D97706;
-      --gold-bright: #F59E0B;
-      --gold-grad: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
-      --obsidian: linear-gradient(155deg, #0F172A 0%, #090D16 100%);
-      --bull: #10B981;
-      --bear: #EF4444;
-      --shadow-card: 0 12px 36px rgba(15, 23, 42, 0.07);
-    }
-
-    html.dark {
-      --bg-page: #070B14;
-      --bg-veil: rgba(7, 11, 20, 0.84);
-      --bg-nav: rgba(13, 19, 34, 0.86);
-      --bg-card: rgba(15, 22, 38, 0.88);
+      --bg-card: rgba(11, 16, 28, 0.74);
+      --bg-card-strong: rgba(8, 12, 22, 0.88);
       --bg-soft: rgba(255, 255, 255, 0.04);
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
       --text-muted: #94A3B8;
       --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(251, 191, 36, 0.32);
+      --border-gold: rgba(251, 191, 36, 0.34);
       --gold: #FBBF24;
-      --gold-bright: #FBBF24;
-      --shadow-card: 0 16px 42px rgba(0, 0, 0, 0.45);
+      --gold-grad: linear-gradient(135deg, #FDE68A 0%, #F59E0B 55%, #D97706 100%);
+      --bull: #34D399;
+      --bear: #FB7185;
+      --cyan: #00E5FF;
     }
 
     * {
@@ -59,70 +39,74 @@
       font-family: var(--font-main);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background-color: var(--bg-page);
       color: var(--text-primary);
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      background-color: #04060B;
+      background-image:
+        /* Deep Space Neural Mesh Ambient Glows */
+        radial-gradient(circle at 12% 18%, rgba(0, 229, 255, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 86% 24%, rgba(255, 51, 102, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 82% 82%, rgba(255, 51, 102, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 22% 85%, rgba(0, 180, 255, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(10, 16, 30, 0.65) 0%, #04060B 100%);
+      background-size: 100% 100%;
+      background-attachment: fixed;
     }
 
-    button, input, select, textarea {
+    button, input, select {
       font-family: inherit;
     }
 
-    /* Live XAU/USD Candlestick Wallpaper Background (Clean SAQR Style) */
-    #chartWallpaper {
+    /* Neural Constellation Mesh Animated Background Canvas */
+    #neuralBgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle vignette so foreground cards pop cleanly */
+    body::before {
+      content: '';
       position: fixed;
       inset: 0;
-      z-index: 0;
+      background: radial-gradient(ellipse at center, rgba(4, 6, 11, 0.14) 0%, rgba(2, 4, 8, 0.52) 100%);
       pointer-events: none;
-      overflow: hidden;
-    }
-
-    #chartWallpaper canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      opacity: 0.42;
-    }
-
-    html.dark #chartWallpaper canvas {
-      opacity: 0.32;
-    }
-
-    #chartWallpaper::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 25%, transparent 0%, var(--bg-veil) 72%);
+      z-index: 1;
     }
 
     .app-shell {
       position: relative;
       z-index: 2;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 16px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Top Sticky Navigation Bar */
+    /* ========================================================= */
+    /* TOP NAVBAR (SAQR CLEAN PILL STRUCTURE OVER DARK NEURAL)   */
+    /* ========================================================= */
     .top-header {
       position: sticky;
       top: 12px;
       z-index: 50;
+      width: min(1200px, calc(100% - 28px));
+      margin: 14px auto 0;
+      padding: 9px 14px;
+      border-radius: 18px;
+      background: rgba(9, 13, 24, 0.82);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 14px;
-      background: var(--bg-nav);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      box-shadow: var(--shadow-card);
-      margin-bottom: 24px;
-      flex-wrap: wrap;
     }
 
     .brand-wrap {
@@ -130,30 +114,32 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: inherit;
+      color: var(--text-primary);
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .brand-icon {
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      background: #0F172A;
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
-      color: #FBBF24;
-      font-weight: 900;
-      font-size: 14px;
+      background: linear-gradient(145deg, #161E31 0%, #090D18 100%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
-      flex-shrink: 0;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: -0.4px;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.16);
     }
 
     .brand-name {
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      line-height: 1.15;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.1;
     }
 
     .brand-name span {
@@ -163,85 +149,87 @@
     .brand-sub {
       font-size: 9.5px;
       font-weight: 700;
+      letter-spacing: 1px;
       color: var(--text-muted);
-      letter-spacing: 0.8px;
       text-transform: uppercase;
+      margin-top: 2px;
     }
 
     .nav-menu {
       display: flex;
       align-items: center;
       gap: 4px;
-      background: var(--bg-soft);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 4px;
       border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      overflow-x: auto;
-      scrollbar-width: none;
     }
-
-    .nav-menu::-webkit-scrollbar { display: none; }
 
     .nav-link {
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
       border-radius: 999px;
       cursor: pointer;
-      white-space: nowrap;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
-    .nav-link:hover, .nav-link.active {
-      background: var(--bg-card);
+    .nav-link:hover {
       color: var(--text-primary);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-link.active {
+      background: var(--gold-grad);
+      color: #090D16;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .spot-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
+      gap: 7px;
+      padding: 7px 12px;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      border: 1px solid rgba(52, 211, 153, 0.28);
       font-size: 12px;
       font-weight: 800;
-      color: var(--text-primary);
+      color: #6EE7B7;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: #10B981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      box-shadow: 0 0 8px #10B981;
       animation: pulseLive 1.8s infinite;
       flex-shrink: 0;
     }
 
     @keyframes pulseLive {
-      0%, 100% { transform: scale(0.95); opacity: 0.85; }
-      50% { transform: scale(1.15); opacity: 1; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
 
     .lang-switcher {
       display: inline-flex;
       align-items: center;
-      background: var(--bg-soft);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-subtle);
       border-radius: 999px;
       padding: 3px;
@@ -254,207 +242,373 @@
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
-      white-space: nowrap;
     }
 
     .lang-btn.active {
       background: var(--gold-grad);
       color: #090D16;
-      font-weight: 800;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
     }
 
-    .theme-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-soft);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .theme-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--gold);
-    }
-
-    @media (max-width: 960px) {
-      .nav-menu {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-      }
-      .nav-link {
-        flex: 1;
-        text-align: center;
-        padding: 6px 8px;
-        font-size: 11px;
-      }
-    }
-
-    /* Section Spacing */
-    .page-sections {
+    /* ========================================================= */
+    /* PAGE ROUTER (STRICTLY SEPARATED PAGES — NEVER STACKED)    */
+    /* ========================================================= */
+    .main-stage {
+      flex: 1;
+      width: min(1200px, calc(100% - 28px));
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 32px;
+      justify-content: center;
+      padding: 28px 0 36px;
     }
 
-    /* Hero + Live Signal Split */
-    .hero-grid {
+    .page-view {
+      display: none;
+      width: 100%;
+      animation: pageFade 0.26s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================================= */
+    /* PAGE 1: HOME ONLY (CLEAN SAQR-STYLE SPLIT HERO)           */
+    /* ========================================================= */
+    .home-hero-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 22px;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 38px;
       align-items: center;
-    }
-
-    @media (min-width: 920px) {
-      .hero-grid {
-        grid-template-columns: 1.05fr 0.95fr;
-        gap: 28px;
-      }
+      padding: 14px 0;
     }
 
     .eyebrow-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
+      gap: 8px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #FDE68A;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.9px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
     }
 
     .hero-title {
-      font-size: clamp(28px, 4.4vw, 46px);
+      font-size: clamp(32px, 4.4vw, 52px);
       font-weight: 900;
       line-height: 1.12;
-      letter-spacing: -0.6px;
-      margin-bottom: 14px;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 12px;
     }
 
     .hero-title .gold-accent {
-      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      background: var(--gold-grad);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-kicker {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .home-info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      margin-bottom: 20px;
     }
 
     .hero-desc {
       font-size: 14.5px;
+      line-height: 1.72;
       color: var(--text-secondary);
-      line-height: 1.7;
-      margin-bottom: 20px;
-      max-width: 560px;
+      margin-bottom: 16px;
+    }
+
+    .home-features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .home-feature-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 13px 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .home-feature-box:hover {
+      border-color: rgba(251, 191, 36, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .hf-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .hf-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hf-desc {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-muted);
     }
 
     .hero-cta-row {
       display: flex;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 22px;
+      gap: 12px;
     }
 
     .btn-gold {
+      border: none;
       background: var(--gold-grad);
       color: #090D16;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 22px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
+      padding: 13px 22px;
+      border-radius: 999px;
       cursor: pointer;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
+      transition: transform 0.18s ease, filter 0.18s ease;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn-gold:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.38);
+      transform: translateY(-2px);
+      filter: brightness(1.05);
     }
 
     .btn-outline {
-      background: var(--bg-card);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 11px 20px;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
+      padding: 13px 22px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      backdrop-filter: blur(12px);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .btn-outline:hover {
-      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.08);
     }
 
-    /* Gold Session Strip (Compact 3-pill) */
-    .session-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      max-width: 540px;
+    /* Right Side: SAQR-style Circular Orbital Gold Emblem */
+    .home-emblem-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
     }
 
-    .session-chip {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 9px 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-      transition: all 0.2s ease;
-    }
-
-    .session-chip.active {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: rgba(245, 158, 11, 0.08);
-    }
-
-    .session-chip-name {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-primary);
+    .orbit-outer {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+    }
+
+    .orbit-dashed-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.28);
+      animation: orbitSpin 36s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .orbit-inner-circle {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, rgba(251, 191, 36, 0.12) 0%, rgba(11, 16, 28, 0.88) 70%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 46px rgba(251, 191, 36, 0.14), inset 0 0 28px rgba(0, 229, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      backdrop-filter: blur(14px);
+    }
+
+    .emblem-square {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #131B2E 0%, #070B14 100%);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 4px;
     }
 
-    .session-chip-time {
-      font-size: 10px;
+    .emblem-au {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .emblem-sub {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
       color: var(--text-muted);
-      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .orbit-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .emblem-spot-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(11, 16, 28, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      font-size: 13px;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Obsidian Signal Card (Matches SAQR Right Card Contrast) */
+    .emblem-spot-card span.price {
+      color: var(--gold);
+      font-size: 15px;
+    }
+
+    /* ========================================================= */
+    /* SEPARATE PAGES SHARED HEADER                              */
+    /* ========================================================= */
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 24px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(24px, 3.3vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 span {
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-head p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ========================================================= */
+    /* PAGE 2: LIVE XAU/USD SIGNAL PAGE                          */
+    /* ========================================================= */
+    .signal-page-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
     .signal-card {
-      background: var(--obsidian);
-      color: #F8FAFC;
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.88) 0%, rgba(8, 12, 22, 0.92) 100%);
+      border: 1px solid var(--border-gold);
       border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 22px 50px rgba(9, 13, 22, 0.32);
-      position: relative;
-      overflow: hidden;
+      padding: 24px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(18px);
     }
 
     .signal-card-top {
@@ -462,7 +616,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
@@ -472,62 +626,61 @@
       gap: 8px;
       font-size: 12px;
       font-weight: 800;
-      color: #FBBF24;
-      letter-spacing: 0.4px;
+      color: var(--gold);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
     }
 
     .signal-status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
       background: rgba(251, 191, 36, 0.14);
       border: 1px solid rgba(251, 191, 36, 0.35);
-      color: #FBBF24;
+      color: #FDE68A;
     }
 
     .signal-status-pill.ready {
       background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #34D399;
+      border-color: rgba(52, 211, 153, 0.4);
+      color: #6EE7B7;
     }
 
     .signal-main-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       margin-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .signal-dir-title {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 900;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
     }
 
-    .signal-dir-title.buy { color: #34D399; }
-    .signal-dir-title.sell { color: #FB7185; }
+    .signal-dir-title.buy { color: var(--bull); }
+    .signal-dir-title.sell { color: var(--bear); }
 
-    .signal-confidence {
-      text-align: right;
-    }
-
+    .signal-confidence { text-align: right; }
     .signal-confidence small {
       display: block;
       font-size: 10px;
-      color: #94A3B8;
+      font-weight: 700;
+      color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.8px;
     }
-
     .signal-confidence strong {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
-      color: #FBBF24;
-      font-variant-numeric: tabular-nums;
+      color: var(--gold);
     }
 
     .signal-levels-grid {
@@ -538,52 +691,51 @@
     }
 
     .level-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 11px 14px;
       border-radius: 13px;
-      padding: 11px 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .level-box.full {
-      grid-column: span 2;
+      grid-column: 1 / -1;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      background: rgba(56, 189, 248, 0.08);
-      border-color: rgba(56, 189, 248, 0.25);
+      border-color: rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.07);
     }
 
     .level-label {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
-      color: #94A3B8;
       text-transform: uppercase;
       letter-spacing: 0.7px;
+      color: var(--text-muted);
     }
 
     .level-price {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: #F8FAFC;
     }
 
     .level-price.entry { color: #38BDF8; }
-    .level-price.sl { color: #FB7185; }
-    .level-price.tp1 { color: #34D399; }
-    .level-price.tp2 { color: #FBBF24; }
+    .level-price.sl { color: var(--bear); }
+    .level-price.tp1 { color: var(--bull); }
+    .level-price.tp2 { color: var(--gold); }
 
     .signal-note {
-      background: rgba(255, 255, 255, 0.04);
-      border-left: 3px solid #FBBF24;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #CBD5E1;
+      font-size: 12.5px;
       line-height: 1.6;
+      color: var(--text-secondary);
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--gold);
       margin-bottom: 14px;
     }
 
@@ -593,117 +745,116 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
+      margin-bottom: 16px;
     }
 
     .copy-setup-btn {
       flex: 1;
+      min-width: 170px;
+      border: none;
       background: var(--gold-grad);
       color: #090D16;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
+      padding: 12px 16px;
+      border-radius: 12px;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
-
-    .copy-setup-btn:hover { transform: translateY(-1px); }
 
     .countdown-chip {
-      font-size: 11px;
-      font-weight: 700;
-      color: #94A3B8;
-      padding: 9px 12px;
+      padding: 10px 14px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Section Header */
-    .section-head {
-      text-align: center;
-      max-width: 700px;
-      margin: 0 auto 18px;
-    }
-
-    .section-head h2 {
-      font-size: clamp(22px, 3.2vw, 32px);
-      font-weight: 900;
-      letter-spacing: -0.4px;
-      margin-bottom: 6px;
-    }
-
-    .section-head h2 span {
-      color: var(--gold-bright);
-    }
-
-    .section-head p {
-      font-size: 13.5px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 12px;
+      font-weight: 700;
       color: var(--text-secondary);
-      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* AI Chart Vision 2-Panel Workspace */
+    .session-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .session-chip {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .session-chip.active {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .session-chip-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .session-chip.active .session-chip-name span:last-child {
+      color: var(--bull);
+    }
+
+    .session-chip-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ========================================================= */
+    /* PAGE 3: AI CHART VISION (2-PANEL DARK GLASS)              */
+    /* ========================================================= */
     .vision-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
       align-items: stretch;
     }
 
-    @media (min-width: 860px) {
-      .vision-grid {
-        grid-template-columns: 1fr 1.12fr;
-      }
-    }
-
-    .vision-light-card {
+    .glass-panel {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 22px;
+      border-top: 1px solid var(--border-gold);
+      border-radius: 20px;
       padding: 20px;
-      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
       display: flex;
       flex-direction: column;
-    }
-
-    .vision-dark-card {
-      background: var(--obsidian);
-      color: #F8FAFC;
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 22px 50px rgba(9, 13, 22, 0.28);
-      display: flex;
-      flex-direction: column;
+      gap: 14px;
     }
 
     .panel-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-      font-size: 14px;
-      font-weight: 800;
+      gap: 10px;
     }
 
     .step-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 800;
     }
 
     .step-num {
       width: 24px;
       height: 24px;
-      border-radius: 8px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: var(--gold-bright);
-      font-size: 11.5px;
+      border-radius: 7px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -711,10 +862,10 @@
     }
 
     .dropzone {
-      border: 1.5px dashed rgba(217, 119, 6, 0.45);
+      border: 1.5px dashed rgba(251, 191, 36, 0.45);
       border-radius: 16px;
-      background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%);
-      padding: 28px 16px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.08) 0%, rgba(8, 12, 22, 0.65) 75%);
+      padding: 26px 18px;
       text-align: center;
       cursor: pointer;
       display: flex;
@@ -727,8 +878,8 @@
     }
 
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--gold-bright);
-      background: rgba(251, 191, 36, 0.12);
+      border-color: var(--gold);
+      background: radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.14) 0%, rgba(11, 16, 28, 0.82) 75%);
     }
 
     .upload-circle {
@@ -740,19 +891,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
     }
 
     .dropzone-title {
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--gold);
       letter-spacing: 0.4px;
     }
 
     .dropzone-sub {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
+      max-width: 280px;
       line-height: 1.5;
     }
 
@@ -764,30 +916,27 @@
     .format-chip {
       font-size: 10px;
       font-weight: 700;
-      color: var(--text-muted);
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
-      background: var(--bg-soft);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
     }
 
     .preview-wrap {
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
-
-    .preview-wrap.active {
-      display: flex;
-    }
+    .preview-wrap.active { display: flex; }
 
     .preview-img {
       width: 100%;
       max-height: 215px;
       object-fit: contain;
       border-radius: 12px;
-      background: #090D16;
       border: 1px solid var(--border-subtle);
+      background: #060A13;
     }
 
     .preview-bar {
@@ -795,91 +944,76 @@
       align-items: center;
       justify-content: space-between;
       font-size: 11.5px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
     }
 
     .clear-btn {
-      background: rgba(239, 68, 68, 0.12);
-      color: #EF4444;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      border-radius: 8px;
-      padding: 4px 10px;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.1);
+      color: #FDA4AF;
       font-size: 11px;
       font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
       cursor: pointer;
     }
 
     .override-toggle {
-      margin-top: 10px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 6px 2px;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .override-grid {
       display: none;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 6px;
+      gap: 10px;
     }
-
-    .override-grid.open {
-      display: grid;
-    }
+    .override-grid.open { display: grid; }
 
     .input-tile {
-      background: var(--bg-soft);
-      border: 1px solid var(--border-subtle);
-      border-radius: 11px;
-      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
-
     .input-tile label {
-      display: block;
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
-      margin-bottom: 3px;
     }
-
-    .input-tile select, .input-tile input {
+    .input-tile input, .input-tile select {
       width: 100%;
-      border: none;
-      outline: none;
-      background: transparent;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-primary);
       font-size: 13px;
-      font-weight: 700;
-    }
-
-    html.dark .input-tile select option {
-      background: #0F172A;
-      color: #F8FAFC;
+      font-weight: 600;
+      outline: none;
     }
 
     .analyze-cta {
-      margin-top: 12px;
+      margin-top: auto;
       width: 100%;
       border: none;
-      border-radius: 13px;
-      padding: 13px 16px;
       background: var(--gold-grad);
       color: #090D16;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 900;
-      letter-spacing: 0.7px;
+      padding: 13px 16px;
+      border-radius: 13px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
-      transition: all 0.2s ease;
     }
 
     .analyze-cta:disabled {
@@ -889,53 +1023,48 @@
 
     .vision-empty {
       flex: 1;
+      min-height: 265px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       gap: 14px;
-      padding: 24px 12px;
+      padding: 16px;
     }
 
     .empty-chart-box {
-      width: 210px;
-      height: 112px;
-      border-radius: 14px;
+      width: 165px;
+      height: 82px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      background-color: rgba(255, 255, 255, 0.03);
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      background-size: 18px 18px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .empty-chart-line {
-      width: 60%;
-      height: 2.5px;
-      background: linear-gradient(90deg, #F59E0B, #34D399);
-      transform: rotate(-16deg);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+      width: 110px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), var(--gold));
     }
 
     .empty-tags {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .empty-tag {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
-      color: #94A3B8;
-      padding: 4px 11px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
     }
 
     .vision-result {
@@ -943,69 +1072,26 @@
       flex-direction: column;
       gap: 12px;
     }
-
-    .vision-result.active {
-      display: flex;
-    }
+    .vision-result.active { display: flex; }
 
     #visionCanvas {
       width: 100%;
-      max-height: 250px;
-      object-fit: contain;
       border-radius: 12px;
-      background: #050810;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #060A13;
     }
 
-    /* Live Chart Section */
+    /* ========================================================= */
+    /* PAGE 4: LIVE CHART PAGE                                   */
+    /* ========================================================= */
     .chart-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: var(--shadow-card);
-    }
-
-    .chart-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-subtle);
-      flex-wrap: wrap;
-    }
-
-    .tf-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tf-btn {
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-soft);
-      color: var(--text-secondary);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .tf-btn.active {
-      background: var(--gold-grad);
-      color: #090D16;
-      border-color: transparent;
-      font-weight: 800;
-    }
-
-    .tv-frame {
-      width: 100%;
-      height: 500px;
-      border: none;
-      display: block;
+      border-top: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 20px;
+      padding: 16px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
     }
 
     .chart-card.is-fullscreen {
@@ -1013,49 +1099,90 @@
       inset: 0;
       z-index: 9999;
       border-radius: 0;
+      padding: 14px;
+      background: #060912;
+      display: flex;
+      flex-direction: column;
     }
 
     .chart-card.is-fullscreen .tv-frame {
-      height: calc(100vh - 60px);
+      flex: 1;
+      height: auto;
     }
 
-    /* Lot Calculator Section */
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tf-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tf-btn {
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tf-btn.active {
+      background: var(--gold-grad);
+      color: #090D16;
+      border-color: transparent;
+    }
+
+    .tv-frame {
+      width: 100%;
+      height: 500px;
+      border: none;
+      border-radius: 14px;
+      background: #0B111E;
+    }
+
+    /* ========================================================= */
+    /* PAGE 5: GOLD LOT CALCULATOR PAGE                          */
+    /* ========================================================= */
     .calc-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
       align-items: stretch;
-    }
-
-    @media (min-width: 860px) {
-      .calc-grid {
-        grid-template-columns: 1.15fr 0.85fr;
-      }
     }
 
     .calc-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow-card);
+      border-top: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     .calc-group-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
+      align-items: center;
       margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .calc-group-val {
-      color: var(--gold);
       font-weight: 800;
+      color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
 
@@ -1063,189 +1190,177 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--bg-soft);
-      border: 1.5px solid var(--border-strong);
+      padding: 10px 14px;
       border-radius: 12px;
-      padding: 9px 14px;
-      margin-bottom: 8px;
-    }
-
-    .balance-input-box span {
-      font-weight: 800;
-      color: var(--gold);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
     }
 
     .balance-input-box input {
-      width: 100%;
+      flex: 1;
       border: none;
-      outline: none;
       background: transparent;
       color: var(--text-primary);
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      outline: none;
     }
 
     input[type="range"] {
-      -webkit-appearance: none;
       width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--border-subtle);
-      outline: none;
-      margin-bottom: 8px;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--gold-bright);
+      accent-color: #F59E0B;
       cursor: pointer;
-      border: 2px solid #090D16;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
     }
 
     .preset-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 7px;
+      margin-top: 8px;
     }
-
-    .preset-row.five {
-      grid-template-columns: repeat(5, 1fr);
-    }
+    .preset-row.five { grid-template-columns: repeat(5, 1fr); }
 
     .preset-chip {
-      background: var(--bg-soft);
       border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text-secondary);
-      border-radius: 9px;
-      padding: 7px 4px;
       font-size: 11.5px;
       font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 9px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .preset-chip.active {
       background: var(--gold-grad);
       color: #090D16;
       border-color: transparent;
-      font-weight: 800;
     }
 
     .calc-result-card {
-      background: var(--obsidian);
-      color: #F8FAFC;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 22px;
-      padding: 26px 22px;
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 26px;
+      backdrop-filter: blur(18px);
       display: flex;
       flex-direction: column;
       justify-content: center;
       text-align: center;
-      box-shadow: 0 22px 50px rgba(9, 13, 22, 0.28);
+      gap: 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
     }
 
     .res-lot-val {
-      font-size: 46px;
+      font-size: clamp(38px, 5vw, 52px);
       font-weight: 900;
-      color: #FBBF24;
-      margin: 8px 0 18px;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.02em;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     .res-metrics {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 10px;
+    }
+
+    .res-metric {
+      padding: 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .res-metric small {
       display: block;
-      font-size: 11px;
-      color: #94A3B8;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
       margin-bottom: 4px;
     }
 
     .res-metric strong {
       font-size: 17px;
       font-weight: 800;
-      font-variant-numeric: tabular-nums;
     }
 
     /* Footer */
     .site-footer {
-      margin-top: 14px;
-      padding: 16px 20px;
-      border-radius: 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      width: min(1200px, calc(100% - 28px));
+      margin: 0 auto 18px;
+      padding: 14px 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
 
     .footer-tg-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      gap: 7px;
       color: var(--gold);
       text-decoration: none;
       font-weight: 700;
-      font-size: 12px;
     }
 
+    /* Toast */
     .toast-banner {
       position: fixed;
-      bottom: 22px;
+      bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%) translateY(20px);
       background: #0F172A;
-      color: #F8FAFC;
+      color: #FDE68A;
       border: 1px solid rgba(251, 191, 36, 0.45);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 99999;
-      white-space: nowrap;
-      max-width: 92vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      transition: all 0.25s ease;
+      z-index: 200;
     }
 
     .toast-banner.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .top-header { flex-wrap: wrap; }
+      .nav-menu { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
+      .home-hero-grid, .vision-grid, .calc-grid { grid-template-columns: 1fr; }
+      .orbit-outer { width: 250px; height: 250px; }
+      .orbit-inner-circle { width: 190px; height: 190px; }
+    }
+
+    @media (max-width: 600px) {
+      .home-features-grid, .session-strip { grid-template-columns: 1fr; }
+      .spot-pill { display: none; }
+      .tv-frame { height: 390px; }
+    }
   </style>
 </head>
 <body>
-  <!-- Faint Live Gold Candlestick Background -->
-  <div id="chartWallpaper"><canvas id="bgCandlesCanvas"></canvas></div>
+  <!-- Neural Constellation Mesh Motion Canvas (Preserved from previous design) -->
+  <canvas id="neuralBgCanvas"></canvas>
 
   <div class="app-shell">
     <!-- Top Sticky Header -->
     <header class="top-header">
-      <a href="#home" class="brand-wrap">
+      <a href="#home" class="brand-wrap" onclick="showPage('home'); return false;">
         <div class="brand-icon">Au</div>
         <div>
           <div class="brand-name">GOLD <span>FX</span></div>
@@ -1254,10 +1369,11 @@
       </a>
 
       <nav class="nav-menu" aria-label="Primary Navigation">
-        <button class="nav-link active" onclick="goSection('home', this)" data-i18n="nav_home">Home</button>
-        <button class="nav-link" onclick="goSection('visionSection', this)" data-i18n="nav_vision">AI Chart Vision</button>
-        <button class="nav-link" onclick="goSection('liveChartSection', this)" data-i18n="nav_chart">Live Chart</button>
-        <button class="nav-link" onclick="goSection('lotCalcSection', this)" data-i18n="nav_lot">Lot Calculator</button>
+        <button class="nav-link active" data-page="home" onclick="showPage('home')" data-i18n="nav_home">Home</button>
+        <button class="nav-link" data-page="signal" onclick="showPage('signal')" data-i18n="nav_signal">Live Signal</button>
+        <button class="nav-link" data-page="vision" onclick="showPage('vision')" data-i18n="nav_vision">AI Chart Vision</button>
+        <button class="nav-link" data-page="chart" onclick="showPage('chart')" data-i18n="nav_chart">Live Chart</button>
+        <button class="nav-link" data-page="calculator" onclick="showPage('calculator')" data-i18n="nav_lot">Lot Calculator</button>
       </nav>
 
       <div class="header-actions">
@@ -1272,98 +1388,160 @@
           <button class="lang-btn" id="langBtn_en" onclick="setLanguage('en')">EN</button>
           <button class="lang-btn" id="langBtn_zh" onclick="setLanguage('zh')">中文</button>
         </div>
-
-        <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Light / Dark Theme">
-          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        </button>
       </div>
     </header>
 
-    <main class="page-sections">
-      <!-- SECTION 1: HOME + LIVE XAU/USD SIGNAL -->
-      <section id="home" class="hero-grid">
-        <div>
-          <div class="eyebrow-badge" data-i18n="hero_eyebrow">XAU/USD • GOLD TRADING TERMINAL</div>
-          <h1 class="hero-title" id="heroTitleHtml">Precision Gold <span class="gold-accent">AI Signal Engine</span></h1>
-          <p class="hero-desc" data-i18n="hero_desc">Built exclusively for Gold (XAU/USD) traders — live market feed, clear Entry/SL/TP levels, AI chart screenshot analyzer, and safe lot size management in one clean terminal.</p>
+    <main class="main-stage">
+      <!-- PAGE 1: HOME ONLY (CLEAN SAQR-INSPIRED HERO) -->
+      <section id="page-home" class="page-view active">
+        <div class="home-hero-grid">
+          <!-- Left Hero Column -->
+          <div>
+            <div class="eyebrow-badge">
+              <span class="eyebrow-dot"></span>
+              <span data-i18n="hero_eyebrow">PROFESSIONAL GOLD ANALYTICS &amp; AI SIGNALS</span>
+            </div>
 
-          <div class="hero-cta-row">
-            <button class="btn-gold" onclick="goSection('visionSection')" data-i18n="cta_vision">Analyze Chart Image</button>
-            <button class="btn-outline" onclick="goSection('liveChartSection')" data-i18n="cta_chart">Open Live Gold Chart</button>
+            <h1 class="hero-title" id="heroTitleHtml">Elevate Your Gold Trading With <span class="gold-accent">GOLD FX</span> Signals</h1>
+            <div class="hero-kicker" data-i18n="hero_kicker">XAU/USD SPOT • EXCLUSIVE GOLD FOCUS</div>
+
+            <div class="home-info-card">
+              <p class="hero-desc" data-i18n="hero_desc">Built exclusively for Gold (XAU/USD) traders — delivering live market spot feeds, clean institutional Entry/SL/TP levels, AI chart vision analysis, and safe risk management.</p>
+
+              <div class="home-features-grid">
+                <div class="home-feature-box">
+                  <div class="hf-head">
+                    <span class="hf-icon">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    </span>
+                    <span data-i18n="hf1_title">AI Gold Signal Engine</span>
+                  </div>
+                  <div class="hf-desc" data-i18n="hf1_desc">Real-time XAU/USD buy &amp; sell setups with Entry Zone, Stop Loss, and Take Profit targets.</div>
+                </div>
+
+                <div class="home-feature-box">
+                  <div class="hf-head">
+                    <span class="hf-icon">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 15l5-5 4 4 5-6 4 4"></path></svg>
+                    </span>
+                    <span data-i18n="hf2_title">Chart Vision &amp; Lot Control</span>
+                  </div>
+                  <div class="hf-desc" data-i18n="hf2_desc">Analyze your Gold chart screenshots and calculate exact XAU/USD lot sizes safely.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-cta-row">
+              <button class="btn-gold" onclick="showPage('signal')">
+                <span data-i18n="cta_signal">Open Live Gold Signal</span>
+              </button>
+              <button class="btn-outline" onclick="showPage('vision')">
+                <span data-i18n="cta_vision">Analyze Chart Image</span>
+              </button>
+            </div>
           </div>
 
-          <div class="session-strip">
-            <div class="session-chip" id="sessAsia">
-              <div class="session-chip-name"><span data-i18n="sess_asia">Asian</span><span>●</span></div>
-              <div class="session-chip-time">07:00 - 14:00 KH</div>
+          <!-- Right Orbital Gold Emblem -->
+          <div class="home-emblem-stage">
+            <div class="orbit-outer">
+              <div class="orbit-dashed-ring"></div>
+              <div class="orbit-inner-circle">
+                <div class="emblem-square">
+                  <div class="emblem-au">Au</div>
+                  <div class="emblem-sub">GOLD FX</div>
+                </div>
+                <div class="orbit-label">XAU / USD</div>
+              </div>
             </div>
-            <div class="session-chip" id="sessLondon">
-              <div class="session-chip-name"><span data-i18n="sess_london">London</span><span>●</span></div>
-              <div class="session-chip-time">14:00 - 22:00 KH</div>
-            </div>
-            <div class="session-chip" id="sessNY">
-              <div class="session-chip-name"><span data-i18n="sess_ny">New York</span><span>●</span></div>
-              <div class="session-chip-time">19:30 - 02:00 KH</div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Clean Live Gold AI Signal Card -->
-        <div class="signal-card">
-          <div class="signal-card-top">
-            <div class="signal-pair-badge">
+            <div class="emblem-spot-card">
               <span class="live-dot"></span>
-              <span>XAU/USD • M15/H1 AI</span>
+              <span>SPOT XAU/USD</span>
+              <span class="price" id="heroSpotPrice">$--.--</span>
             </div>
-            <span class="signal-status-pill" id="signalStatusPill" data-i18n="sig_scanning">Scanning Market...</span>
-          </div>
-
-          <div class="signal-main-row">
-            <div>
-              <div style="font-size:10px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.8px;" data-i18n="sig_bias_label">Market Direction</div>
-              <div class="signal-dir-title buy" id="signalDirectionText">ANALYZING...</div>
-            </div>
-            <div class="signal-confidence">
-              <small data-i18n="sig_conf_label">AI Confidence</small>
-              <strong id="signalConfidenceVal">--%</strong>
-            </div>
-          </div>
-
-          <div class="signal-levels-grid">
-            <div class="level-box full">
-              <span class="level-label" data-i18n="lbl_entry">Entry Zone</span>
-              <span class="level-price entry" id="smcEntry">--</span>
-            </div>
-            <div class="level-box">
-              <span class="level-label" data-i18n="lbl_sl">Stop Loss</span>
-              <span class="level-price sl" id="smcSL">--</span>
-            </div>
-            <div class="level-box">
-              <span class="level-label" data-i18n="lbl_tp1">Take Profit 1</span>
-              <span class="level-price tp1" id="smcTP1">--</span>
-            </div>
-            <div class="level-box">
-              <span class="level-label" data-i18n="lbl_tp2">Take Profit 2</span>
-              <span class="level-price tp2" id="smcTP2">--</span>
-            </div>
-            <div class="level-box">
-              <span class="level-label" data-i18n="lbl_rr">Risk : Reward</span>
-              <span class="level-price" id="smcRR" style="color:#E2E8F0;">1 : 2.5</span>
-            </div>
-          </div>
-
-          <div class="signal-note" id="signalNoteText" data-i18n="sig_note_loading">Syncing live XAU/USD candles to calculate institutional entry & stop levels...</div>
-
-          <div class="signal-card-footer">
-            <button class="copy-setup-btn" onclick="copyGoldSignal()" data-i18n="btn_copy">Copy Signal Setup</button>
-            <div class="countdown-chip" id="nyCountdownChip">NY: --:--:--</div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 2: AI CHART VISION (SAQR 2-PANEL ANALYZER) -->
-      <section id="visionSection">
+      <!-- PAGE 2: LIVE XAU/USD SIGNAL PAGE (ISOLATED VIEW) -->
+      <section id="page-signal" class="page-view">
+        <div class="section-head">
+          <div class="eyebrow-badge" data-i18n="sig_badge">XAU/USD • LIVE M15/H1 ENGINE</div>
+          <h2 id="signalPageTitleHtml">Live <span>XAU/USD</span> Signal</h2>
+          <p data-i18n="sig_page_desc">Real-time Gold direction, calibrated entry zone, stop loss, take profit targets, and active session clock.</p>
+        </div>
+
+        <div class="signal-page-wrap">
+          <div class="signal-card">
+            <div class="signal-card-top">
+              <div class="signal-pair-badge">
+                <span class="live-dot"></span>
+                <span>XAU/USD • M15/H1 AI</span>
+              </div>
+              <span class="signal-status-pill" id="signalStatusPill" data-i18n="sig_scanning">Scanning Market...</span>
+            </div>
+
+            <div class="signal-main-row">
+              <div>
+                <div style="font-size:10px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.8px;" data-i18n="sig_bias_label">Market Direction</div>
+                <div class="signal-dir-title buy" id="signalDirectionText">ANALYZING...</div>
+              </div>
+              <div class="signal-confidence">
+                <small data-i18n="sig_conf_label">AI Confidence</small>
+                <strong id="signalConfidenceVal">--%</strong>
+              </div>
+            </div>
+
+            <div class="signal-levels-grid">
+              <div class="level-box full">
+                <span class="level-label" data-i18n="lbl_entry">Entry Zone</span>
+                <span class="level-price entry" id="smcEntry">--</span>
+              </div>
+              <div class="level-box">
+                <span class="level-label" data-i18n="lbl_sl">Stop Loss</span>
+                <span class="level-price sl" id="smcSL">--</span>
+              </div>
+              <div class="level-box">
+                <span class="level-label" data-i18n="lbl_tp1">Take Profit 1</span>
+                <span class="level-price tp1" id="smcTP1">--</span>
+              </div>
+              <div class="level-box">
+                <span class="level-label" data-i18n="lbl_tp2">Take Profit 2</span>
+                <span class="level-price tp2" id="smcTP2">--</span>
+              </div>
+              <div class="level-box">
+                <span class="level-label" data-i18n="lbl_rr">Risk : Reward</span>
+                <span class="level-price" id="smcRR" style="color:#E2E8F0;">1 : 2.5</span>
+              </div>
+            </div>
+
+            <div class="signal-note" id="signalNoteText" data-i18n="sig_note_loading">Syncing live XAU/USD candles to calculate institutional entry &amp; stop levels...</div>
+
+            <div class="signal-card-footer">
+              <button class="copy-setup-btn" onclick="copyGoldSignal()" data-i18n="btn_copy">Copy Signal Setup</button>
+              <div class="countdown-chip" id="nyCountdownChip">NY: --:--:--</div>
+            </div>
+
+            <div class="session-strip">
+              <div class="session-chip" id="sessAsia">
+                <div class="session-chip-name"><span data-i18n="sess_asia">Asian</span><span>●</span></div>
+                <div class="session-chip-time">07:00 - 14:00 KH</div>
+              </div>
+              <div class="session-chip" id="sessLondon">
+                <div class="session-chip-name"><span data-i18n="sess_london">London</span><span>●</span></div>
+                <div class="session-chip-time">14:00 - 22:00 KH</div>
+              </div>
+              <div class="session-chip" id="sessNY">
+                <div class="session-chip-name"><span data-i18n="sess_ny">New York</span><span>●</span></div>
+                <div class="session-chip-time">19:30 - 02:00 KH</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: AI CHART VISION PAGE (ISOLATED VIEW) -->
+      <section id="page-vision" class="page-view">
         <div class="section-head">
           <div class="eyebrow-badge" data-i18n="vision_badge">GOLD AI • CHART VISION</div>
           <h2 id="visionTitleHtml">XAU/USD AI <span>Chart Vision</span></h2>
@@ -1371,8 +1549,7 @@
         </div>
 
         <div class="vision-grid">
-          <!-- Left: 1. Import Chart Image -->
-          <div class="vision-light-card">
+          <div class="glass-panel">
             <div class="panel-title-row">
               <div class="step-badge">
                 <span class="step-num">1</span>
@@ -1429,8 +1606,7 @@
             <button type="button" class="analyze-cta" id="visionAnalyzeBtn" onclick="runVisionAnalysis()" disabled data-i18n="v_analyze">ANALYZE CHART</button>
           </div>
 
-          <!-- Right: 2. AI Signal & Technical Report -->
-          <div class="vision-dark-card">
+          <div class="glass-panel">
             <div class="panel-title-row">
               <div class="step-badge">
                 <span class="step-num">2</span>
@@ -1481,8 +1657,8 @@
         </div>
       </section>
 
-      <!-- SECTION 3: LIVE XAU/USD CHART -->
-      <section id="liveChartSection">
+      <!-- PAGE 4: LIVE XAU/USD CHART PAGE (ISOLATED VIEW) -->
+      <section id="page-chart" class="page-view">
         <div class="section-head">
           <h2 id="chartTitleHtml">Live <span>XAU/USD</span> Chart</h2>
           <p data-i18n="chart_desc">Real-time Gold Spot chart powered by TradingView (OANDA:XAUUSD).</p>
@@ -1506,8 +1682,8 @@
         </div>
       </section>
 
-      <!-- SECTION 4: GOLD LOT & RISK CALCULATOR -->
-      <section id="lotCalcSection">
+      <!-- PAGE 5: GOLD LOT CALCULATOR PAGE (ISOLATED VIEW) -->
+      <section id="page-calculator" class="page-view">
         <div class="section-head">
           <h2 id="lotTitleHtml">Gold <span>Lot &amp; Risk</span> Calculator</h2>
           <p data-i18n="lot_desc">Calculate your exact safe XAU/USD lot size before entering a trade.</p>
@@ -1579,15 +1755,15 @@
           </div>
         </div>
       </section>
-
-      <!-- Footer -->
-      <footer class="site-footer">
-        <span data-i18n="footer_text">GOLD FX — XAU/USD Precision Gold Trading Terminal</span>
-        <a class="footer-tg-link" href="https://t.me/GoldMarketKH8888" target="_blank" rel="noopener noreferrer">
-          Telegram @GoldMarketKH8888
-        </a>
-      </footer>
     </main>
+
+    <!-- Minimal Footer -->
+    <footer class="site-footer">
+      <span data-i18n="footer_text">GOLD FX — XAU/USD Precision Gold Trading Terminal</span>
+      <a class="footer-tg-link" href="https://t.me/GoldMarketKH8888" target="_blank" rel="noopener noreferrer">
+        Telegram @GoldMarketKH8888
+      </a>
+    </footer>
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
@@ -1600,14 +1776,23 @@
       km: {
         brand_sub: 'XAU/USD TERMINAL',
         nav_home: 'ទំព័រដើម',
+        nav_signal: 'Signal មាស Live',
         nav_vision: 'វិភាគរូបភាព Chart',
         nav_chart: 'ក្រាហ្វិក Live',
         nav_lot: 'គណនា Lot',
-        hero_eyebrow: 'XAU/USD • ផ្តោតលើការជួញដូរមាស',
-        hero_title_html: 'ប្រព័ន្ធវិភាគមាស <span class="gold-accent">GOLD FX AI</span>',
-        hero_desc: 'រចនាឡើងផ្តាច់មុខសម្រាប់ការជួញដូរមាស (XAU/USD) — តម្លៃផ្សារ Live, កម្រិត Entry / SL / TP ច្បាស់លាស់, វិភាគរូបភាព Chart និងគណនាទំហំ Lot យ៉ាងងាយស្រួល។',
+        hero_eyebrow: 'ប្រព័ន្ធវិភាគមាស XAU/USD & AI SIGNALS',
+        hero_title_html: 'ជួញដូរមាសកាន់តែច្បាស់ជាមួយ <span class="gold-accent">GOLD FX</span>',
+        hero_kicker: 'XAU/USD SPOT • ផ្តោតលើការជួញដូរមាសតែមួយមុខ',
+        hero_desc: 'រចនាឡើងផ្តាច់មុខសម្រាប់ការជួញដូរមាស (XAU/USD) — ភ្ជាប់តម្លៃផ្សារ Live, កម្រិត Entry / SL / TP ច្បាស់លាស់, AI វិភាគរូបភាព Chart និងការគ្រប់គ្រងទំហំ Lot ប្រកបដោយសុវត្ថិភាព។',
+        hf1_title: 'ប្រព័ន្ធ Signal មាស AI',
+        hf1_desc: 'បង្ហាញទិសដៅ BUY/SELL XAU/USD ផ្សាយផ្ទាល់ ជាមួយតំបន់ Entry, SL និង TP ច្បាស់ៗ។',
+        hf2_title: 'វិភាគ Chart & គណនា Lot',
+        hf2_desc: 'ដាក់រូបភាព Chart មាសឱ្យ AI វិភាគ និងគណនាទំហំ Lot សមស្របតាមដើមទុន។',
+        cta_signal: 'មើល Signal មាស Live',
         cta_vision: 'វិភាគរូបភាព Chart',
-        cta_chart: 'មើលក្រាហ្វិកមាស Live',
+        sig_badge: 'XAU/USD • ប្រព័ន្ធ M15/H1 ផ្ទាល់',
+        sig_page_title_html: 'សញ្ញាជួញដូរមាស <span>XAU/USD</span> ផ្សាយផ្ទាល់',
+        sig_page_desc: 'ទិសដៅមាសបច្ចុប្បន្ន កម្រិត Entry, Stop Loss, Take Profit និងម៉ោង Volume ទីផ្សារ។',
         sess_asia: 'អាស៊ី',
         sess_london: 'ឡុងដ៍',
         sess_ny: 'ញូវយ៉ក',
@@ -1658,14 +1843,23 @@
       en: {
         brand_sub: 'XAU/USD TERMINAL',
         nav_home: 'Home',
+        nav_signal: 'Live Signal',
         nav_vision: 'AI Chart Vision',
         nav_chart: 'Live Chart',
         nav_lot: 'Lot Calculator',
-        hero_eyebrow: 'XAU/USD • GOLD TRADING TERMINAL',
-        hero_title_html: 'Precision Gold <span class="gold-accent">AI Signal Engine</span>',
-        hero_desc: 'Built exclusively for Gold (XAU/USD) traders — live market feed, clear Entry/SL/TP levels, AI chart screenshot analyzer, and safe lot size management in one clean terminal.',
+        hero_eyebrow: 'PROFESSIONAL GOLD ANALYTICS & AI SIGNALS',
+        hero_title_html: 'Elevate Your Gold Trading With <span class="gold-accent">GOLD FX</span> Signals',
+        hero_kicker: 'XAU/USD SPOT • EXCLUSIVE GOLD FOCUS',
+        hero_desc: 'Built exclusively for Gold (XAU/USD) traders — delivering live spot feeds, structured Entry/SL/TP levels, AI chart vision analysis, and disciplined risk sizing.',
+        hf1_title: 'AI Gold Signal Engine',
+        hf1_desc: 'Real-time XAU/USD buy & sell setups with clear Entry Zone, Stop Loss, and Take Profit targets.',
+        hf2_title: 'Chart Vision & Lot Control',
+        hf2_desc: 'Analyze your Gold chart screenshots and calculate exact XAU/USD lot sizes safely.',
+        cta_signal: 'Open Live Gold Signal',
         cta_vision: 'Analyze Chart Image',
-        cta_chart: 'Open Live Gold Chart',
+        sig_badge: 'XAU/USD • LIVE M15/H1 ENGINE',
+        sig_page_title_html: 'Live <span>XAU/USD</span> Signal',
+        sig_page_desc: 'Real-time Gold direction, calibrated entry zone, stop loss, take profit targets, and active session clock.',
         sess_asia: 'Asian',
         sess_london: 'London',
         sess_ny: 'New York',
@@ -1716,14 +1910,23 @@
       zh: {
         brand_sub: '黄金 XAU/USD 终端',
         nav_home: '首页',
+        nav_signal: '黄金实时信号',
         nav_vision: 'AI 图表识别',
         nav_chart: '实时行情',
         nav_lot: '仓位计算',
-        hero_eyebrow: 'XAU/USD • 专注黄金交易终端',
-        hero_title_html: '黄金智能 <span class="gold-accent">AI 信号引擎</span>',
-        hero_desc: '专为黄金 (XAU/USD) 交易者打造 — 实时黄金报价、清晰入场/止损/止盈点位、AI 截图识图分析与科学仓位管理，简洁高效。',
+        hero_eyebrow: '专业黄金行情分析 & AI 交易信号',
+        hero_title_html: '用精准的 <span class="gold-accent">GOLD FX</span> 信号升级黄金交易',
+        hero_kicker: 'XAU/USD 现货 • 专注黄金交易',
+        hero_desc: '专为黄金 (XAU/USD) 交易者打造 — 提供实时黄金报价、清晰入场/止损/止盈点位、AI 截图识图分析与科学仓位管理。',
+        hf1_title: 'AI 黄金信号引擎',
+        hf1_desc: '实时生成 XAU/USD 多空方向，附带精确入场区、止损与多级止盈目标。',
+        hf2_title: '图表识图与仓位风控',
+        hf2_desc: '上传任意黄金 K 线截图智能画线，并一键计算安全交易手数。',
+        cta_signal: '查看黄金实时信号',
         cta_vision: '上传图表 AI 分析',
-        cta_chart: '查看黄金实时图表',
+        sig_badge: 'XAU/USD • 实时 M15/H1 信号引擎',
+        sig_page_title_html: '黄金 <span>XAU/USD</span> 实时交易信号',
+        sig_page_desc: '实时黄金多空方向、精确入场区间、止损止盈位与交易时段时钟。',
         sess_asia: '亚洲盘',
         sess_london: '伦敦盘',
         sess_ny: '纽约盘',
@@ -1792,50 +1995,45 @@
         if (dict[key]) el.innerText = dict[key];
       });
 
-      const heroTitle = document.getElementById('heroTitleHtml');
-      const visionTitle = document.getElementById('visionTitleHtml');
-      const chartTitle = document.getElementById('chartTitleHtml');
-      const lotTitle = document.getElementById('lotTitleHtml');
-      if (heroTitle) heroTitle.innerHTML = dict.hero_title_html;
-      if (visionTitle) visionTitle.innerHTML = dict.vision_title_html;
-      if (chartTitle) chartTitle.innerHTML = dict.chart_title_html;
-      if (lotTitle) lotTitle.innerHTML = dict.lot_title_html;
+      const htmlMap = {
+        heroTitleHtml: dict.hero_title_html,
+        signalPageTitleHtml: dict.sig_page_title_html,
+        visionTitleHtml: dict.vision_title_html,
+        chartTitleHtml: dict.chart_title_html,
+        lotTitleHtml: dict.lot_title_html
+      };
+      Object.entries(htmlMap).forEach(([id, html]) => {
+        const el = document.getElementById(id);
+        if (el && html) el.innerHTML = html;
+      });
 
       updateSignalTextForLanguage();
     }
 
     // =========================================================
-    // 2. THEME & NAVIGATION
+    // 2. ISOLATED PAGE ROUTER (HOME ONLY ON #home)
     // =========================================================
-    function applyTheme(theme) {
-      const isDark = theme === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
-      const sun = document.getElementById('themeIconSun');
-      const moon = document.getElementById('themeIconMoon');
-      if (sun) sun.style.display = isDark ? 'block' : 'none';
-      if (moon) moon.style.display = isDark ? 'none' : 'block';
+    const VALID_PAGES = ['home', 'signal', 'vision', 'chart', 'calculator'];
 
-      const tv = document.getElementById('tvIframe');
-      if (tv && tv.src) {
-        const nextSrc = tv.src.replace(/theme=(dark|light)/, `theme=${isDark ? 'dark' : 'light'}`);
-        if (tv.src !== nextSrc) tv.src = nextSrc;
+    function showPage(pageId, pushHash = true) {
+      const target = VALID_PAGES.includes(pageId) ? pageId : 'home';
+      document.querySelectorAll('.page-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === 'page-' + target);
+      });
+      document.querySelectorAll('.nav-link[data-page]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-page') === target);
+      });
+      if (pushHash && location.hash !== '#' + target) {
+        history.replaceState(null, '', '#' + target);
       }
-      localStorage.setItem('goldfx_theme', theme);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function toggleTheme() {
-      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-      applyTheme(next);
+    function syncPageFromHash() {
+      const h = (location.hash || '#home').replace('#', '').toLowerCase();
+      showPage(VALID_PAGES.includes(h) ? h : 'home', false);
     }
-
-    function goSection(id, btn) {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (btn) {
-        document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
-        btn.classList.add('active');
-      }
-    }
+    window.addEventListener('hashchange', syncPageFromHash);
 
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
@@ -1883,8 +2081,11 @@
       if (!price || price < 1000) return;
       const isFirst = liveSpotPrice === 0;
       liveSpotPrice = price;
-      const el = document.getElementById('livePrice');
-      if (el) el.innerText = '$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const formatted = '$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const navPrice = document.getElementById('livePrice');
+      const heroPrice = document.getElementById('heroSpotPrice');
+      if (navPrice) navPrice.innerText = formatted;
+      if (heroPrice) heroPrice.innerText = formatted;
       if (isFirst) computeLiveGoldSignal();
     }
 
@@ -2144,7 +2345,7 @@
             const f = item.getAsFile();
             if (f) {
               loadChartFile(f);
-              goSection('visionSection');
+              showPage('vision');
               break;
             }
           }
@@ -2285,10 +2486,9 @@
     function setTvTf(interval, btn) {
       document.querySelectorAll('#tvChartCard .tf-btn[id^="tf"]').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      const isDark = document.documentElement.classList.contains('dark');
       const tv = document.getElementById('tvIframe');
       if (tv) {
-        tv.src = `https://s.tradingview.com/widgetembed/?frameElementId=tv_gold&symbol=OANDA%3AXAUUSD&interval=${interval}&hidesidetoolbar=1&symboledit=0&saveimage=1&theme=${isDark ? 'dark' : 'light'}&style=1&timezone=Asia%2FPhnom_Penh&locale=en`;
+        tv.src = `https://s.tradingview.com/widgetembed/?frameElementId=tv_gold&symbol=OANDA%3AXAUUSD&interval=${interval}&hidesidetoolbar=1&symboledit=0&saveimage=1&theme=dark&style=1&timezone=Asia%2FPhnom_Penh&locale=en`;
       }
     }
 
@@ -2303,7 +2503,7 @@
       if (!isNaN(n) && n > 0) {
         calcBal = n;
         document.getElementById('sliderBal').value = Math.min(20000, n);
-        document.querySelectorAll('#lotCalcSection .preset-row.five .preset-chip').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#page-calculator .preset-row.five .preset-chip').forEach(b => b.classList.remove('active'));
         updateLotResult();
       }
     }
@@ -2343,7 +2543,6 @@
 
     function updateLotResult() {
       const riskUsd = calcBal * (calcRisk / 100);
-      // XAU/USD: 1.00 lot = $100 per $1 move
       const rawLot = riskUsd / (calcSL * 100);
       const lot = Math.max(0.01, Math.floor(rawLot * 100) / 100);
       document.getElementById('resLot').innerText = `${lot.toFixed(2)} LOT`;
@@ -2352,64 +2551,171 @@
     }
 
     // =========================================================
-    // 6. FAINT AMBIENT GOLD CANDLESTICK WALLPAPER (SAQR STYLE)
+    // 6. NEURAL CONSTELLATION MESH BACKGROUND (RESTORED)
     // =========================================================
-    function initBgCandles() {
-      const canvas = document.getElementById('bgCandlesCanvas');
+    function initNeuralMeshBackground() {
+      const canvas = document.getElementById('neuralBgCanvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      let w, h, bars = [];
+      if (!ctx) return;
 
-      function build() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-        const step = 28;
-        const count = Math.ceil(w / step) + 2;
-        bars = [];
-        let y = h * 0.62;
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let particles = [];
+      let maxDist = 145;
+      const mouse = { x: null, y: null, radius: 150 };
+
+      const palette = [
+        { r: 0, g: 229, b: 255, weight: 0.54 },   // Cyan
+        { r: 255, g: 51, b: 102, weight: 0.32 },  // Crimson Rose
+        { r: 226, g: 232, b: 240, weight: 0.09 }, // Crisp Starlight
+        { r: 255, g: 215, b: 0, weight: 0.05 }    // Subtle Gold Accent
+      ];
+
+      function pickColor() {
+        const rnd = Math.random();
+        let acc = 0;
+        for (const c of palette) {
+          acc += c.weight;
+          if (rnd <= acc) return c;
+        }
+        return palette[0];
+      }
+
+      function buildMesh() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        maxDist = Math.min(165, Math.max(115, width * 0.11));
+        const count = Math.min(115, Math.max(42, Math.floor((width * height) / 14500)));
+
+        particles = [];
         for (let i = 0; i < count; i++) {
-          const bull = Math.sin(i * 0.45) + Math.cos(i * 0.22) > -0.15;
-          const delta = (bull ? -1 : 1) * (14 + (i * 19 % 34));
-          const nextY = Math.max(h * 0.16, Math.min(h * 0.84, y + delta));
-          bars.push({ x: i * step + 10, open: y, close: nextY, bull });
-          y = nextY;
+          const color = pickColor();
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.16 + Math.random() * 0.28;
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: 1.0 + Math.random() * 1.65,
+            color,
+            pulsePhase: Math.random() * Math.PI * 2,
+            pulseSpeed: 0.015 + Math.random() * 0.025
+          });
         }
       }
 
-      let offset = 0;
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        offset = (offset + 0.15) % 28;
-        for (let i = 0; i < bars.length; i++) {
-          const b = bars[i];
-          const x = b.x - offset;
-          const top = Math.min(b.open, b.close);
-          const bodyH = Math.max(8, Math.abs(b.close - b.open));
-          const col = b.bull ? 'rgba(16, 185, 129, 0.42)' : 'rgba(239, 68, 68, 0.38)';
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 1.5;
+      window.addEventListener('resize', buildMesh);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+      window.addEventListener('mouseleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+      }, { passive: true });
+
+      buildMesh();
+
+      function render() {
+        if (document.hidden) {
+          requestAnimationFrame(render);
+          return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.pulsePhase += p.pulseSpeed;
+
+          if (p.x < -12) p.x = width + 12;
+          else if (p.x > width + 12) p.x = -12;
+          if (p.y < -12) p.y = height + 12;
+          else if (p.y > height + 12) p.y = -12;
+        }
+
+        ctx.lineWidth = 0.85;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < maxDist * maxDist) {
+              const dist = Math.sqrt(distSq);
+              const alpha = (1 - dist / maxDist) * 0.38;
+              const r = (a.color.r + b.color.r) >> 1;
+              const g = (a.color.g + b.color.g) >> 1;
+              const bl = (a.color.b + b.color.b) >> 1;
+              ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+
+          if (mouse.x !== null && mouse.y !== null) {
+            const mdx = a.x - mouse.x;
+            const mdy = a.y - mouse.y;
+            const mDistSq = mdx * mdx + mdy * mdy;
+            if (mDistSq < mouse.radius * mouse.radius) {
+              const mDist = Math.sqrt(mDistSq);
+              const mAlpha = (1 - mDist / mouse.radius) * 0.5;
+              ctx.strokeStyle = `rgba(0, 229, 255, ${mAlpha.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const pulse = 0.65 + 0.35 * Math.sin(p.pulsePhase);
+          const { r, g, b } = p.color;
+
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 4.2);
+          grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.85 * pulse).toFixed(2)})`);
+          grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(0.25 * pulse).toFixed(2)})`);
+          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+          ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.moveTo(x, top - 14);
-          ctx.lineTo(x, top + bodyH + 14);
-          ctx.stroke();
-          ctx.fillStyle = col;
-          ctx.fillRect(x - 6, top, 12, bodyH);
+          ctx.arc(p.x, p.y, p.radius * 4.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.95 * pulse).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
         }
-        requestAnimationFrame(draw);
+
+        requestAnimationFrame(render);
       }
 
-      window.addEventListener('resize', build);
-      build();
-      draw();
+      requestAnimationFrame(render);
     }
 
     // =========================================================
     // 7. STARTUP INITIALIZATION
     // =========================================================
-    applyTheme(localStorage.getItem('goldfx_theme') || 'light');
     setLanguage(currentLang);
+    syncPageFromHash();
     updateLotResult();
-    initBgCandles();
+    initNeuralMeshBackground();
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 
