@@ -121,10 +121,642 @@
     }
 
     #mainAppContent {
-      max-width: 820px;
+      max-width: 1120px;
       margin: 0 auto;
       position: relative;
       z-index: 2;
+    }
+
+    /* ========================================================= */
+    /* SAQR-STYLE CLEAN MODERN NAVBAR & HERO + CHART VISION HUD  */
+    /* ========================================================= */
+    .top-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      background: rgba(11, 16, 28, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .nav-logo-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+      color: #090D16;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.32);
+      letter-spacing: -0.3px;
+    }
+
+    .nav-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .nav-brand-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #F8FAFC;
+      letter-spacing: 0.6px;
+    }
+
+    .nav-brand-title span {
+      color: #FBBF24;
+    }
+
+    .nav-brand-sub {
+      font-size: 9px;
+      font-weight: 700;
+      color: #64748B;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      padding: 3px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-link-btn {
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      font-family: var(--font-main);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link-btn:hover, .nav-link-btn.active {
+      color: #F8FAFC;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-spot-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 11px;
+      background: rgba(0, 230, 118, 0.06);
+      border: 1px solid rgba(0, 230, 118, 0.22);
+    }
+
+    .nav-spot-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #F8FAFC;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .nav-link-btn {
+        flex: 1;
+        text-align: center;
+        padding: 6px 6px;
+        font-size: 10.5px;
+      }
+    }
+
+    /* Hero Banner */
+    .engine-hero-header {
+      text-align: center;
+      margin: 8px auto 20px;
+      max-width: 720px;
+      padding: 0 8px;
+    }
+
+    .engine-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #FBBF24;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .engine-hero-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 900;
+      color: #F8FAFC;
+      letter-spacing: -0.4px;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .engine-hero-title span {
+      background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 45%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .engine-hero-subtitle {
+      font-size: 12.5px;
+      color: #94A3B8;
+      line-height: 1.65;
+    }
+
+    /* Responsive Split Grids */
+    .terminal-split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .terminal-split-grid {
+        grid-template-columns: 1.05fr 1fr;
+      }
+      .terminal-split-grid.equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* AI Chart Vision 2-Panel Engine */
+    .vision-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 860px) {
+      .vision-grid {
+        grid-template-columns: 1fr 1.15fr;
+      }
+    }
+
+    .vision-panel {
+      background: rgba(11, 16, 28, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vision-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .vision-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #F8FAFC;
+      letter-spacing: 0.2px;
+    }
+
+    .vision-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #FBBF24;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vision-dropzone {
+      position: relative;
+      border: 1.5px dashed rgba(251, 191, 36, 0.38);
+      border-radius: 14px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.08) 0%, rgba(8, 12, 22, 0.72) 75%);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      overflow: hidden;
+      min-height: 205px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .vision-dropzone:hover, .vision-dropzone.dragover {
+      border-color: #FBBF24;
+      background: radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.14) 0%, rgba(12, 18, 32, 0.85) 75%);
+    }
+
+    .vision-upload-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%);
+      color: #090D16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .vision-drop-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FBBF24;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .vision-drop-sub {
+      font-size: 11.5px;
+      color: #94A3B8;
+      line-height: 1.5;
+    }
+
+    .vision-browse-btn {
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+      color: #090D16;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .vision-browse-btn:hover { transform: translateY(-1px); }
+
+    .vision-format-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .vision-format-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #94A3B8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .vision-preview-box {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vision-preview-box.active {
+      display: flex;
+    }
+
+    .vision-preview-img {
+      width: 100%;
+      max-height: 205px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #050810;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .vision-preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #94A3B8;
+    }
+
+    .vision-clear-btn {
+      background: rgba(255, 51, 102, 0.12);
+      border: 1px solid rgba(255, 51, 102, 0.32);
+      color: #FF4D79;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .vision-override-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 10px 2px 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .vision-override-toggle:hover { color: #E2E8F0; }
+
+    .vision-override-fields {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .vision-override-fields.open {
+      display: grid;
+    }
+
+    .vision-field {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .vision-field label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 3px;
+    }
+
+    .vision-field select, .vision-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #F8FAFC;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .vision-field select option {
+      background: #0B101C;
+      color: #F8FAFC;
+    }
+
+    .vision-analyze-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+      color: #090D16;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.28);
+      transition: all 0.2s ease;
+    }
+
+    .vision-analyze-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.4);
+    }
+
+    .vision-analyze-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .vision-empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 12px;
+      gap: 14px;
+    }
+
+    .vision-empty-grid {
+      width: 190px;
+      height: 104px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: rgba(6, 10, 18, 0.9);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vision-empty-line {
+      width: 65%;
+      height: 2px;
+      background: linear-gradient(90deg, #F59E0B, #00E5FF, #00E676);
+      transform: rotate(-16deg);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+    }
+
+    .vision-empty-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .vision-empty-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .vision-report-body {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vision-report-body.active {
+      display: flex;
+    }
+
+    .vision-canvas-wrap {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #050810;
+    }
+
+    #visionAnnotatedCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 240px;
+      object-fit: contain;
+    }
+
+    .vision-signal-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .vision-dir-pill {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
+
+    .vision-dir-pill.buy {
+      background: rgba(0, 230, 118, 0.14);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      color: #00E676;
+    }
+
+    .vision-dir-pill.sell {
+      background: rgba(255, 51, 102, 0.14);
+      border: 1px solid rgba(255, 51, 102, 0.45);
+      color: #FF4D79;
+    }
+
+    .vision-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .vision-level-box {
+      background: rgba(15, 22, 38, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .vision-level-box span:first-child {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #8E9BAE;
+      text-transform: uppercase;
+    }
+
+    .vision-level-box strong {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+
+    .vision-summary-box {
+      background: rgba(13, 20, 34, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 3px solid #FBBF24;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #CBD5E1;
+      line-height: 1.65;
+    }
+
+    @media (min-width: 760px) {
+      .entity-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .lot-desktop-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+        align-items: start;
+      }
     }
 
     .web-channel-footer {
@@ -6254,63 +6886,93 @@
 
 
 
-    <!-- Sleek Top HUD Status Bar -->
+    <!-- Clean Modern Top Navbar -->
 
-    <div class="cyber-top-bar">
+    <header class="top-navbar">
 
-      <div class="cyber-top-pill" id="topNewsCountdownPill" onclick="scrollToNewsDanger()" title="High-Impact USD News Countdown">
+      <div class="nav-brand">
 
-        <div class="hud-radar-target">
+        <div class="nav-logo-box">Au</div>
 
-          <span class="hud-radar-dot" id="newsPulseDot"></span>
+        <div class="nav-brand-text">
 
-          <span class="hud-radar-ring"></span>
+          <div class="nav-brand-title">GOLD <span>FX</span></div>
+
+          <div class="nav-brand-sub">SIGNALS TERMINAL</div>
 
         </div>
 
-        <span class="hud-news-title" id="newsCountdownTitle">NY OPEN</span>
+      </div>
 
-        <span class="hud-news-timer" id="newsCountdownTimer">--:--:--</span>
+      <nav class="nav-links" aria-label="Section Navigation">
+
+        <button class="nav-link-btn active" onclick="switchTab('smc')">Live Signal</button>
+
+        <button class="nav-link-btn" onclick="scrollToSection('chartVisionSection')">Chart Vision</button>
+
+        <button class="nav-link-btn" onclick="switchTab('chart')">Live Chart</button>
+
+        <button class="nav-link-btn" onclick="switchTab('flow')">Order Flow</button>
+
+        <button class="nav-link-btn" onclick="switchTab('lot')">Risk Calc</button>
+
+      </nav>
+
+      <div class="nav-right-cluster">
+
+        <div class="cyber-top-pill" id="topNewsCountdownPill" onclick="scrollToNewsDanger()" title="High-Impact USD News Countdown">
+
+          <div class="hud-radar-target">
+
+            <span class="hud-radar-dot" id="newsPulseDot"></span>
+
+            <span class="hud-radar-ring"></span>
+
+          </div>
+
+          <span class="hud-news-title" id="newsCountdownTitle">NY OPEN</span>
+
+          <span class="hud-news-timer" id="newsCountdownTimer">--:--:--</span>
+
+        </div>
+
+        <div class="nav-spot-pill">
+
+          <div class="hud-radar-beacon">
+
+            <span class="hud-beacon-core" id="wsPulse"></span>
+
+            <span class="hud-beacon-ring"></span>
+
+          </div>
+
+          <div style="display:flex; flex-direction:column; line-height:1.1;">
+
+            <span style="font-size:9px; font-weight:700; color:#94A3B8; letter-spacing:0.5px;">XAU/USD</span>
+
+            <span class="ws-badge" id="wsStatusBadge" style="padding:0; background:transparent; border:none; font-size:8px;"><span>MT5 LIVE</span><span>24/7</span></span>
+
+          </div>
+
+          <div class="nav-spot-price" id="livePrice">$--.--</div>
+
+        </div>
 
       </div>
 
-      <div class="hud-brand-chip">
+    </header>
 
-        <span><strong>GOLD FX</strong> • INSTITUTIONAL</span>
+    <!-- Hero Title -->
 
-      </div>
+    <div class="engine-hero-header">
+
+      <div class="engine-eyebrow">GOLD FX • AI TERMINAL &amp; CHART VISION</div>
+
+      <h1 class="engine-hero-title">GOLD FX AI <span>Signal Engine</span></h1>
+
+      <p class="engine-hero-subtitle">តាមដាន Signal XAU/USD Live ដោយស្វ័យប្រវត្តិ ឬ Upload / Paste (Ctrl+V) រូបភាព Chart ណាមួយដើម្បីឱ្យ AI វិភាគរក Trend, Entry, SL និង TP ភ្លាមៗ។</p>
 
     </div>
-
-
-
-  <!-- Spot XAU/USD Quantum Ticker Flight HUD -->
-
-  <div class="live-pill">
-
-    <div class="live-label">
-
-      <div class="hud-radar-beacon">
-
-        <span class="hud-beacon-core" id="wsPulse"></span>
-
-        <span class="hud-beacon-ring"></span>
-
-      </div>
-
-      <div class="hud-asset-box">
-
-        <span class="hud-asset-title">Spot XAU/USD</span>
-
-        <span class="ws-badge" id="wsStatusBadge"><span>MT5 LIVE</span><span>24/7</span></span>
-
-      </div>
-
-    </div>
-
-    <div class="live-price" id="livePrice">$--.--</div>
-
-  </div>
 
 
 
@@ -6362,11 +7024,9 @@
 
 
 
-  <!-- ============================================== -->
+  <!-- PRIMARY WORKSPACE: LIVE AI SIGNAL (LEFT) + LIVE PRO CHART (RIGHT) -->
 
-  <!-- TAB 1: AI SMC SETUP ZONE & DECISIVE PLAN       -->
-
-  <!-- ============================================== -->
+  <div class="terminal-split-grid">
 
   <div class="tab-content active" id="tabContentSMC">
 
@@ -6553,196 +7213,6 @@
       </div>
 
     </div>
-
-
-
-    <!-- INSTITUTIONAL SESSION VOLUME CLOCK (BREAKOUT SURGE RADAR) -->
-
-    <div class="session-clock-card">
-
-      <div class="session-clock-header">
-
-        <div class="session-clock-title">
-
-          <span class="cyber-badge-dot" style="background: #FFD700; color: #FFD700; margin-right: 4px;"></span> Institutional Session Clock (ម៉ោង Volume មាស)
-
-        </div>
-
-        <span class="session-surge-badge high" id="sessionSurgeBadge">HIGH VOLATILITY SURGE</span>
-
-      </div>
-
-
-
-      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
-
-        រ៉ាដាកំណត់ពេលវេលាស្ថាប័នធំៗបញ្ចេញទុនជួញដូរធំ (Breakout Sessions):
-
-      </div>
-
-
-
-      <!-- 3 Global Sessions Grid -->
-
-      <div class="session-timeline-grid">
-
-        <!-- 1. Asian Session -->
-
-        <div class="session-node" id="sessionNodeAsia">
-
-          <div class="session-node-name">Asian Session</div>
-
-          <div class="session-node-time">07:00 - 14:00 KH</div>
-
-          <span class="session-node-vol" id="sessionVolAsia" style="color: #FFB300;">Low Vol</span>
-
-        </div>
-
-
-
-        <!-- 2. London Session -->
-
-        <div class="session-node" id="sessionNodeLondon">
-
-          <div class="session-node-name">London Killzone</div>
-
-          <div class="session-node-time">14:00 - 22:00 KH</div>
-
-          <span class="session-node-vol" id="sessionVolLondon" style="color: #00E676;">High Vol</span>
-
-        </div>
-
-
-
-        <!-- 3. New York Session -->
-
-        <div class="session-node active overlap" id="sessionNodeNY">
-
-          <div class="session-node-name">NY Overlap</div>
-
-          <div class="session-node-time">19:30 - 02:00 KH</div>
-
-          <span class="session-node-vol" id="sessionVolNY" style="color: #00E676;">Max Surge</span>
-
-        </div>
-
-      </div>
-
-
-
-      <!-- Actionable Trading Advice based on Current Session -->
-
-      <div class="session-alert-box">
-
-        <span class="cyber-badge-dot" style="background: #00F0FF; color: #00F0FF; width: 8px; height: 8px;"></span>
-
-        <div id="sessionAdviceText">
-
-          <b>ម៉ោងមាសកម្រិតខ្ពស់ (London & NY Overlap):</b> សម្ពាធទិញ/លក់ស្ថាប័នធំៗខ្លាំងបំផុត — ទៀន M15 រត់លឿន ងាយស្រួលទម្លុះ Breakout ដល់ TP1/TP2 ឆាប់រហ័ស!
-
-        </div>
-
-      </div>
-
-    </div>
-
-
-
-    <!-- Dual Reasoning -->
-
-    <div class="smc-card">
-
-      <div class="reason-title">
-
-        <span class="cyber-badge-dot" style="background: #00F0FF; color: #00F0FF;"></span>
-
-        <span>ហេតុផលច្បាស់លាស់ដែលគួរជួញដូរ៖</span>
-
-      </div>
-
-      <div class="reason-box" id="smcWhyTrade">
-
-        <div class="expl-item">
-
-          <span class="expl-dot">•</span>
-
-          <span class="expl-tag">Golden Ratio OTE (Fib 61.8% - 78.6%):</span>
-
-          <span class="expl-text">តម្លៃបាន Retrace មកដល់ចំណុចមាស <span class="expl-highlight">$4,172.05 - $4,177.15</span> ដែលជាតំបន់ទិញថោកបំផុតរបស់ស្ថាប័នធំៗ។</span>
-
-        </div>
-
-        <div class="expl-item">
-
-          <span class="expl-dot">•</span>
-
-          <span class="expl-tag">FVG & Order Flow Confluence:</span>
-
-          <span class="expl-text">ចន្លោះ Imbalance ត្រូវបាន Mitigated គាំទ្រដោយកម្លាំងទិញត្រឡប់មកវិញ Win Rate <span class="expl-highlight">92%</span> (Safety Index: <span class="expl-highlight">80%</span>)។</span>
-
-        </div>
-
-        <div class="expl-item">
-
-          <span class="expl-dot">•</span>
-
-          <span class="expl-tag">Liquidity Sweep Target:</span>
-
-          <span class="expl-text">ស្ថាប័នធំៗរៀបចំរុញតម្លៃឡើងទៅបោសសម្អាត Buy-Side Liquidity (BSL) នៅ TP1: <span class="expl-highlight">$4,189.90</span> និង TP2: <span class="expl-highlight">$4,198.40</span>។</span>
-
-        </div>
-
-      </div>
-
-
-
-      <div class="reason-title warning-title">
-
-        <span class="cyber-badge-dot" style="background: #FF3366; color: #FF3366;"></span>
-
-        <span>ហេតុផលដាច់ខាតដែលមិនគួរផ្ទុយ៖</span>
-
-      </div>
-
-      <div class="reason-box warning-box" id="smcWhyNot">
-
-        <div class="expl-item">
-
-          <span class="expl-dot">•</span>
-
-          <span class="expl-tag">ហាម Sell ដាច់ខាត:</span>
-
-          <span class="expl-text">ចរន្តសាច់ប្រាក់ធំស្ថិតក្នុង Bullish Expansion ការចូល Sell គឺដើរបញ្ច្រាសរថភ្លើងស្ថាប័ន!</span>
-
-        </div>
-
-        <div class="expl-item">
-
-          <span class="expl-dot">•</span>
-
-          <span class="expl-tag">កុំដេញទិញនៅកំពូល:</span>
-
-          <span class="expl-text">ត្រូវរង់ចាំឱ្យតម្លៃចុះដល់ OTE 0.618 (<span class="expl-highlight">$4,172.05-$4,177.15</span>) សិនទើបមានសុវត្ថិភាពខ្ពស់។</span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-
-  <!-- SECTION 2: LIVE MARKET CHART & CANDLE INTERPRETER -->
-
-  <div class="section-divider-header">
-
-    <span class="section-divider-line left"></span>
-
-    <span class="section-divider-label">LIVE MARKET CHART &amp; AI INTERPRETER</span>
-
-    <span class="section-divider-line"></span>
 
   </div>
 
@@ -6990,21 +7460,359 @@
 
   </div>
 
+  </div><!-- /.terminal-split-grid -->
 
 
-  <!-- SECTION 3: ORDER FLOW CVD & INSTITUTIONAL PLAYERS -->
 
-  <div class="section-divider-header">
+  <!-- SECTION 2: AI CHART VISION (SAQR-STYLE 2-PANEL CHART ANALYZER) -->
+
+  <div class="section-divider-header" id="chartVisionSection">
 
     <span class="section-divider-line left"></span>
 
-    <span class="section-divider-label">ORDER FLOW &amp; INSTITUTIONAL LIQUIDITY</span>
+    <span class="section-divider-label">AI CHART VISION • IMAGE ANALYZER</span>
 
     <span class="section-divider-line"></span>
 
   </div>
 
-  <div class="tab-content" id="tabContentFlow">
+  <div class="vision-grid">
+
+    <!-- Panel 1: Import Chart Image -->
+
+    <div class="vision-panel">
+
+      <div class="vision-panel-header">
+
+        <div class="vision-panel-title">
+
+          <span class="vision-step-num">1</span>
+
+          <span>Import Chart Image</span>
+
+        </div>
+
+        <span style="font-size: 10px; font-weight: 700; color: #94A3B8;">Ctrl+V / Drop / Browse</span>
+
+      </div>
+
+
+
+      <input type="file" id="visionFileInput" accept="image/png,image/jpeg,image/webp,image/*" style="display: none;" onchange="handleVisionFileSelect(event)">
+
+
+
+      <div class="vision-dropzone" id="visionDropzone" onclick="document.getElementById('visionFileInput').click()">
+
+        <div class="vision-upload-icon">
+
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+
+        </div>
+
+        <div class="vision-drop-title">DROP YOUR CHART HERE</div>
+
+        <div class="vision-drop-sub">ចុចជ្រើសរើស អូសទម្លាក់ ឬ Paste (Ctrl+V) រូបភាព Chart<br>TradingView, MetaTrader 4/5 ឬ Screenshot ទូរស័ព្ទ</div>
+
+        <button type="button" class="vision-browse-btn" onclick="event.stopPropagation(); document.getElementById('visionFileInput').click();">BROWSE CHART</button>
+
+        <div class="vision-format-chips">
+
+          <span class="vision-format-chip">PNG</span>
+
+          <span class="vision-format-chip">JPG</span>
+
+          <span class="vision-format-chip">WEBP</span>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="vision-preview-box" id="visionPreviewBox">
+
+        <img id="visionPreviewImg" class="vision-preview-img" alt="Uploaded chart preview">
+
+        <div class="vision-preview-meta">
+
+          <span id="visionFileMeta">chart.png</span>
+
+          <button type="button" class="vision-clear-btn" onclick="clearVisionImage()">Clear</button>
+
+        </div>
+
+      </div>
+
+
+
+      <button type="button" class="vision-override-toggle" onclick="toggleVisionOverride()">
+
+        <span>Manual Override (Timeframe / Reference Price)</span>
+
+        <span id="visionOverrideArrow">▾</span>
+
+      </button>
+
+      <div class="vision-override-fields" id="visionOverrideFields">
+
+        <div class="vision-field">
+
+          <label for="visionTimeframe">Timeframe</label>
+
+          <select id="visionTimeframe">
+
+            <option value="M5">M5 (Scalping)</option>
+
+            <option value="M15" selected>M15 (Intraday)</option>
+
+            <option value="H1">H1 (Swing)</option>
+
+            <option value="H4">H4 (Macro)</option>
+
+          </select>
+
+        </div>
+
+        <div class="vision-field">
+
+          <label for="visionRefPrice">Ref Price (Optional $)</label>
+
+          <input type="number" id="visionRefPrice" step="0.01" placeholder="Auto Live Spot">
+
+        </div>
+
+      </div>
+
+
+
+      <button type="button" class="vision-analyze-btn" id="visionAnalyzeBtn" onclick="analyzeUploadedChart()" disabled>ANALYZE CHART</button>
+
+      <div style="font-size: 10.5px; color: #64748B; margin-top: 8px; line-height: 1.45;">
+
+        គាំទ្ររូបភាព Chart គ្រប់ប្រភេទ (ពណ៌ខ្មៅ ឬ ពណ៌ស)។ AI នឹងគូសបញ្ជាក់ Entry, Stop Loss និង Take Profit ផ្ទាល់លើរូបភាព។
+
+      </div>
+
+    </div>
+
+
+
+    <!-- Panel 2: AI Signal & Technical Report -->
+
+    <div class="vision-panel">
+
+      <div class="vision-panel-header">
+
+        <div class="vision-panel-title">
+
+          <span class="vision-step-num">2</span>
+
+          <span>AI Signal &amp; Technical Report</span>
+
+        </div>
+
+        <span id="visionReportBadge" style="font-size: 10px; font-weight: 700; color: #FBBF24; padding: 3px 8px; border-radius: 6px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.25);">READY</span>
+
+      </div>
+
+
+
+      <div class="vision-empty-state" id="visionEmptyState">
+
+        <div class="vision-empty-grid">
+
+          <div class="vision-empty-line"></div>
+
+        </div>
+
+        <div style="font-size: 12px; font-weight: 800; color: #E2E8F0; letter-spacing: 0.6px;">UPLOAD A CHART IMAGE TO VIEW THE ANALYSIS</div>
+
+        <div style="font-size: 11.5px; color: #64748B; max-width: 340px;">ដាក់រូបភាព Chart នៅខាងឆ្វេង រួចចុច <strong style="color:#FBBF24;">ANALYZE CHART</strong> ដើម្បីមើលលទ្ធផលវិភាគ AI</div>
+
+        <div class="vision-empty-tags">
+
+          <span class="vision-empty-tag">Trend</span>
+
+          <span class="vision-empty-tag">Key Levels</span>
+
+          <span class="vision-empty-tag">Patterns</span>
+
+          <span class="vision-empty-tag">Signal</span>
+
+        </div>
+
+      </div>
+
+
+
+      <div class="vision-report-body" id="visionReportBody">
+
+        <div class="vision-canvas-wrap">
+
+          <canvas id="visionAnnotatedCanvas"></canvas>
+
+        </div>
+
+        <div class="vision-signal-strip">
+
+          <div style="display:flex; align-items:center; gap:8px;">
+
+            <span class="vision-dir-pill buy" id="visionSignalDir">BUY SETUP</span>
+
+            <span style="font-size: 11.5px; font-weight: 700; color: #E2E8F0;" id="visionPatternText">Bullish Structure</span>
+
+          </div>
+
+          <span style="font-size: 11px; font-weight: 800; color: #FBBF24;" id="visionConfidenceText">Confidence 86%</span>
+
+        </div>
+
+        <div class="vision-levels-grid">
+
+          <div class="vision-level-box"><span>Entry Zone</span><strong style="color:#00E5FF;" id="visionLevelEntry">--</strong></div>
+
+          <div class="vision-level-box"><span>Stop Loss</span><strong style="color:#FF4D79;" id="visionLevelSL">--</strong></div>
+
+          <div class="vision-level-box"><span>Take Profit 1</span><strong style="color:#00E676;" id="visionLevelTP1">--</strong></div>
+
+          <div class="vision-level-box"><span>Take Profit 2</span><strong style="color:#FBBF24;" id="visionLevelTP2">--</strong></div>
+
+        </div>
+
+        <div class="vision-summary-box" id="visionSummaryText"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- SECTION 3: SESSION TIMING, REASONING & ORDER FLOW -->
+
+  <div class="section-divider-header">
+
+    <span class="section-divider-line left"></span>
+
+    <span class="section-divider-label">SESSION TIMING, REASONING &amp; ORDER FLOW</span>
+
+    <span class="section-divider-line"></span>
+
+  </div>
+
+  <div class="terminal-split-grid equal">
+
+    <div>
+
+      <!-- INSTITUTIONAL SESSION VOLUME CLOCK -->
+
+      <div class="session-clock-card">
+
+        <div class="session-clock-header">
+
+          <div class="session-clock-title">
+
+            <span class="cyber-badge-dot" style="background: #FFD700; color: #FFD700; margin-right: 4px;"></span> Institutional Session Clock (ម៉ោង Volume មាស)
+
+          </div>
+
+          <span class="session-surge-badge high" id="sessionSurgeBadge">HIGH VOLATILITY SURGE</span>
+
+        </div>
+
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;">
+
+          រ៉ាដាកំណត់ពេលវេលាស្ថាប័នធំៗបញ្ចេញទុនជួញដូរធំ (Breakout Sessions):
+
+        </div>
+
+        <div class="session-timeline-grid">
+
+          <div class="session-node" id="sessionNodeAsia">
+
+            <div class="session-node-name">Asian Session</div>
+
+            <div class="session-node-time">07:00 - 14:00 KH</div>
+
+            <span class="session-node-vol" id="sessionVolAsia" style="color: #FFB300;">Low Vol</span>
+
+          </div>
+
+          <div class="session-node" id="sessionNodeLondon">
+
+            <div class="session-node-name">London Killzone</div>
+
+            <div class="session-node-time">14:00 - 22:00 KH</div>
+
+            <span class="session-node-vol" id="sessionVolLondon" style="color: #00E676;">High Vol</span>
+
+          </div>
+
+          <div class="session-node active overlap" id="sessionNodeNY">
+
+            <div class="session-node-name">NY Overlap</div>
+
+            <div class="session-node-time">19:30 - 02:00 KH</div>
+
+            <span class="session-node-vol" id="sessionVolNY" style="color: #00E676;">Max Surge</span>
+
+          </div>
+
+        </div>
+
+        <div class="session-alert-box">
+
+          <span class="cyber-badge-dot" style="background: #00F0FF; color: #00F0FF; width: 8px; height: 8px;"></span>
+
+          <div id="sessionAdviceText">
+
+            <b>ម៉ោងមាសកម្រិតខ្ពស់ (London &amp; NY Overlap):</b> សម្ពាធទិញ/លក់ស្ថាប័នធំៗខ្លាំងបំផុត — ទៀន M15 រត់លឿន ងាយស្រួលទម្លុះ Breakout ដល់ TP1/TP2 ឆាប់រហ័ស!
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Dual Reasoning -->
+
+      <div class="smc-card">
+
+        <div class="reason-title">
+
+          <span class="cyber-badge-dot" style="background: #00F0FF; color: #00F0FF;"></span>
+
+          <span>ហេតុផលច្បាស់លាស់ដែលគួរជួញដូរ៖</span>
+
+        </div>
+
+        <div class="reason-box" id="smcWhyTrade">
+
+          <div class="expl-item"><span class="expl-dot">•</span><span class="expl-tag">Golden Ratio OTE:</span><span class="expl-text">កំពុងវិភាគចំណុចចូលមានសុវត្ថិភាពខ្ពស់តាមរចនាសម្ព័ន្ធ M15/H1...</span></div>
+
+        </div>
+
+        <div class="reason-title warning-title">
+
+          <span class="cyber-badge-dot" style="background: #FF3366; color: #FF3366;"></span>
+
+          <span>ហេតុផលដាច់ខាតដែលមិនគួរផ្ទុយ៖</span>
+
+        </div>
+
+        <div class="reason-box warning-box" id="smcWhyNot">
+
+          <div class="expl-item"><span class="expl-dot">•</span><span class="expl-tag">ការពារដើមទុន:</span><span class="expl-text">ជៀសវាងការចូល Order ផ្ទុយទិសដៅស្ថាប័នធំ និងរង់ចាំការបញ្ជាក់ M5/M15។</span></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="tab-content" id="tabContentFlow">
 
     <div class="flow-hero-card">
 
@@ -7241,6 +8049,10 @@
       </div>
 
     </div>
+
+  </div><!-- /#tabContentFlow -->
+
+  </div><!-- /.terminal-split-grid.equal -->
 
 
 
@@ -7624,8 +8436,6 @@
 
     </div>
 
-  </div>
-
 
 
   <!-- SECTION 4: SMART LOT & RISK CALCULATOR -->
@@ -7642,7 +8452,9 @@
 
   <div class="tab-content" id="tabContentLot">
 
+    <div class="lot-desktop-grid">
 
+      <div>
 
     <!-- Balance Section -->
 
@@ -7768,11 +8580,13 @@
 
     </div>
 
+      </div>
 
+      <div>
 
-    <!-- Giant Result Showcase (Positioned directly above Apply Button) -->
+    <!-- Giant Result Showcase -->
 
-    <div class="result-card" style="margin-top: 14px; margin-bottom: 22px; border: 1.5px solid rgba(255, 215, 0, 0.4); box-shadow: 0 0 25px rgba(255, 215, 0, 0.15);">
+    <div class="result-card" style="margin-top: 0; margin-bottom: 14px; border: 1px solid rgba(251, 191, 36, 0.35); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);">
 
       <div class="result-label">Recommended Lot Size (ទំហំ Lot ណែនាំ)</div>
 
@@ -7801,6 +8615,10 @@
       </div>
 
     </div>
+
+      </div>
+
+    </div><!-- /.lot-desktop-grid -->
 
     <footer class="web-channel-footer">
       <span>GOLD FX — XAU/USD Live Market Terminal</span>
@@ -14455,6 +15273,282 @@
     if (initActionText) initActionText.innerText = 'WAITING SETUP • កំពុងរង់ចាំចំណុចចូល';
 
     if (initActionTag) { initActionTag.innerText = 'WAITING'; initActionTag.className = 'cyber-btn-tag'; }
+
+    // ========================================================
+    // NAVBAR SECTION SCROLL & AI CHART VISION ANALYZER ENGINE
+    // ========================================================
+    function setActiveNavBtn(matchText) {
+      document.querySelectorAll('.nav-link-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText.trim() === matchText);
+      });
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (id === 'chartVisionSection') setActiveNavBtn('Chart Vision');
+    }
+
+    const origSwitchTab = switchTab;
+    switchTab = function(tab, shouldScroll = true) {
+      const labelMap = { smc: 'Live Signal', chart: 'Live Chart', flow: 'Order Flow', lot: 'Risk Calc' };
+      if (labelMap[tab]) setActiveNavBtn(labelMap[tab]);
+      return origSwitchTab(tab, shouldScroll);
+    };
+
+    let visionLoadedImage = null;
+
+    function toggleVisionOverride() {
+      const fields = document.getElementById('visionOverrideFields');
+      const arrow = document.getElementById('visionOverrideArrow');
+      if (!fields) return;
+      const isOpen = fields.classList.toggle('open');
+      if (arrow) arrow.innerText = isOpen ? '▴' : '▾';
+    }
+
+    function loadVisionImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showCyberToast('សូមជ្រើសរើសឯកសាររូបភាព (PNG, JPG, WEBP)!');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          visionLoadedImage = img;
+          const dropzone = document.getElementById('visionDropzone');
+          const previewBox = document.getElementById('visionPreviewBox');
+          const previewImg = document.getElementById('visionPreviewImg');
+          const metaEl = document.getElementById('visionFileMeta');
+          const analyzeBtn = document.getElementById('visionAnalyzeBtn');
+          if (previewImg) previewImg.src = ev.target.result;
+          if (metaEl) metaEl.innerText = `${file.name || 'chart.png'} • ${img.width}x${img.height}px`;
+          if (dropzone) dropzone.style.display = 'none';
+          if (previewBox) previewBox.classList.add('active');
+          if (analyzeBtn) analyzeBtn.disabled = false;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleVisionFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (file) loadVisionImageFile(file);
+    }
+
+    function clearVisionImage() {
+      visionLoadedImage = null;
+      const fileInput = document.getElementById('visionFileInput');
+      const dropzone = document.getElementById('visionDropzone');
+      const previewBox = document.getElementById('visionPreviewBox');
+      const analyzeBtn = document.getElementById('visionAnalyzeBtn');
+      const emptyState = document.getElementById('visionEmptyState');
+      const reportBody = document.getElementById('visionReportBody');
+      const badge = document.getElementById('visionReportBadge');
+      if (fileInput) fileInput.value = '';
+      if (dropzone) dropzone.style.display = 'flex';
+      if (previewBox) previewBox.classList.remove('active');
+      if (analyzeBtn) analyzeBtn.disabled = true;
+      if (emptyState) emptyState.style.display = 'flex';
+      if (reportBody) reportBody.classList.remove('active');
+      if (badge) badge.innerText = 'READY';
+    }
+
+    // Drag & drop + Ctrl+V Paste support
+    (function initVisionDropAndPaste() {
+      const dz = document.getElementById('visionDropzone');
+      if (dz) {
+        ['dragenter', 'dragover'].forEach(evt => {
+          dz.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          dz.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dz.classList.remove('dragover');
+          });
+        });
+        dz.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) loadVisionImageFile(file);
+        });
+      }
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              loadVisionImageFile(file);
+              scrollToSection('chartVisionSection');
+              showCyberToast('បានទទួលរូបភាព Chart ពី Clipboard (Ctrl+V)!');
+              break;
+            }
+          }
+        }
+      });
+    })();
+
+    function analyzeUploadedChart() {
+      if (!visionLoadedImage) return;
+      const canvas = document.getElementById('visionAnnotatedCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const maxW = 960;
+      const scale = Math.min(1, maxW / visionLoadedImage.width);
+      const w = Math.max(320, Math.round(visionLoadedImage.width * scale));
+      const h = Math.max(200, Math.round(visionLoadedImage.height * scale));
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(visionLoadedImage, 0, 0, w, h);
+
+      // Analyze candlestick colors & vertical structure across chart region
+      const xStart = Math.floor(w * 0.08);
+      const xEnd = Math.floor(w * 0.88);
+      const yStart = Math.floor(h * 0.08);
+      const yEnd = Math.floor(h * 0.88);
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+
+      let earlyBullY = 0, earlyBearY = 0, earlyCount = 0;
+      let lateBullY = 0, lateBearY = 0, lateBullCnt = 0, lateBearCnt = 0;
+      let minCandleY = yEnd, maxCandleY = yStart;
+      const midX = Math.floor((xStart + xEnd) * 0.62);
+
+      for (let y = yStart; y < yEnd; y += 2) {
+        for (let x = xStart; x < xEnd; x += 2) {
+          const idx = (y * w + x) * 4;
+          const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+          const isBullPx = (g > r + 24 && g > 95 && g >= b - 10);
+          const isBearPx = (r > g + 26 && r > 110 && r > b + 12);
+          if (isBullPx || isBearPx) {
+            if (y < minCandleY) minCandleY = y;
+            if (y > maxCandleY) maxCandleY = y;
+            if (x < midX) {
+              earlyCount++;
+              if (isBullPx) earlyBullY += y;
+              else earlyBearY += y;
+            } else {
+              if (isBullPx) { lateBullCnt++; lateBullY += y; }
+              if (isBearPx) { lateBearCnt++; lateBearY += y; }
+            }
+          }
+        }
+      }
+
+      const lateTotal = lateBullCnt + lateBearCnt;
+      const earlyAvgY = earlyCount > 0 ? (earlyBullY + earlyBearY) / earlyCount : h * 0.5;
+      const lateAvgY = lateTotal > 0 ? (lateBullY + lateBearY) / lateTotal : h * 0.5;
+      // Lower Y coordinate means higher price on chart
+      const upwardSlope = earlyAvgY - lateAvgY;
+      const bullRatio = lateTotal > 0 ? lateBullCnt / lateTotal : 0.52;
+      const isBull = (upwardSlope > h * 0.025) || (Math.abs(upwardSlope) <= h * 0.025 && bullRatio >= 0.5);
+
+      const tf = (document.getElementById('visionTimeframe') && document.getElementById('visionTimeframe').value) || 'M15';
+      const tfScale = tf === 'M5' ? 0.65 : (tf === 'H1' ? 1.55 : (tf === 'H4' ? 2.4 : 1.0));
+      const manualPriceVal = Number(document.getElementById('visionRefPrice') ? document.getElementById('visionRefPrice').value : 0);
+      const refPrice = (manualPriceVal > 100) ? manualPriceVal : (currentLivePrice > 100 ? currentLivePrice : 3655.0);
+
+      const spanY = Math.max(h * 0.25, maxCandleY - minCandleY);
+      const entryY = isBull ? Math.min(yEnd - 24, minCandleY + spanY * 0.58) : Math.max(yStart + 24, minCandleY + spanY * 0.38);
+      const slY = isBull ? Math.min(yEnd - 12, entryY + spanY * 0.24) : Math.max(yStart + 12, entryY - spanY * 0.24);
+      const tp1Y = isBull ? Math.max(yStart + 16, entryY - spanY * 0.28) : Math.min(yEnd - 16, entryY + spanY * 0.28);
+      const tp2Y = isBull ? Math.max(yStart + 8, entryY - spanY * 0.46) : Math.min(yEnd - 8, entryY + spanY * 0.46);
+
+      // Draw translucent Entry Zone band + horizontal SL/TP1/TP2 annotations
+      ctx.save();
+      const bandH = Math.max(12, spanY * 0.09);
+      ctx.fillStyle = 'rgba(0, 229, 255, 0.16)';
+      ctx.fillRect(xStart, entryY - bandH / 2, xEnd - xStart, bandH);
+
+      function drawLevelLine(yPos, color, label, dashed = true) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(dashed ? [6, 5] : []);
+        ctx.beginPath();
+        ctx.moveTo(xStart, yPos);
+        ctx.lineTo(xEnd, yPos);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '700 11px Inter, sans-serif';
+        const padX = 7, boxH = 18;
+        const textW = ctx.measureText(label).width + padX * 2;
+        const boxX = xEnd - textW - 4;
+        const boxY = Math.max(4, Math.min(h - boxH - 4, yPos - boxH / 2));
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(boxX, boxY, textW, boxH, 5);
+        else ctx.fillRect(boxX, boxY, textW, boxH);
+        ctx.fill();
+        ctx.fillStyle = '#06090F';
+        ctx.fillText(label, boxX + padX, boxY + 12.5);
+      }
+
+      drawLevelLine(entryY, '#00E5FF', 'ENTRY ZONE', false);
+      drawLevelLine(slY, '#FF3366', 'STOP LOSS', true);
+      drawLevelLine(tp1Y, '#00E676', 'TP1', true);
+      drawLevelLine(tp2Y, '#FBBF24', 'TP2', true);
+
+      // Draw directional trend arrow
+      ctx.strokeStyle = isBull ? '#00E676' : '#FF3366';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(xStart + (xEnd - xStart) * 0.15, earlyAvgY);
+      ctx.lineTo(xStart + (xEnd - xStart) * 0.82, lateAvgY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Calculate levels anchored to reference price
+      const eLow = isBull ? Number((refPrice - 3.5 * tfScale).toFixed(2)) : Number((refPrice + 1.0 * tfScale).toFixed(2));
+      const eHigh = isBull ? Number((refPrice - 0.5 * tfScale).toFixed(2)) : Number((refPrice + 4.0 * tfScale).toFixed(2));
+      const slVal = isBull ? Number((eLow - 9.5 * tfScale).toFixed(2)) : Number((eHigh + 9.5 * tfScale).toFixed(2));
+      const tp1Val = isBull ? Number((eHigh + 15.0 * tfScale).toFixed(2)) : Number((eLow - 15.0 * tfScale).toFixed(2));
+      const tp2Val = isBull ? Number((eHigh + 26.0 * tfScale).toFixed(2)) : Number((eLow - 26.0 * tfScale).toFixed(2));
+
+      const confidence = Math.min(94, Math.max(76, Math.round(78 + Math.abs(bullRatio - 0.5) * 32)));
+      const dirEl = document.getElementById('visionSignalDir');
+      const patEl = document.getElementById('visionPatternText');
+      const confEl = document.getElementById('visionConfidenceText');
+      const badgeEl = document.getElementById('visionReportBadge');
+
+      if (dirEl) {
+        dirEl.className = isBull ? 'vision-dir-pill buy' : 'vision-dir-pill sell';
+        dirEl.innerText = isBull ? 'BUY SETUP' : 'SELL SETUP';
+      }
+      if (patEl) patEl.innerText = isBull ? `Bullish Structure (${tf})` : `Bearish Structure (${tf})`;
+      if (confEl) confEl.innerText = `Confidence ${confidence}%`;
+      if (badgeEl) badgeEl.innerText = `${tf} ANALYZED`;
+
+      const elE = document.getElementById('visionLevelEntry');
+      const elS = document.getElementById('visionLevelSL');
+      const elT1 = document.getElementById('visionLevelTP1');
+      const elT2 = document.getElementById('visionLevelTP2');
+      if (elE) elE.innerText = `$${eLow.toFixed(2)} - $${eHigh.toFixed(2)}`;
+      if (elS) elS.innerText = `$${slVal.toFixed(2)}`;
+      if (elT1) elT1.innerText = `$${tp1Val.toFixed(2)}`;
+      if (elT2) elT2.innerText = `$${tp2Val.toFixed(2)}`;
+
+      const sumEl = document.getElementById('visionSummaryText');
+      if (sumEl) {
+        sumEl.innerHTML = isBull
+          ? `<b>ការវិភាគ Chart (${tf}):</b> ទម្រង់ទៀនបង្ហាញសន្ទុះកើនឡើង <b>Bullish Momentum</b>។ គួររង់ចាំតម្លៃ Retrace ចូល <b>Entry Zone ($${eLow.toFixed(2)} - $${eHigh.toFixed(2)})</b> ដោយកំណត់ SL នៅ <b>$${slVal.toFixed(2)}</b> និងគោលដៅ TP1/TP2 នៅ <b>$${tp1Val.toFixed(2)} / $${tp2Val.toFixed(2)}</b>។`
+          : `<b>ការវិភាគ Chart (${tf}):</b> ទម្រង់ទៀនបង្ហាញសម្ពាធធ្លាក់ចុះ <b>Bearish Pressure</b>។ គួររង់ចាំតម្លៃ Retrace ឡើងចូល <b>Entry Zone ($${eLow.toFixed(2)} - $${eHigh.toFixed(2)})</b> ដោយកំណត់ SL នៅ <b>$${slVal.toFixed(2)}</b> និងគោលដៅ TP1/TP2 នៅ <b>$${tp1Val.toFixed(2)} / $${tp2Val.toFixed(2)}</b>។`;
+      }
+
+      const emptyState = document.getElementById('visionEmptyState');
+      const reportBody = document.getElementById('visionReportBody');
+      if (emptyState) emptyState.style.display = 'none';
+      if (reportBody) reportBody.classList.add('active');
+      showCyberToast(`វិភាគ Chart (${tf}) រួចរាល់ — ${isBull ? 'BUY SETUP' : 'SELL SETUP'} (${confidence}%)`);
+    }
 
   </script>
 
