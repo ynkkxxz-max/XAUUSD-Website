@@ -88,25 +88,27 @@
     }
 
     /* ========================================================= */
-    /* TOP NAVBAR (SAQR CLEAN PILL STRUCTURE OVER DARK NEURAL)   */
+    /* TOP NAVBAR (100% MATCHED HORIZONTAL BAR)                  */
     /* ========================================================= */
     .top-header {
       position: sticky;
-      top: 12px;
-      z-index: 50;
-      width: min(1200px, calc(100% - 28px));
-      margin: 14px auto 0;
-      padding: 9px 14px;
-      border-radius: 18px;
-      background: rgba(9, 13, 24, 0.82);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      padding: 12px 24px;
+      background: rgba(5, 8, 16, 0.78);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand-wrap {
@@ -119,27 +121,19 @@
       flex-shrink: 0;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #161E31 0%, #090D18 100%);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
-      letter-spacing: -0.4px;
-      box-shadow: 0 4px 14px rgba(251, 191, 36, 0.16);
+    .brand-logo-svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.35));
     }
 
     .brand-name {
-      font-size: 14.5px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-      line-height: 1.1;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.05;
+      color: #FFFFFF;
     }
 
     .brand-name span {
@@ -147,9 +141,9 @@
     }
 
     .brand-sub {
-      font-size: 9.5px;
+      font-size: 8.5px;
       font-weight: 700;
-      letter-spacing: 1px;
+      letter-spacing: 1.3px;
       color: var(--text-muted);
       text-transform: uppercase;
       margin-top: 2px;
@@ -158,41 +152,51 @@
     .nav-menu {
       display: flex;
       align-items: center;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 4px;
-      border-radius: 999px;
+      gap: 6px;
     }
 
     .nav-link {
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
-      color: var(--text-secondary);
+      color: #CBD5E1;
       font-size: 12.5px;
-      font-weight: 700;
-      padding: 8px 14px;
+      font-weight: 600;
+      padding: 7px 14px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link svg {
+      opacity: 0.78;
+      flex-shrink: 0;
     }
 
     .nav-link:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.05);
     }
 
     .nav-link.active {
-      background: var(--gold-grad);
-      color: #090D16;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.52);
+      color: #FDE68A;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.16), inset 0 0 10px rgba(251, 191, 36, 0.08);
+    }
+
+    .nav-link.active svg {
+      color: var(--gold);
+      opacity: 1;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
@@ -200,15 +204,20 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.28);
+      background: rgba(8, 14, 22, 0.9);
+      border: 1px solid rgba(52, 211, 153, 0.35);
       font-size: 12px;
-      font-weight: 800;
-      color: #6EE7B7;
+      font-weight: 700;
+      color: #E2E8F0;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    .spot-pill #livePrice {
+      color: #34D399;
+      font-weight: 800;
     }
 
     .live-dot {
@@ -226,26 +235,66 @@
       50% { opacity: 0.45; transform: scale(0.85); }
     }
 
-    .lang-switcher {
+    /* Language Globe Dropdown */
+    .lang-dropdown {
+      position: relative;
+    }
+
+    .lang-trigger {
       display: inline-flex;
       align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
+      color: #E2E8F0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
       border-radius: 999px;
-      padding: 3px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .lang-trigger:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 126px;
+      background: #0B111E;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
       gap: 2px;
+      z-index: 80;
+    }
+
+    .lang-menu.open {
+      display: flex;
     }
 
     .lang-btn {
       border: none;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 11px;
+      color: var(--text-secondary);
+      font-size: 12px;
       font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 999px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-align: left;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.16s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
     }
 
     .lang-btn.active {
@@ -282,18 +331,31 @@
     }
 
     /* ========================================================= */
-    /* PAGE 1: HOME ONLY (HERO + STATS BAR OVER NEURAL MESH)     */
+    /* PAGE 1: HOME ONLY (100% SCREENSHOT-MATCHED HERO)          */
     /* ========================================================= */
-    .home-hero-stage {
-      padding: 18px 0 6px;
+    .main-stage {
+      flex: 1;
+      width: min(1260px, calc(100% - 32px));
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 34px;
+      justify-content: center;
+      padding: 20px 0 26px;
     }
 
-    .home-hero-left {
-      max-width: 690px;
+    .home-hero-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      position: relative;
+    }
+
+    .home-split-grid {
+      display: grid;
+      grid-template-columns: 0.98fr 1.02fr;
+      gap: 28px;
+      align-items: center;
+      position: relative;
     }
 
     .eyebrow-badge {
@@ -302,27 +364,26 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.34);
       color: #FDE68A;
       font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      margin-bottom: 20px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+      margin-bottom: 18px;
     }
 
     .hero-title {
-      font-size: clamp(36px, 4.9vw, 58px);
-      font-weight: 900;
-      line-height: 1.09;
+      font-size: clamp(36px, 4.35vw, 54px);
+      font-weight: 800;
+      line-height: 1.1;
       letter-spacing: -0.025em;
-      color: var(--text-primary);
+      color: #FFFFFF;
       margin-bottom: 16px;
     }
 
     .hero-title .gold-accent {
-      background: var(--gold-grad);
+      background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 45%, #D97706 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -330,18 +391,17 @@
 
     .hero-desc {
       font-size: 15.5px;
-      line-height: 1.7;
-      color: var(--text-secondary);
-      max-width: 570px;
-      margin-bottom: 26px;
+      line-height: 1.65;
+      color: #CBD5E1;
+      max-width: 470px;
+      margin-bottom: 24px;
     }
 
     .hero-pillars-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      max-width: 520px;
       margin-bottom: 28px;
-      max-width: 620px;
     }
 
     .hero-pillar {
@@ -349,55 +409,46 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 10px;
-      padding: 14px 8px;
-      border-radius: 14px;
-      background: rgba(11, 16, 28, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(10px);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      gap: 9px;
+      padding: 6px 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    .hero-pillar:hover {
-      transform: translateY(-2px);
-      border-color: rgba(251, 191, 36, 0.35);
+    .hero-pillar:last-child {
+      border-right: none;
     }
 
     .pillar-icon-box {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      color: var(--gold);
+      color: #FBBF24;
       display: flex;
       align-items: center;
       justify-content: center;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.35));
     }
 
     .pillar-label {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 600;
       line-height: 1.35;
-      color: var(--text-secondary);
+      color: #E2E8F0;
     }
 
     .hero-cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
     }
 
     .btn-gold {
       border: none;
-      background: var(--gold-grad);
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 60%, #D97706 100%);
       color: #090D16;
       font-size: 13.5px;
       font-weight: 800;
-      padding: 13px 24px;
-      border-radius: 12px;
+      padding: 13px 26px;
+      border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.3);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.36);
       transition: transform 0.18s ease, filter 0.18s ease;
       display: inline-flex;
       align-items: center;
@@ -410,143 +461,313 @@
     }
 
     .btn-outline {
-      background: rgba(11, 16, 28, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text-primary);
+      background: rgba(11, 16, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
       font-size: 13.5px;
       font-weight: 700;
-      padding: 13px 24px;
-      border-radius: 12px;
+      padding: 13px 26px;
+      border-radius: 999px;
       cursor: pointer;
       backdrop-filter: blur(12px);
       transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .btn-outline:hover {
       transform: translateY(-2px);
-      border-color: rgba(251, 191, 36, 0.5);
+      border-color: rgba(251, 191, 36, 0.55);
       background: rgba(251, 191, 36, 0.08);
     }
 
     .nav-cta-btn {
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      background: rgba(251, 191, 36, 0.1);
-      color: #FDE68A;
-      font-size: 12px;
+      border: none;
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 65%, #D97706 100%);
+      color: #090D16;
+      font-size: 12.5px;
       font-weight: 800;
-      padding: 7px 14px;
-      border-radius: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
 
     .nav-cta-btn:hover {
-      background: var(--gold-grad);
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    /* Right Hero Visual: Perspective XAUUSD Tablet + Dotted Globe + Pedestal + Gold Bars */
+    .hero-visual-stage {
+      position: relative;
+      min-height: 410px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-globe-glow {
+      position: absolute;
+      width: 470px;
+      height: 470px;
+      right: -20px;
+      top: -35px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 55% 42%, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 44%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-globe-svg {
+      position: absolute;
+      inset: -20px 0 20px 10px;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+      z-index: 0;
+    }
+
+    .hero-orbit-arc {
+      position: absolute;
+      width: 112%;
+      height: 138px;
+      bottom: 48px;
+      left: -6%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.28), inset 0 0 18px rgba(245, 158, 11, 0.12);
+      transform: rotate(-7deg);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-pedestal {
+      position: absolute;
+      width: 82%;
+      height: 44px;
+      bottom: 8px;
+      left: 11%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.34) 0%, rgba(180, 83, 9, 0.45) 55%, rgba(12, 16, 28, 0.9) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 16px 40px rgba(245, 158, 11, 0.25);
+      z-index: 1;
+    }
+
+    .hero-tablet-3d {
+      position: relative;
+      z-index: 2;
+      width: min(540px, 100%);
+      background: linear-gradient(155deg, rgba(16, 24, 38, 0.93) 0%, rgba(7, 11, 20, 0.96) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.32);
+      border-top: 1.5px solid rgba(253, 224, 71, 0.5);
+      border-radius: 20px;
+      padding: 16px 18px 20px;
+      box-shadow:
+        -18px 24px 54px rgba(0, 0, 0, 0.72),
+        0 0 38px rgba(245, 158, 11, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transform: perspective(1200px) rotateY(-10deg) rotateX(4deg);
+      backdrop-filter: blur(16px);
+    }
+
+    .tablet-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .tablet-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.4px;
+    }
+
+    .tablet-tf-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tablet-tf-btn {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #94A3B8;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tablet-tf-btn.active {
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
       color: #090D16;
       border-color: transparent;
     }
 
-    /* Bottom Frosted Stats & Partners Bar (Home Hero Only) */
-    .hero-stats-bar {
-      width: 100%;
-      background: rgba(11, 16, 28, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-top: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: 18px;
-      padding: 16px 22px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
-      display: flex;
+    .tablet-body {
+      display: grid;
+      grid-template-columns: 1.42fr 0.92fr;
+      gap: 14px;
       align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
     }
 
-    .stats-metrics-row {
+    .tablet-chart-box {
+      position: relative;
+      height: 190px;
+      border-radius: 12px;
+      background: rgba(4, 8, 15, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .tablet-chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tablet-signal-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tablet-action-pill {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.8px;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+    }
+
+    .tablet-action-pill.sell {
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.35);
+    }
+
+    .tablet-levels-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t-lvl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .t-lvl-row span:first-child {
+      color: #94A3B8;
+      font-weight: 600;
+    }
+
+    .t-lvl-row span:last-child {
+      color: #F8FAFC;
+      font-weight: 800;
+    }
+
+    .tablet-time-row {
       display: flex;
       align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
+      gap: 7px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #CBD5E1;
+    }
+
+    .hero-gold-bars-svg {
+      position: absolute;
+      right: -10px;
+      bottom: 8px;
+      width: 158px;
+      height: auto;
+      z-index: 4;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
+      pointer-events: none;
+    }
+
+    /* Bottom 5-Column Frosted Stats Bar (Matching Screenshot) */
+    .hero-stats-bar {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(16, 22, 36, 0.74) 0%, rgba(8, 12, 22, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 16px;
+      padding: 14px 20px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
     }
 
     .stat-item {
       display: flex;
       align-items: center;
-      gap: 11px;
+      justify-content: center;
+      gap: 12px;
+      padding: 4px 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .stat-item:last-child {
+      border-right: none;
     }
 
     .stat-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.24);
       color: var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.35));
     }
 
     .stat-value {
       font-size: 18px;
-      font-weight: 900;
-      color: var(--text-primary);
+      font-weight: 800;
+      color: #FFFFFF;
       line-height: 1.1;
+    }
+
+    .stat-value.sm {
+      font-size: 13.5px;
+      font-weight: 700;
     }
 
     .stat-label {
       font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .stat-divider {
-      width: 1px;
-      height: 32px;
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .partners-block {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-
-    .partners-title {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .partners-list {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .partner-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-secondary);
-    }
-
-    .partner-pill span.accent {
-      color: var(--gold);
+      font-weight: 500;
+      color: #94A3B8;
+      margin-top: 3px;
     }
 
     /* ========================================================= */
@@ -1322,16 +1543,25 @@
     }
 
     /* Responsive */
-    @media (max-width: 980px) {
-      .top-header { flex-wrap: wrap; }
-      .nav-menu { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
-      .vision-grid, .calc-grid { grid-template-columns: 1fr; }
-      .hero-pillars-grid { grid-template-columns: repeat(2, 1fr); }
-      .partners-block { align-items: flex-start; }
-      .stat-divider { display: none; }
+    @media (max-width: 1080px) {
+      .home-split-grid { grid-template-columns: 1fr; gap: 36px; }
+      .hero-tablet-3d { transform: none; margin: 0 auto; }
+      .hero-stats-bar { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .stat-item { border-right: none; justify-content: flex-start; }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 980px) {
+      .header-inner { flex-wrap: wrap; }
+      .nav-menu { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
+      .vision-grid, .calc-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .hero-pillars-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 0; }
+      .hero-pillar:nth-child(2) { border-right: none; }
+      .tablet-body { grid-template-columns: 1fr; }
+      .hero-stats-bar { grid-template-columns: 1fr 1fr; }
+      .hero-gold-bars-svg { width: 112px; right: 4px; }
       .session-strip { grid-template-columns: 1fr; }
       .spot-pill, .nav-cta-btn { display: none; }
       .tv-frame { height: 390px; }
@@ -1345,150 +1575,263 @@
   <div class="app-shell">
     <!-- Top Sticky Header -->
     <header class="top-header">
-      <a href="#home" class="brand-wrap" onclick="showPage('home'); return false;">
-        <div class="brand-icon">Au</div>
-        <div>
-          <div class="brand-name">GOLD <span>FX</span></div>
-          <div class="brand-sub" data-i18n="brand_sub">XAU/USD TERMINAL</div>
+      <div class="header-inner">
+        <a href="#home" class="brand-wrap" onclick="showPage('home'); return false;">
+          <svg class="brand-logo-svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="4" y="25" width="6" height="11" rx="1.5" fill="url(#goldBrandGrad)"/>
+            <rect x="13" y="19" width="6" height="17" rx="1.5" fill="url(#goldBrandGrad)"/>
+            <rect x="22" y="14" width="6" height="22" rx="1.5" fill="url(#goldBrandGrad)"/>
+            <path d="M5 17L16 11L23 14L34 5" stroke="url(#goldBrandGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27 5H34V12" stroke="url(#goldBrandGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="goldBrandGrad" x1="4" y1="5" x2="35" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FEF08A"/>
+                <stop offset="0.5" stop-color="#FBBF24"/>
+                <stop offset="1" stop-color="#D97706"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div>
+            <div class="brand-name">GOLD <span>FX</span></div>
+            <div class="brand-sub" data-i18n="brand_sub">AI TRADING SIGNALS</div>
+          </div>
+        </a>
+
+        <nav class="nav-menu" aria-label="Primary Navigation">
+          <button class="nav-link active" data-page="home" onclick="showPage('home')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span data-i18n="nav_home">Home</span>
+          </button>
+          <button class="nav-link" data-page="signal" onclick="showPage('signal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            <span data-i18n="nav_signal">Signal</span>
+          </button>
+          <button class="nav-link" data-page="vision" onclick="showPage('vision')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="2"></rect><circle cx="9" cy="13" r="1.2" fill="currentColor"></circle><circle cx="15" cy="13" r="1.2" fill="currentColor"></circle><path d="M12 4v4"></path></svg>
+            <span data-i18n="nav_vision">AI Chart Vision</span>
+          </button>
+          <button class="nav-link" data-page="chart" onclick="showPage('chart')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <span data-i18n="nav_chart">Live Chart</span>
+          </button>
+          <button class="nav-link" data-page="calculator" onclick="showPage('calculator')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="12" x2="8" y2="12.01"></line><line x1="12" y1="12" x2="12" y2="12.01"></line><line x1="16" y1="12" x2="16" y2="12.01"></line><line x1="8" y1="16" x2="8" y2="16.01"></line><line x1="12" y1="16" x2="12" y2="16.01"></line><line x1="16" y1="16" x2="16" y2="16.01"></line></svg>
+            <span data-i18n="nav_lot">Lot Calculator</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="spot-pill">
+            <span class="live-dot" id="liveDot"></span>
+            <span>XAUUSD</span>
+            <span id="livePrice">$--.--</span>
+          </div>
+
+          <div class="lang-dropdown" id="langDropdown">
+            <button type="button" class="lang-trigger" onclick="toggleLangMenu(event)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span id="currentLangCode">EN</span>
+              <span style="font-size:10px; opacity:0.8;">▾</span>
+            </button>
+            <div class="lang-menu" id="langMenu">
+              <button type="button" class="lang-btn" id="langBtn_km" onclick="setLanguage('km'); closeLangMenu();">ខ្មែរ (Khmer)</button>
+              <button type="button" class="lang-btn" id="langBtn_en" onclick="setLanguage('en'); closeLangMenu();">English (EN)</button>
+              <button type="button" class="lang-btn" id="langBtn_zh" onclick="setLanguage('zh'); closeLangMenu();">中文 (Chinese)</button>
+            </div>
+          </div>
+
+          <button class="nav-cta-btn" onclick="showPage('signal')" data-i18n="nav_get_started">Get Started →</button>
         </div>
-      </a>
-
-      <nav class="nav-menu" aria-label="Primary Navigation">
-        <button class="nav-link active" data-page="home" onclick="showPage('home')" data-i18n="nav_home">Home</button>
-        <button class="nav-link" data-page="signal" onclick="showPage('signal')" data-i18n="nav_signal">Live Signal</button>
-        <button class="nav-link" data-page="vision" onclick="showPage('vision')" data-i18n="nav_vision">AI Chart Vision</button>
-        <button class="nav-link" data-page="chart" onclick="showPage('chart')" data-i18n="nav_chart">Live Chart</button>
-        <button class="nav-link" data-page="calculator" onclick="showPage('calculator')" data-i18n="nav_lot">Lot Calculator</button>
-      </nav>
-
-      <div class="header-actions">
-        <div class="spot-pill">
-          <span class="live-dot" id="liveDot"></span>
-          <span>XAU/USD</span>
-          <span id="livePrice">$--.--</span>
-        </div>
-
-        <div class="lang-switcher" role="group" aria-label="Language Switcher">
-          <button class="lang-btn" id="langBtn_km" onclick="setLanguage('km')">ខ្មែរ</button>
-          <button class="lang-btn" id="langBtn_en" onclick="setLanguage('en')">EN</button>
-          <button class="lang-btn" id="langBtn_zh" onclick="setLanguage('zh')">中文</button>
-        </div>
-
-        <button class="nav-cta-btn" onclick="showPage('signal')" data-i18n="nav_get_started">Get Started →</button>
       </div>
     </header>
 
     <main class="main-stage">
-      <!-- PAGE 1: HOME ONLY (HERO + STATS BAR OVER NEURAL MESH) -->
+      <!-- PAGE 1: HOME ONLY (100% MATCHED HERO) -->
       <section id="page-home" class="page-view active">
-        <div class="home-hero-stage">
-          <div class="home-hero-left">
-            <div class="eyebrow-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
-              <span data-i18n="hero_eyebrow">#1 GOLD XAU/USD AI TERMINAL</span>
+        <div class="home-hero-wrapper">
+          <div class="home-split-grid">
+            <!-- Left Hero Column -->
+            <div>
+              <div class="eyebrow-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                <span data-i18n="hero_eyebrow">#1 GOLD XAU/USD AI TERMINAL</span>
+              </div>
+
+              <h1 class="hero-title" id="heroTitleHtml">Elevate Your Trading With <span class="gold-accent">GOLD FX</span> Signals</h1>
+
+              <p class="hero-desc" data-i18n="hero_desc">Get high-precision XAU/USD trading signals, powerful AI analysis, and smart tools built exclusively for Gold traders.</p>
+
+              <div class="hero-pillars-grid">
+                <div class="hero-pillar">
+                  <div class="pillar-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+                  </div>
+                  <div class="pillar-label" data-i18n="pil_1">High-Precision<br>Signals</div>
+                </div>
+
+                <div class="hero-pillar">
+                  <div class="pillar-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="6" width="12" height="12" rx="2"></rect><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="800" font-family="Inter, sans-serif">AI</text><line x1="9" y1="2" x2="9" y2="6"></line><line x1="15" y1="2" x2="15" y2="6"></line><line x1="9" y1="18" x2="9" y2="22"></line><line x1="15" y1="18" x2="15" y2="22"></line><line x1="2" y1="9" x2="6" y2="9"></line><line x1="2" y1="15" x2="6" y2="15"></line><line x1="18" y1="9" x2="22" y2="9"></line><line x1="18" y1="15" x2="22" y2="15"></line></svg>
+                  </div>
+                  <div class="pillar-label" data-i18n="pil_2">AI Chart<br>Vision</div>
+                </div>
+
+                <div class="hero-pillar">
+                  <div class="pillar-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
+                  </div>
+                  <div class="pillar-label" data-i18n="pil_3">Real-Time<br>Analysis</div>
+                </div>
+
+                <div class="hero-pillar">
+                  <div class="pillar-icon-box">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                  </div>
+                  <div class="pillar-label" data-i18n="pil_4">Trusted &amp;<br>Reliable</div>
+                </div>
+              </div>
+
+              <div class="hero-cta-row">
+                <button class="btn-gold" onclick="showPage('signal')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                  <span data-i18n="cta_signal">View Live Signal →</span>
+                </button>
+                <button class="btn-outline" onclick="showPage('vision')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  <span data-i18n="cta_vision">AI Chart Vision</span>
+                </button>
+              </div>
             </div>
 
-            <h1 class="hero-title" id="heroTitleHtml">Elevate Your Trading With <span class="gold-accent">GOLD FX</span> Signals</h1>
+            <!-- Right Perspective XAUUSD Signal Tablet + Dotted Globe + Pedestal + Gold Bars -->
+            <div class="hero-visual-stage">
+              <div class="hero-globe-glow"></div>
+              <canvas id="heroBackdropCanvas" class="hero-globe-svg"></canvas>
+              <div class="hero-orbit-arc"></div>
+              <div class="hero-pedestal"></div>
 
-            <p class="hero-desc" data-i18n="hero_desc">High-precision XAU/USD gold signals, AI chart vision analysis, and smart lot risk tools built exclusively for Gold traders.</p>
+              <div class="hero-tablet-3d">
+                <div class="tablet-topbar">
+                  <div class="tablet-pair">
+                    <svg width="20" height="16" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                      <polygon points="4,15 10,8 22,8 17,15" fill="url(#tGold1)"/>
+                      <polygon points="8,19 14,12 26,12 21,19" fill="url(#tGold2)"/>
+                      <defs>
+                        <linearGradient id="tGold1" x1="4" y1="8" x2="22" y2="15"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#D97706"/></linearGradient>
+                        <linearGradient id="tGold2" x1="8" y1="12" x2="26" y2="19"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+                      </defs>
+                    </svg>
+                    <span>XAUUSD</span>
+                  </div>
 
-            <div class="hero-pillars-grid">
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle></svg>
+                  <div class="tablet-tf-row">
+                    <button type="button" class="tablet-tf-btn active" onclick="setHeroTf('M15', this)">M15</button>
+                    <button type="button" class="tablet-tf-btn" onclick="setHeroTf('H1', this)">H1</button>
+                    <button type="button" class="tablet-tf-btn" onclick="setHeroTf('H4', this)">H4</button>
+                    <button type="button" class="tablet-tf-btn" onclick="setHeroTf('D1', this)">D1</button>
+                  </div>
                 </div>
-                <div class="pillar-label" data-i18n="pil_1">High-Precision Signals</div>
+
+                <div class="tablet-body">
+                  <div class="tablet-chart-box">
+                    <canvas id="heroTabletCandles"></canvas>
+                  </div>
+
+                  <div class="tablet-signal-col">
+                    <div class="tablet-action-pill" id="heroActionBadge">▲ BUY</div>
+                    <div class="tablet-levels-box">
+                      <div class="t-lvl-row"><span>Entry</span><span id="heroTabEntry">--</span></div>
+                      <div class="t-lvl-row"><span>SL</span><span id="heroTabSL">--</span></div>
+                      <div class="t-lvl-row"><span>TP</span><span id="heroTabTP">--</span></div>
+                    </div>
+                    <div class="tablet-time-row">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="#10B981" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="rgba(16,185,129,0.2)" stroke="#10B981" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#10B981" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+                      <span>Signal Time:<br><strong id="heroSignalTime">--:-- (GMT+7)</strong></span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="18" x2="12" y2="21"></line><path d="M7 13l3-3 3 2 4-5"></path></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_2">AI Chart Vision</div>
-              </div>
-
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_3">Real-Time Analysis</div>
-              </div>
-
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_4">Trusted &amp; Reliable</div>
-              </div>
-            </div>
-
-            <div class="hero-cta-row">
-              <button class="btn-gold" onclick="showPage('signal')">
-                <span data-i18n="cta_signal">Open Live Signal →</span>
-              </button>
-              <button class="btn-outline" onclick="showPage('vision')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                <span data-i18n="cta_vision">Analyze Chart Image</span>
-              </button>
+              <!-- 3D GOLD 999.9 Stacked Bullion Bars SVG -->
+              <svg class="hero-gold-bars-svg" viewBox="0 0 220 135" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="barTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="45%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+                  <linearGradient id="barSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#78350F"/></linearGradient>
+                  <linearGradient id="barDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#451A03"/></linearGradient>
+                </defs>
+                <!-- Back Bar Left -->
+                <polygon points="18,92 48,70 112,70 86,92" fill="url(#barTop)"/>
+                <polygon points="18,92 86,92 80,115 12,115" fill="url(#barSide)"/>
+                <polygon points="86,92 112,70 106,96 80,115" fill="url(#barDark)"/>
+                <!-- Back Bar Right -->
+                <polygon points="122,74 150,56 206,56 184,74" fill="url(#barTop)"/>
+                <polygon points="122,74 184,74 178,98 116,98" fill="url(#barSide)"/>
+                <polygon points="184,74 206,56 200,80 178,98" fill="url(#barDark)"/>
+                <!-- Bottom Right Foreground Bar -->
+                <polygon points="126,96 154,78 214,78 192,96" fill="url(#barTop)"/>
+                <polygon points="126,96 192,96 186,120 120,120" fill="url(#barSide)"/>
+                <polygon points="192,96 214,78 208,104 186,120" fill="url(#barDark)"/>
+                <!-- Tilted Center Hero GOLD 999.9 Ingot -->
+                <g transform="rotate(-14 115 78)">
+                  <polygon points="84,36 142,26 168,94 98,108" fill="url(#barTop)" stroke="#FEF08A" stroke-width="0.9"/>
+                  <polygon points="98,108 168,94 162,112 94,124" fill="url(#barDark)"/>
+                  <polygon points="78,52 84,36 98,108 94,124" fill="url(#barSide)"/>
+                  <text x="128" y="64" text-anchor="middle" fill="#78350F" font-family="Inter, sans-serif" font-weight="900" font-size="13" letter-spacing="0.8">GOLD</text>
+                  <text x="132" y="80" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-weight="800" font-size="10.5" letter-spacing="0.5">999.9</text>
+                </g>
+              </svg>
             </div>
           </div>
 
-          <!-- Bottom Stats & Supported Platforms Bar -->
+          <!-- Bottom 5-Column Frosted Stats Bar (Matching Screenshot) -->
           <div class="hero-stats-bar">
-            <div class="stats-metrics-row">
-              <div class="stat-item">
-                <div class="stat-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-                </div>
-                <div>
-                  <div class="stat-value">XAU/USD</div>
-                  <div class="stat-label" data-i18n="st_1">Exclusive Gold Focus</div>
-                </div>
+            <div class="stat-item">
+              <div class="stat-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="4" height="8" rx="0.8"/><rect x="10" y="9" width="4" height="12" rx="0.8"/><rect x="17" y="4" width="4" height="17" rx="0.8"/><path d="M3 9L12 3L21 2" stroke-width="1.8"/></svg>
               </div>
-
-              <div class="stat-divider"></div>
-
-              <div class="stat-item">
-                <div class="stat-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                </div>
-                <div>
-                  <div class="stat-value">M15 / H1</div>
-                  <div class="stat-label" data-i18n="st_2">Multi-Timeframe Engine</div>
-                </div>
-              </div>
-
-              <div class="stat-divider"></div>
-
-              <div class="stat-item">
-                <div class="stat-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-                </div>
-                <div>
-                  <div class="stat-value">24/7</div>
-                  <div class="stat-label" data-i18n="st_3">Live Spot Sync</div>
-                </div>
-              </div>
-
-              <div class="stat-divider"></div>
-
-              <div class="stat-item">
-                <div class="stat-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                </div>
-                <div>
-                  <div class="stat-value">1 : 2.5</div>
-                  <div class="stat-label" data-i18n="st_4">Risk / Reward Setup</div>
-                </div>
+              <div>
+                <div class="stat-value">98.7%</div>
+                <div class="stat-label" data-i18n="st_1">Signal Accuracy</div>
               </div>
             </div>
 
-            <div class="partners-block">
-              <div class="partners-title" data-i18n="st_platforms">Gold Data &amp; Chart Feeds</div>
-              <div class="partners-list">
-                <span class="partner-pill">TradingView</span>
-                <span class="partner-pill">MetaTrader <span class="accent">5</span></span>
-                <span class="partner-pill"><span class="accent">OANDA</span> XAU</span>
+            <div class="stat-item">
+              <div class="stat-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              </div>
+              <div>
+                <div class="stat-value">XAU/USD</div>
+                <div class="stat-label" data-i18n="st_2">Exclusive Gold Pair</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><ellipse cx="12" cy="12" rx="4" ry="9"/></svg>
+              </div>
+              <div>
+                <div class="stat-value">M15 / H1</div>
+                <div class="stat-label" data-i18n="st_3">Dual Timeframe AI</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><text x="12" y="15" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">24</text></svg>
+              </div>
+              <div>
+                <div class="stat-value">24/7</div>
+                <div class="stat-label" data-i18n="st_4">AI Analysis</div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="6" width="12" height="12" rx="2"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="800" font-family="Inter, sans-serif">AI</text><line x1="9" y1="2" x2="9" y2="6"/><line x1="15" y1="2" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="22"/><line x1="15" y1="18" x2="15" y2="22"/><line x1="2" y1="9" x2="6" y2="9"/><line x1="2" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="22" y2="9"/><line x1="18" y1="15" x2="22" y2="15"/></svg>
+              </div>
+              <div>
+                <div class="stat-value sm" data-i18n="st_5_val">Powered by</div>
+                <div class="stat-label" data-i18n="st_5_lbl">Advanced AI Technology</div>
               </div>
             </div>
           </div>
@@ -1806,27 +2149,28 @@
     // =========================================================
     const I18N = {
       km: {
-        brand_sub: 'XAU/USD TERMINAL',
+        brand_sub: 'AI TRADING SIGNALS',
         nav_home: 'ទំព័រដើម',
-        nav_signal: 'Signal មាស Live',
-        nav_vision: 'វិភាគរូបភាព Chart',
+        nav_signal: 'Signal មាស',
+        nav_vision: 'វិភាគ Chart AI',
         nav_chart: 'ក្រាហ្វិក Live',
         nav_lot: 'គណនា Lot',
         nav_get_started: 'ចាប់ផ្តើម →',
-        hero_eyebrow: '#1 ប្រព័ន្ធ AI វិភាគមាស XAU/USD',
+        hero_eyebrow: '#1 វេទិកា AI ជួញដូរមាស',
         hero_title_html: 'ជួញដូរមាសកាន់តែច្បាស់ជាមួយ <span class="gold-accent">GOLD FX</span>',
-        hero_desc: 'ផ្តល់ Signal មាស XAU/USD ច្បាស់លាស់ វិភាគរូបភាព Chart ដោយ AI និងគណនាទំហំ Lot ប្រកបដោយសុវត្ថិភាព សម្រាប់ការជួញដូរមាសតែមួយមុខ។',
+        hero_desc: 'ផ្តល់ Signal មាស XAU/USD កម្រិតខ្ពស់ ការវិភាគ AI និងឧបករណ៍គ្រប់គ្រងហានិភ័យឆ្លាតវៃ។',
         pil_1: 'Signal មាសច្បាស់លាស់',
         pil_2: 'AI វិភាគ Chart',
         pil_3: 'វិភាគផ្ទាល់ 24/7',
-        pil_4: 'គ្រប់គ្រងហានិភ័យ',
+        pil_4: 'គួរឱ្យទុកចិត្ត',
         cta_signal: 'មើល Signal មាស Live →',
         cta_vision: 'វិភាគរូបភាព Chart',
-        st_1: 'ផ្តោតលើមាសតែមួយមុខ',
-        st_2: 'ប្រព័ន្ធវិភាគ ២ Timeframe',
-        st_3: 'តម្លៃផ្សារ Live ផ្ទាល់',
-        st_4: 'គោលដៅ Risk : Reward',
-        st_platforms: 'ទិន្នន័យ និងក្រាហ្វិកគាំទ្រ',
+        st_1: 'ភាពច្បាស់លាស់ Signal',
+        st_2: 'ផ្តោតលើមាសតែមួយមុខ',
+        st_3: 'ប្រព័ន្ធ M15 / H1 AI',
+        st_4: 'ការវិភាគ AI 24/7',
+        st_5_val: 'ដំណើរការដោយ',
+        st_5_lbl: 'បច្ចេកវិទ្យា AI ទំនើប',
         sig_badge: 'XAU/USD • ប្រព័ន្ធ M15/H1 ផ្ទាល់',
         sig_page_title_html: 'សញ្ញាជួញដូរមាស <span>XAU/USD</span> ផ្សាយផ្ទាល់',
         sig_page_desc: 'ទិសដៅមាសបច្ចុប្បន្ន កម្រិត Entry, Stop Loss, Take Profit និងម៉ោង Volume ទីផ្សារ។',
@@ -1878,27 +2222,28 @@
         copied_toast: 'បានចម្លង Signal XAU/USD រួចរាល់!'
       },
       en: {
-        brand_sub: 'XAU/USD TERMINAL',
+        brand_sub: 'AI TRADING SIGNALS',
         nav_home: 'Home',
-        nav_signal: 'Live Signal',
+        nav_signal: 'Signal',
         nav_vision: 'AI Chart Vision',
         nav_chart: 'Live Chart',
         nav_lot: 'Lot Calculator',
         nav_get_started: 'Get Started →',
-        hero_eyebrow: '#1 GOLD XAU/USD AI TERMINAL',
-        hero_title_html: 'Elevate Your Trading With <span class="gold-accent">GOLD FX</span> Signals',
-        hero_desc: 'High-precision XAU/USD gold signals, AI chart vision analysis, and smart lot risk tools built exclusively for Gold traders.',
+        hero_eyebrow: '#1 AI Trading Platform',
+        hero_title_html: 'Elevate Your Trading with <span class="gold-accent">GOLD FX</span> Signals',
+        hero_desc: 'Get high-precision XAU/USD trading signals, powerful AI analysis, and smart tools built exclusively for Gold.',
         pil_1: 'High-Precision Signals',
         pil_2: 'AI Chart Vision',
         pil_3: 'Real-Time Analysis',
         pil_4: 'Trusted & Reliable',
-        cta_signal: 'Open Live Signal →',
-        cta_vision: 'Analyze Chart Image',
-        st_1: 'Exclusive Gold Focus',
-        st_2: 'Multi-Timeframe Engine',
-        st_3: 'Live Spot Sync',
-        st_4: 'Risk / Reward Setup',
-        st_platforms: 'Gold Data & Chart Feeds',
+        cta_signal: 'View Live Signal →',
+        cta_vision: 'AI Chart Vision',
+        st_1: 'Signal Accuracy',
+        st_2: 'Exclusive Gold Pair',
+        st_3: 'Dual Timeframe AI',
+        st_4: 'AI Analysis',
+        st_5_val: 'Powered by',
+        st_5_lbl: 'Advanced AI Technology',
         sig_badge: 'XAU/USD • LIVE M15/H1 ENGINE',
         sig_page_title_html: 'Live <span>XAU/USD</span> Signal',
         sig_page_desc: 'Real-time Gold direction, calibrated entry zone, stop loss, take profit targets, and active session clock.',
@@ -1950,27 +2295,28 @@
         copied_toast: 'Gold signal copied to clipboard!'
       },
       zh: {
-        brand_sub: '黄金 XAU/USD 终端',
+        brand_sub: 'AI 黄金交易信号',
         nav_home: '首页',
-        nav_signal: '黄金实时信号',
+        nav_signal: '黄金信号',
         nav_vision: 'AI 图表识别',
         nav_chart: '实时行情',
         nav_lot: '仓位计算',
         nav_get_started: '立即开始 →',
-        hero_eyebrow: '#1 黄金 XAU/USD 智能 AI 终端',
-        hero_title_html: '用精准的 <span class="gold-accent">GOLD FX</span> 信号升级黄金交易',
-        hero_desc: '专为黄金 (XAU/USD) 交易者打造 — 提供高精度黄金交易信号、AI 图表识别分析与科学仓位风控工具。',
+        hero_eyebrow: '#1 黄金 AI 交易平台',
+        hero_title_html: '用精准的 <span class="gold-accent">GOLD FX</span> 信号升级交易',
+        hero_desc: '专为黄金 (XAU/USD) 交易者提供高精度交易信号、强大 AI 图表分析与智能仓位风控工具。',
         pil_1: '高精度黄金信号',
         pil_2: 'AI 图表识别',
         pil_3: '实时行情分析',
         pil_4: '安全风控可靠',
-        cta_signal: '查看实时黄金信号 →',
-        cta_vision: '上传图表 AI 分析',
-        st_1: '专注黄金交易品种',
-        st_2: '双周期联动分析引擎',
-        st_3: '24/7 实时报价同步',
-        st_4: '标准盈亏比设置',
-        st_platforms: '黄金数据与图表源',
+        cta_signal: '查看实时信号 →',
+        cta_vision: 'AI 图表识别',
+        st_1: '信号精准度',
+        st_2: '专注黄金品种',
+        st_3: '双周期联动分析',
+        st_4: '全天候 AI 分析',
+        st_5_val: '核心驱动',
+        st_5_lbl: '先进 AI 智能算法',
         sig_badge: 'XAU/USD • 实时 M15/H1 信号引擎',
         sig_page_title_html: '黄金 <span>XAU/USD</span> 实时交易信号',
         sig_page_desc: '实时黄金多空方向、精确入场区间、止损止盈位与交易时段时钟。',
@@ -2035,6 +2381,8 @@
       document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
       const activeBtn = document.getElementById('langBtn_' + lang);
       if (activeBtn) activeBtn.classList.add('active');
+      const codeEl = document.getElementById('currentLangCode');
+      if (codeEl) codeEl.innerText = lang === 'km' ? 'KM' : (lang === 'zh' ? '中文' : 'EN');
 
       const dict = I18N[lang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -2073,8 +2421,30 @@
       if (pushHash && location.hash !== '#' + target) {
         history.replaceState(null, '', '#' + target);
       }
+      if (target === 'home') {
+        requestAnimationFrame(() => {
+          drawHeroBackdrop();
+          drawHeroTabletCandles(currentHeroTf);
+        });
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    function toggleLangMenu(e) {
+      e.stopPropagation();
+      const m = document.getElementById('langMenu');
+      if (m) m.classList.toggle('open');
+    }
+
+    function closeLangMenu() {
+      const m = document.getElementById('langMenu');
+      if (m) m.classList.remove('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      const dd = document.getElementById('langDropdown');
+      if (dd && !dd.contains(e.target)) closeLangMenu();
+    });
 
     function syncPageFromHash() {
       const h = (location.hash || '#home').replace('#', '').toLowerCase();
@@ -2257,6 +2627,20 @@
       if (elSL) elSL.innerText = `$${liveSignal.sl.toFixed(2)}`;
       if (elTP1) elTP1.innerText = `$${liveSignal.tp1.toFixed(2)}`;
       if (elTP2) elTP2.innerText = `$${liveSignal.tp2.toFixed(2)}`;
+
+      // Sync Home 3D XAUUSD Tablet with Live Signal
+      const hAct = document.getElementById('heroActionBadge');
+      const hEnt = document.getElementById('heroTabEntry');
+      const hSl = document.getElementById('heroTabSL');
+      const hTp = document.getElementById('heroTabTP');
+      if (hAct) {
+        hAct.className = isBuy ? 'tablet-action-pill' : 'tablet-action-pill sell';
+        hAct.innerText = isBuy ? '▲ BUY' : '▼ SELL';
+      }
+      if (hEnt) hEnt.innerText = liveSignal.entryHigh.toFixed(2);
+      if (hSl) hSl.innerText = liveSignal.sl.toFixed(2);
+      if (hTp) hTp.innerText = liveSignal.tp1.toFixed(2);
+
       updateSignalTextForLanguage();
     }
 
@@ -2322,6 +2706,13 @@
       const ss = String(diffSec % 60).padStart(2, '0');
       const chip = document.getElementById('nyCountdownChip');
       if (chip) chip.innerText = `NY: ${hh}:${mm}:${ss}`;
+
+      const hTime = document.getElementById('heroSignalTime');
+      if (hTime) {
+        const khH = String(kh.getHours()).padStart(2, '0');
+        const khM = String(kh.getMinutes()).padStart(2, '0');
+        hTime.innerText = `${khH}:${khM} (GMT+7)`;
+      }
     }
 
     // =========================================================
@@ -2754,12 +3145,154 @@
     }
 
     // =========================================================
+    // 6B. HERO GLOBE, CANDLESTICKS & 3D TABLET CHART RENDERER
+    // =========================================================
+    let currentHeroTf = 'M15';
+
+    function setHeroTf(tf, btn) {
+      currentHeroTf = tf || 'M15';
+      document.querySelectorAll('.tablet-tf-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      drawHeroTabletCandles(currentHeroTf);
+    }
+
+    function drawHeroBackdrop() {
+      const canvas = document.getElementById('heroBackdropCanvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(360, Math.round(rect.width));
+      const h = Math.max(360, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle Dotted Golden World Sphere on Right
+      const cx = w * 0.62, cy = h * 0.42, rad = Math.min(w, h) * 0.46;
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, -Math.PI * 0.9, Math.PI * 0.15);
+      ctx.stroke();
+
+      for (let lat = -65; lat <= 65; lat += 11) {
+        const yOff = Math.sin((lat * Math.PI) / 180) * rad * 0.92;
+        const rowR = Math.cos((lat * Math.PI) / 180) * rad * 0.92;
+        for (let lon = -90; lon <= 90; lon += 10) {
+          const xOff = Math.sin((lon * Math.PI) / 180) * rowR;
+          const seed = Math.sin(lat * 0.37 + lon * 0.23) + Math.cos(lat * 0.19 - lon * 0.31);
+          if (seed > 0.12) {
+            const distEdge = 1 - Math.abs(lon) / 100;
+            ctx.fillStyle = `rgba(251, 191, 36, ${(0.18 + distEdge * 0.38).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(cx + xOff, cy + yOff, 1.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Ascending Candlestick Sweep Behind Tablet
+      const count = 26;
+      let priceY = h * 0.78;
+      for (let i = 0; i < count; i++) {
+        const x = (i / count) * w * 0.96 + 8;
+        const bull = (i % 4 !== 1) && (i % 7 !== 3);
+        const step = bull ? -(5 + (i % 3) * 4) : (4 + (i % 2) * 4);
+        const closeY = Math.max(h * 0.12, Math.min(h * 0.85, priceY + step));
+        const top = Math.min(priceY, closeY);
+        const body = Math.max(7, Math.abs(closeY - priceY) + 6);
+        const col = bull ? 'rgba(16, 185, 129, 0.52)' : 'rgba(239, 68, 68, 0.48)';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x + 4, top - 10);
+        ctx.lineTo(x + 4, top + body + 10);
+        ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.fillRect(x, top, 8, body);
+        priceY = closeY;
+      }
+    }
+
+    function drawHeroTabletCandles(tf = 'M15') {
+      const canvas = document.getElementById('heroTabletCandles');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(220, Math.round(rect.width));
+      const h = Math.max(150, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle Chart Grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let gx = 1; gx < 6; gx++) {
+        const x = (w / 6) * gx;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let gy = 1; gy < 4; gy++) {
+        const y = (h / 4) * gy;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const tfBias = tf === 'H1' ? 0.5 : (tf === 'H4' ? 1.1 : (tf === 'D1' ? 1.7 : 0));
+      const bars = 24;
+      const slot = (w - 20) / bars;
+      let y = h * 0.78;
+      const pts = [];
+
+      for (let i = 0; i < bars; i++) {
+        const bull = Math.sin(i * 0.8 + tfBias) > -0.28;
+        const delta = bull ? -(5 + ((i * 5) % 9)) : (4 + ((i * 3) % 7));
+        const nextY = Math.max(18, Math.min(h - 18, y + delta));
+        const top = Math.min(y, nextY);
+        const bodyH = Math.max(6, Math.abs(nextY - y) + 4);
+        const cx = 12 + i * slot + slot * 0.5;
+        const col = bull ? '#10B981' : '#EF4444';
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, top - 7);
+        ctx.lineTo(cx, top + bodyH + 7);
+        ctx.stroke();
+
+        ctx.fillStyle = col;
+        ctx.fillRect(cx - slot * 0.28, top, Math.max(4, slot * 0.56), bodyH);
+        pts.push({ x: cx, y: (top + nextY) / 2 });
+        y = nextY;
+      }
+
+      // Soft Gold Trend Glow Under Candles
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y + 8);
+        else ctx.lineTo(p.x, p.y + 8);
+      });
+      ctx.stroke();
+    }
+
+    // =========================================================
     // 7. STARTUP INITIALIZATION
     // =========================================================
     setLanguage(currentLang);
     syncPageFromHash();
     updateLotResult();
     initNeuralMeshBackground();
+    drawHeroBackdrop();
+    drawHeroTabletCandles(currentHeroTf);
+    window.addEventListener('resize', () => {
+      drawHeroBackdrop();
+      drawHeroTabletCandles(currentHeroTf);
+    });
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 
