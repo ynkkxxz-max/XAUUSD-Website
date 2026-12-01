@@ -1810,6 +1810,357 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* KAIRO Floating AI Trading Assistant Bot */
+    .kairo-bot-dock {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      font-family: inherit;
+    }
+
+    .kairo-bot-dock.side-left {
+      right: auto;
+      left: 24px;
+      align-items: flex-start;
+    }
+
+    .kairo-bot-teaser {
+      position: relative;
+      max-width: 264px;
+      padding: 11px 30px 11px 14px;
+      border-radius: 16px 16px 4px 16px;
+      background: rgba(11, 16, 28, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(251, 191, 36, 0.14);
+      backdrop-filter: blur(16px);
+      color: #F8FAFC;
+      font-size: 12.2px;
+      line-height: 1.5;
+      cursor: pointer;
+      animation: kairoBotTeaserIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .kairo-bot-dock.side-left .kairo-bot-teaser {
+      border-radius: 16px 16px 16px 4px;
+    }
+
+    .kairo-bot-teaser:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .kairo-bot-teaser.hidden {
+      display: none;
+    }
+
+    .kairo-teaser-close {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: #94A3B8;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .kairo-teaser-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .kairo-bot-launcher {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(251, 191, 36, 0.62);
+      background: radial-gradient(circle at 28% 22%, #27272A, #090D16);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(251, 191, 36, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .kairo-bot-launcher::before {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 24px;
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      animation: kairoBotRing 2.8s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .kairo-bot-launcher:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.72),
+        0 0 36px rgba(251, 191, 36, 0.42);
+    }
+
+    .kairo-bot-online {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #10B981;
+      border: 2.5px solid #04060B;
+      box-shadow: 0 0 10px #10B981;
+    }
+
+    .kairo-bot-window {
+      width: min(388px, calc(100vw - 28px));
+      height: min(540px, calc(100vh - 115px));
+      background: rgba(9, 13, 24, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 22px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.78), 0 0 40px rgba(251, 191, 36, 0.12);
+      backdrop-filter: blur(22px);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: kairoBotTeaserIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kairo-bot-window.open {
+      display: flex;
+    }
+
+    .kairo-bot-header {
+      padding: 13px 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(15, 23, 42, 0.85));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kairo-bot-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .kairo-bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 25%, #27272A, #0B0F1A);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .kairo-bot-title-wrap strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
+    }
+
+    .kairo-bot-title-wrap small {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #34D399;
+      font-weight: 600;
+    }
+
+    .kairo-bot-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kairo-bot-langs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .kairo-bot-lang-btn {
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .kairo-bot-lang-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      color: #FDE68A;
+    }
+
+    .kairo-bot-icon-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #CBD5E1;
+      font-size: 13px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .kairo-bot-icon-btn:hover {
+      background: rgba(251, 191, 36, 0.18);
+      color: #FDE68A;
+    }
+
+    .kairo-bot-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kairo-msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+    }
+
+    .kairo-msg-row.bot {
+      align-self: flex-start;
+    }
+
+    .kairo-msg-row.user {
+      align-self: flex-end;
+    }
+
+    .kairo-msg-bubble {
+      padding: 10px 13px;
+      border-radius: 15px;
+      font-size: 12.8px;
+      line-height: 1.55;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .kairo-msg-row.bot .kairo-msg-bubble {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-top-left-radius: 4px;
+      color: #F1F5F9;
+    }
+
+    .kairo-msg-row.user .kairo-msg-bubble {
+      background: linear-gradient(135deg, #FBBF24, #D97706);
+      color: #090D16;
+      font-weight: 700;
+      border-top-right-radius: 4px;
+    }
+
+    .kairo-bot-quick {
+      padding: 8px 12px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .kairo-quick-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.08);
+      color: #FDE68A;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .kairo-quick-chip:hover {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .kairo-bot-input-bar {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 10, 18, 0.9);
+    }
+
+    .kairo-bot-input-bar input {
+      flex: 1;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #F8FAFC;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .kairo-bot-input-bar input:focus {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .kairo-bot-send {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #FDE047, #F59E0B);
+      color: #090D16;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    @keyframes kairoBotRing {
+      0% { transform: scale(0.98); opacity: 0.7; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    @keyframes kairoBotTeaserIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     /* Responsive */
     @media (max-width: 1080px) {
       .home-split-hero { grid-template-columns: 1fr; gap: 18px; }
@@ -1837,6 +2188,10 @@
       .session-strip { grid-template-columns: 1fr; }
       .spot-pill, .nav-cta-btn { display: none; }
       .tv-frame { height: 390px; }
+      .kairo-bot-dock { bottom: 14px; right: 14px; }
+      .kairo-bot-dock.side-left { left: 14px; right: auto; }
+      .kairo-bot-launcher { width: 54px; height: 54px; border-radius: 17px; }
+      .kairo-bot-teaser { display: none; }
     }
   </style>
 </head>
@@ -2545,6 +2900,83 @@
     </main>
   </div>
 
+  <!-- KAIRO AI Trading Assistant Floating Bot (Khmer / English / Chinese) -->
+  <div class="kairo-bot-dock" id="kairoBotDock">
+    <div class="kairo-bot-window" id="kairoBotWindow" role="dialog" aria-label="KAIRO AI Trading Assistant">
+      <div class="kairo-bot-header">
+        <div class="kairo-bot-brand">
+          <div class="kairo-bot-avatar">
+            <svg width="24" height="24" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="kairoBotHeadGrad1" x1="6" y1="4" x2="30" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFBEB"/>
+                  <stop offset="45%" stop-color="#FBBF24"/>
+                  <stop offset="100%" stop-color="#B45309"/>
+                </linearGradient>
+              </defs>
+              <line x1="18" y1="3.5" x2="18" y2="8" stroke="url(#kairoBotHeadGrad1)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="18" cy="3" r="2.2" fill="#FDE68A"/>
+              <rect x="6.5" y="8" width="23" height="19" rx="7" stroke="url(#kairoBotHeadGrad1)" stroke-width="2" fill="#0B101C"/>
+              <path d="M3.5 14.5v6M32.5 14.5v6" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="10.5" y="13.5" width="15" height="7" rx="3.5" fill="#162033"/>
+              <circle cx="14.5" cy="17" r="1.7" fill="#38BDF8"/>
+              <circle cx="21.5" cy="17" r="1.7" fill="#38BDF8"/>
+              <path d="M14.5 23.2c1.2 1 2.2 1.3 3.5 1.3s2.3-.3 3.5-1.3" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="kairo-bot-title-wrap">
+            <strong>KAIRO AI Bot</strong>
+            <small id="kairoBotSubtitle">● Online • XAU/USD</small>
+          </div>
+        </div>
+        <div class="kairo-bot-controls">
+          <div class="kairo-bot-langs">
+            <button type="button" class="kairo-bot-lang-btn" id="botLang_km" onclick="setLanguage('km')">ខ្មែរ</button>
+            <button type="button" class="kairo-bot-lang-btn" id="botLang_en" onclick="setLanguage('en')">EN</button>
+            <button type="button" class="kairo-bot-lang-btn" id="botLang_zh" onclick="setLanguage('zh')">中文</button>
+          </div>
+          <button type="button" class="kairo-bot-icon-btn" id="kairoBotSideToggle" onclick="toggleKairoBotSide()" title="Switch Left / Right">⇄</button>
+          <button type="button" class="kairo-bot-icon-btn" onclick="toggleKairoBot(false)" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="kairo-bot-messages" id="kairoBotMessages"></div>
+      <div class="kairo-bot-quick" id="kairoBotQuick"></div>
+
+      <form class="kairo-bot-input-bar" onsubmit="sendKairoBotMessage(); return false;">
+        <input type="text" id="kairoBotInput" autocomplete="off" placeholder="សួរអំពី XAU/USD មាស..." />
+        <button type="submit" class="kairo-bot-send" aria-label="Send">➤</button>
+      </form>
+    </div>
+
+    <div class="kairo-bot-teaser" id="kairoBotTeaser" onclick="toggleKairoBot(true)">
+      <button type="button" class="kairo-teaser-close" onclick="dismissKairoTeaser(event)" aria-label="Dismiss">×</button>
+      <span id="kairoTeaserText">សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋 សួរខ្ញុំអំពីមាស XAU/USD!</span>
+    </div>
+
+    <button type="button" class="kairo-bot-launcher" id="kairoBotLauncher" onclick="toggleKairoBot()" aria-label="Open KAIRO AI Trading Assistant">
+      <span class="kairo-bot-online"></span>
+      <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="kairoBotHeadGrad2" x1="5" y1="3" x2="31" y2="33" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFBEB"/>
+            <stop offset="40%" stop-color="#FDE68A"/>
+            <stop offset="75%" stop-color="#F59E0B"/>
+            <stop offset="100%" stop-color="#B45309"/>
+          </linearGradient>
+        </defs>
+        <line x1="18" y1="3.5" x2="18" y2="8.5" stroke="url(#kairoBotHeadGrad2)" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="18" cy="3" r="2.3" fill="#38BDF8"/>
+        <rect x="6" y="8.5" width="24" height="20" rx="7.5" stroke="url(#kairoBotHeadGrad2)" stroke-width="2.1" fill="#0F172A"/>
+        <path d="M3 15.5v6M33 15.5v6" stroke="url(#kairoBotHeadGrad2)" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="10" y="14" width="16" height="7.5" rx="3.75" fill="#060B14" stroke="rgba(251,191,36,0.3)" stroke-width="0.9"/>
+        <circle cx="14.2" cy="17.7" r="1.8" fill="#38BDF8"/>
+        <circle cx="21.8" cy="17.7" r="1.8" fill="#38BDF8"/>
+        <path d="M14.2 24.4c1.3 1.1 2.4 1.5 3.8 1.5s2.5-.4 3.8-1.5" stroke="#FDE68A" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
   <div class="toast-banner" id="toastBanner"></div>
 
   <script>
@@ -2937,6 +3369,7 @@
       });
 
       updateSignalTextForLanguage();
+      if (typeof syncKairoBotLanguage === 'function') syncKairoBotLanguage(lang);
     }
 
     // =========================================================
@@ -3999,6 +4432,224 @@
       }
 
       if (!animId) drawHoloFrame();
+    }
+
+    // =========================================================
+    // 7. KAIRO AI TRADING ASSISTANT BOT (KHMER / ENGLISH / CHINESE)
+    // =========================================================
+    const KAIRO_BOT_I18N = {
+      km: {
+        subtitle: '● Online • វិភាគ XAU/USD',
+        teaser: 'សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋 តើអ្នកចង់វិភាគមាស XAU/USD មុនចូលត្រេដទេ?',
+        placeholder: 'សួរ KAIRO អំពីមាស XAU/USD...',
+        welcome: 'សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋\n\nខ្ញុំជា AI Trading Assistant របស់អ្នក ដែលត្រៀមជួយអ្នកក្នុងការវិភាគទីផ្សារមាស XAU/USD មុនពេលចូលជួញដូរ🥰',
+        chips: [
+          { key: 'price', label: '💰 តម្លៃមាស & និន្នាការ' },
+          { key: 'levels', label: '📊 តំបន់ S/R & Session' },
+          { key: 'risk', label: '🧮 គណនា Lot & ហានិភ័យ' },
+          { key: 'vip', label: '🎁 Free 7ថ្ងៃ / VIP $2' }
+        ]
+      },
+      en: {
+        subtitle: '● Online • XAU/USD Assistant',
+        teaser: 'Hello! Welcome to KAIRO 👋 Ready to analyze Gold (XAU/USD) before your next trade?',
+        placeholder: 'Ask KAIRO about XAU/USD Gold...',
+        welcome: 'Hello! Welcome to KAIRO 👋\n\nI am your AI Trading Assistant, ready to help you analyze the XAU/USD Gold market before entering a trade 🥰',
+        chips: [
+          { key: 'price', label: '💰 Live Gold & Trend' },
+          { key: 'levels', label: '📊 Key S/R & Session' },
+          { key: 'risk', label: '🧮 Lot & Risk Guide' },
+          { key: 'vip', label: '🎁 Free 7-Day / VIP $2' }
+        ]
+      },
+      zh: {
+        subtitle: '● 在线 • XAU/USD 黄金助手',
+        teaser: '你好！欢迎来到 KAIRO 👋 需要为您分析 XAU/USD 黄金行情吗？',
+        placeholder: '向 KAIRO 咨询 XAU/USD 黄金...',
+        welcome: '你好！欢迎来到 KAIRO 👋\n\n我是您的 AI 交易助手，随时准备在您入场交易前协助分析 XAU/USD 黄金市场 🥰',
+        chips: [
+          { key: 'price', label: '💰 实时金价与趋势' },
+          { key: 'levels', label: '📊 支撑阻力与时段' },
+          { key: 'risk', label: '🧮 手数与风控建议' },
+          { key: 'vip', label: '🎁 7天免费 / $2 永久VIP' }
+        ]
+      }
+    };
+
+    let kairoBotHasUserMsg = false;
+
+    function initKairoBotSide() {
+      const dock = document.getElementById('kairoBotDock');
+      if (!dock) return;
+      const savedSide = localStorage.getItem('kairo_bot_side') || 'right';
+      dock.classList.toggle('side-left', savedSide === 'left');
+    }
+
+    function toggleKairoBotSide() {
+      const dock = document.getElementById('kairoBotDock');
+      if (!dock) return;
+      const isLeft = dock.classList.toggle('side-left');
+      localStorage.setItem('kairo_bot_side', isLeft ? 'left' : 'right');
+      const msgs = {
+        km: isLeft ? 'បានប្តូរ Bot មកខាងឆ្វេងហើយ!' : 'បានប្តូរ Bot មកខាងស្តាំហើយ!',
+        en: isLeft ? 'Bot moved to bottom-left!' : 'Bot moved to bottom-right!',
+        zh: isLeft ? 'AI 助手已切换至左下角！' : 'AI 助手已切换至右下角！'
+      };
+      showToast(msgs[currentLang] || msgs.en);
+    }
+
+    function dismissKairoTeaser(e) {
+      if (e) e.stopPropagation();
+      const teaser = document.getElementById('kairoBotTeaser');
+      if (teaser) teaser.classList.add('hidden');
+      sessionStorage.setItem('kairo_teaser_dismissed', '1');
+    }
+
+    function toggleKairoBot(forceState) {
+      const win = document.getElementById('kairoBotWindow');
+      const teaser = document.getElementById('kairoBotTeaser');
+      if (!win) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !win.classList.contains('open');
+      win.classList.toggle('open', shouldOpen);
+      if (shouldOpen) {
+        if (teaser) teaser.classList.add('hidden');
+        const msgBox = document.getElementById('kairoBotMessages');
+        if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+        const inp = document.getElementById('kairoBotInput');
+        if (inp) setTimeout(() => inp.focus(), 60);
+      }
+    }
+
+    function appendKairoMsg(text, role = 'bot', isWelcome = false) {
+      const box = document.getElementById('kairoBotMessages');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'kairo-msg-row ' + role;
+      if (isWelcome) row.setAttribute('data-welcome', '1');
+      const bubble = document.createElement('div');
+      bubble.className = 'kairo-msg-bubble';
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function syncKairoBotLanguage(lang) {
+      const t = KAIRO_BOT_I18N[lang] || KAIRO_BOT_I18N.km;
+      ['km', 'en', 'zh'].forEach(code => {
+        const b = document.getElementById('botLang_' + code);
+        if (b) b.classList.toggle('active', code === lang);
+      });
+      const sub = document.getElementById('kairoBotSubtitle');
+      if (sub) sub.textContent = t.subtitle;
+      const teaserTxt = document.getElementById('kairoTeaserText');
+      if (teaserTxt) teaserTxt.textContent = t.teaser;
+      const inp = document.getElementById('kairoBotInput');
+      if (inp) inp.placeholder = t.placeholder;
+
+      const box = document.getElementById('kairoBotMessages');
+      if (box) {
+        const welcomeNode = box.querySelector('[data-welcome="1"] .kairo-msg-bubble');
+        if (!box.children.length) {
+          appendKairoMsg(t.welcome, 'bot', true);
+        } else if (welcomeNode && !kairoBotHasUserMsg) {
+          welcomeNode.textContent = t.welcome;
+        }
+      }
+
+      const quick = document.getElementById('kairoBotQuick');
+      if (quick) {
+        quick.innerHTML = '';
+        t.chips.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kairo-quick-chip';
+          btn.textContent = ch.label;
+          btn.onclick = () => triggerKairoQuickTopic(ch.key, ch.label);
+          quick.appendChild(btn);
+        });
+      }
+    }
+
+    function detectMsgLanguage(text) {
+      if (/[\u1780-\u17FF]/.test(text)) return 'km';
+      if (/[\u4E00-\u9FFF]/.test(text)) return 'zh';
+      if (/[a-zA-Z]{2,}/.test(text)) return 'en';
+      return currentLang;
+    }
+
+    function getLiveGoldContext() {
+      const spot = liveSpotPrice > 1000 ? liveSpotPrice : 3602.0;
+      const s1 = fmtNum(spot - 12);
+      const s2 = fmtNum(spot - 24);
+      const r1 = fmtNum(spot + 14);
+      const r2 = fmtNum(spot + 28);
+      const hr = (new Date()).getUTCHours();
+      const session = hr >= 13 && hr < 21 ? 'London / NY Overlap' : (hr >= 7 && hr < 13 ? 'London Open' : 'Asia Session');
+      return { spotStr: '$' + fmtNum(spot), s1, s2, r1, r2, session };
+    }
+
+    function buildKairoBotReply(topicOrText, replyLang) {
+      const q = (topicOrText || '').toLowerCase();
+      const ctx = getLiveGoldContext();
+
+      const isPrice = q === 'price' || /(price|តម្លៃ|មាស|gold|xau|trend|និន្នាការ|ទិញ|លក់|buy|sell|金价|价格|趋势|黄金)/.test(q);
+      const isLevels = q === 'levels' || /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段|london|ny)/.test(q);
+      const isRisk = q === 'risk' || /(lot|risk|calc|sl|tp|គណនា|ហានិភ័យ|手数|风险|仓位|止损)/.test(q);
+      const isVip = q === 'vip' || /(free|trial|vip|\$2|៧ថ្ងៃ|7ថ្ងៃ|ឥតគិតថ្លៃ|ប្រើបានរហូត|免费|永久)/.test(q);
+      const isWhale = /(institution|whale|ស្ថាប័ន|ធំ|机构|大单)/.test(q);
+
+      if (replyLang === 'km') {
+        if (isPrice) return `🟡 តម្លៃ XAU/USD បច្ចុប្បន្នគឺ ${ctx.spotStr} (Session: ${ctx.session})។\n• មុនចូលត្រេដ សូមពិនិត្យមើលតំបន់ Support ${ctx.s1} និង Resistance ${ctx.r1} នៅផ្ទាំង Signal ឬ AI Chart Vision។`;
+        if (isLevels) return `📊 តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ៖\n• Support ជិត៖ $${ctx.s1} | $${ctx.s2}\n• Resistance ជិត៖ $${ctx.r1} | $${ctx.r2}\n• ពេលវេលាសកម្ម៖ ${ctx.session} (សូមរង់ចាំការបញ្ជាក់ M15 មុនចូល Order)។`;
+        if (isRisk) return `🧮 ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO៖\nកំណត់ហានិភ័យត្រឹម 1% – 2% ក្នុង ១ Order ប៉ុណ្ណោះ! អ្នកអាចចូលទៅផ្ទាំង Lot Calculator ដើម្បីគណនាទំហំ Lot ឱ្យត្រូវតាមដើមទុន និង Stop Loss របស់អ្នក។`;
+        if (isVip) return `🎁 គម្រោង KAIRO៖\n• សាកល្បង FREE 7 ថ្ងៃ ដោយឥតគិតថ្លៃ ១០០%\n• ឬ VIP ត្រឹមតែ $2 ប្រើបានរហូតជារៀងរហូត!\nអ្នកអាចចុចសញ្ញាព្រួញ (↓) ខាងក្រោមទំព័រដើម ដើម្បីបើកប្រើភ្លាមៗ។`;
+        if (isWhale) return `🏛️ អ្នកអាចតាមដាន Order ទិញ/លក់ខ្នាតធំរបស់ស្ថាប័ន (Buy/Sell Walls) ក្នុងពេលជាក់ស្តែងនៅផ្ទាំង Big Institutions ខាងលើ។`;
+        return `ខ្ញុំយល់ហើយ! បច្ចុប្បន្នមាស XAU/USD នៅតម្លៃ ${ctx.spotStr} (${ctx.session})។\nសូមសួរខ្ញុំអំពី៖ តម្លៃមាស, តំបន់ Support/Resistance, ការគណនា Lot ឬគម្រោង Free 7 ថ្ងៃ / VIP $2 😊`;
+      }
+
+      if (replyLang === 'zh') {
+        if (isPrice) return `🟡 当前 XAU/USD 实时金价：${ctx.spotStr}（当前时段：${ctx.session}）。\n建议结合支撑位 $${ctx.s1} 与阻力位 $${ctx.r1}，前往 Signal 或 AI 图表识别页面确认 M15 结构后再入场。`;
+        if (isLevels) return `📊 XAU/USD 今日关键结构位：\n• 支撑位 (Support)：$${ctx.s1} / $${ctx.s2}\n• 阻力位 (Resistance)：$${ctx.r1} / $${ctx.r2}\n• 活跃时段：${ctx.session}，注意等待 K 线确认突破或企稳。`;
+        if (isRisk) return `🧮 KAIRO 风控黄金法则：\n单笔交易风险控制在账户净值的 1% – 2% 以内。请点击顶部 Lot Calculator 自动计算最佳手数与 1:2 盈亏比！`;
+        if (isVip) return `🎁 KAIRO 会员方案：\n• 免费试用 7 天 ($0)\n• 或仅需 $2 一次性付费解锁终身 VIP！\n点击首页底部的向下箭头 (↓) 即可立即选择开通。`;
+        if (isWhale) return `🏛️ 您可以点击顶部 Big Institutions 查看实时黄金大额买盘/卖盘机构挂单与资金流向。`;
+        return `收到！当前黄金 XAU/USD 报价 ${ctx.spotStr}（${ctx.session}）。\n您可以继续询问我：实时金价、支撑阻力位、手数风控计算，或 7天免费 / $2 VIP 方案 😊`;
+      }
+
+      // English
+      if (isPrice) return `🟡 Live XAU/USD Spot is currently ${ctx.spotStr} (${ctx.session}).\nBefore entering a trade, check key Support ($${ctx.s1}) & Resistance ($${ctx.r1}), and confirm your M15 structure in the Signal tab.`;
+      if (isLevels) return `📊 Key XAU/USD Levels right now:\n• Support: $${ctx.s1} | $${ctx.s2}\n• Resistance: $${ctx.r1} | $${ctx.r2}\n• Active Session: ${ctx.session}. Wait for clean M15 candle confirmation at these zones.`;
+      if (isRisk) return `🧮 KAIRO Risk Rule:\nKeep risk strictly between 1% and 2% per trade. Open the Lot Calculator tab to compute your exact lot size based on account equity and Stop Loss pips.`;
+      if (isVip) return `🎁 KAIRO Plans:\n• 7-Day Free Trial ($0) — full instant access\n• Lifetime VIP ($2 one-time forever)\nClick the downward arrow (↓) at the bottom of the Home page to activate.`;
+      if (isWhale) return `🏛️ Visit the Big Institutions tab in the top menu to watch live institutional Buy/Sell walls and large Gold order flow.`;
+      return `Got it! XAU/USD Gold is currently trading at ${ctx.spotStr} (${ctx.session}).\nAsk me about Live Price, Support/Resistance, Lot Size calculation, or Free 7-Day Trial / $2 Lifetime VIP 😊`;
+    }
+
+    function triggerKairoQuickTopic(key, label) {
+      kairoBotHasUserMsg = true;
+      appendKairoMsg(label, 'user');
+      const reply = buildKairoBotReply(key, currentLang);
+      setTimeout(() => appendKairoMsg(reply, 'bot'), 220);
+    }
+
+    function sendKairoBotMessage() {
+      const inp = document.getElementById('kairoBotInput');
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      kairoBotHasUserMsg = true;
+      appendKairoMsg(text, 'user');
+      inp.value = '';
+      const replyLang = detectMsgLanguage(text);
+      const reply = buildKairoBotReply(text, replyLang);
+      setTimeout(() => appendKairoMsg(reply, 'bot'), 260);
+    }
+
+    initKairoBotSide();
+    if (sessionStorage.getItem('kairo_teaser_dismissed') === '1') {
+      const tEl = document.getElementById('kairoBotTeaser');
+      if (tEl) tEl.classList.add('hidden');
     }
 
     setLanguage(currentLang);
