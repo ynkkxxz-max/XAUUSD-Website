@@ -1459,28 +1459,149 @@
       font-weight: 800;
     }
 
-    /* Footer */
-    .site-footer {
-      width: min(1200px, calc(100% - 28px));
-      margin: 0 auto 18px;
-      padding: 14px 4px;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    /* ========================================================= */
+    /* PAGES 3, 4 & 5: INSTITUTIONS, INFORMATION, LIVE CHAT      */
+    /* ========================================================= */
+    .inst-top-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .inst-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+    }
+
+    .inst-stat-card small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .inst-stat-card strong {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .whale-feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .whale-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--text-muted);
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--bull);
+      font-size: 13px;
     }
 
-    .footer-tg-link {
-      display: inline-flex;
+    .whale-row.sell {
+      border-left-color: var(--bear);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .news-row {
+      display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .impact-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: rgba(251, 113, 133, 0.16);
+      color: #FDA4AF;
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+
+    .impact-badge.med {
+      background: rgba(251, 191, 36, 0.14);
+      color: #FDE68A;
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .live-chat-panel {
+      margin-top: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      margin: 12px 0;
+    }
+
+    .chat-msg {
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .chat-msg strong {
       color: var(--gold);
-      text-decoration: none;
-      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
     }
 
     /* Toast */
@@ -1516,7 +1637,7 @@
     @media (max-width: 980px) {
       .header-inner { flex-wrap: wrap; }
       .nav-menu { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
-      .vision-grid, .calc-grid, .plans-grid { grid-template-columns: 1fr; }
+      .vision-grid, .calc-grid, .plans-grid, .inst-top-grid, .info-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
@@ -1569,17 +1690,21 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
             <span data-i18n="nav_signal">Signal</span>
           </button>
-          <button class="nav-link" data-page="vision" onclick="showPage('vision')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="2"></rect><circle cx="9" cy="13" r="1.2" fill="currentColor"></circle><circle cx="15" cy="13" r="1.2" fill="currentColor"></circle><path d="M12 4v4"></path></svg>
-            <span data-i18n="nav_vision">AI Chart Vision</span>
+          <button class="nav-link" data-page="institutions" onclick="showPage('institutions')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path><path d="M9 18v.01"></path></svg>
+            <span data-i18n="nav_institutions">ស្ថាប័នទិញលក់ធំៗ</span>
+          </button>
+          <button class="nav-link" data-page="info" onclick="showPage('info')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            <span data-i18n="nav_info">Information</span>
           </button>
           <button class="nav-link" data-page="chart" onclick="showPage('chart')">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-            <span data-i18n="nav_chart">Live Chart</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span data-i18n="nav_chart">Live Chat</span>
           </button>
           <button class="nav-link" data-page="calculator" onclick="showPage('calculator')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="12" x2="8" y2="12.01"></line><line x1="12" y1="12" x2="12" y2="12.01"></line><line x1="16" y1="12" x2="16" y2="12.01"></line><line x1="8" y1="16" x2="8" y2="16.01"></line><line x1="12" y1="16" x2="12" y2="16.01"></line><line x1="16" y1="16" x2="16" y2="16.01"></line></svg>
-            <span data-i18n="nav_lot">Lot Calculator</span>
+            <span data-i18n="nav_lot">Lot</span>
           </button>
         </nav>
 
@@ -1841,7 +1966,123 @@
         </div>
       </section>
 
-      <!-- PAGE 3: AI CHART VISION PAGE (ISOLATED VIEW) -->
+      <!-- PAGE 3: BIG INSTITUTIONS / WHALES PAGE (ស្ថាប័នទិញលក់ធំៗ) -->
+      <section id="page-institutions" class="page-view">
+        <div class="section-head">
+          <div class="eyebrow-badge" data-i18n="inst_badge">XAU/USD • WHALE &amp; INSTITUTIONAL FLOW</div>
+          <h2 id="instTitleHtml">ស្ថាប័នទិញលក់ធំៗ <span>XAU/USD</span></h2>
+          <p data-i18n="inst_desc">តាមដានចលនាទិញលក់ធំៗរបស់ស្ថាប័នធំៗ តំបន់ Liquidity និងទំនោរប្រមូលទិញ ឬលក់មាសផ្សាយផ្ទាល់។</p>
+        </div>
+
+        <div class="inst-top-grid">
+          <div class="inst-stat-card">
+            <small data-i18n="inst_buy_wall">តំបន់ស្ថាប័នទិញ (Buy Support)</small>
+            <strong style="color:var(--bull);" id="instBuyZone">--</strong>
+          </div>
+          <div class="inst-stat-card">
+            <small data-i18n="inst_sell_wall">តំបន់ស្ថាប័នលក់ (Sell Resistance)</small>
+            <strong style="color:var(--bear);" id="instSellZone">--</strong>
+          </div>
+          <div class="inst-stat-card">
+            <small data-i18n="inst_bias">កម្លាំងលំហូរសាច់ប្រាក់ (Flow)</small>
+            <strong style="color:var(--gold);" id="instNetFlow">Scanning...</strong>
+          </div>
+        </div>
+
+        <div class="glass-panel">
+          <div class="panel-title-row">
+            <div class="step-badge">
+              <span class="live-dot"></span>
+              <span data-i18n="inst_feed_title">បញ្ជីបញ្ជាទិញលក់ធំៗផ្ទាល់ (Live Whale Block Orders)</span>
+            </div>
+            <span style="font-size:11px; color:var(--text-muted); font-weight:700;">XAU/USD Real-Time Feed</span>
+          </div>
+
+          <div class="whale-feed-list" id="whaleFeedList">
+            <div class="whale-row"><span data-i18n="inst_loading">កំពុងភ្ជាប់ទិន្នន័យទិញលក់ធំៗ...</span><span>--</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: GOLD MARKET INFORMATION PAGE -->
+      <section id="page-info" class="page-view">
+        <div class="section-head">
+          <div class="eyebrow-badge" data-i18n="info_badge">XAU/USD • MARKET INFORMATION</div>
+          <h2 id="infoTitleHtml">Gold Market <span>Information</span></h2>
+          <p data-i18n="info_desc">High-impact USD economic events, Gold market sessions, and essential XAU/USD trading contract specifications.</p>
+        </div>
+
+        <div class="info-grid">
+          <div class="glass-panel">
+            <div class="panel-title-row">
+              <div class="step-badge">
+                <span class="step-num">!</span>
+                <span data-i18n="info_news_title">Key USD News Affecting Gold (XAU/USD)</span>
+              </div>
+            </div>
+
+            <div class="news-row">
+              <div>
+                <div style="font-weight:800; font-size:13.5px; color:#FFFFFF;">FOMC Federal Reserve Rate Decision</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" data-i18n="news_1_desc">Rate cut / dovish tone weakens USD and pushes Gold higher.</div>
+              </div>
+              <span class="impact-badge">HIGH</span>
+            </div>
+
+            <div class="news-row">
+              <div>
+                <div style="font-weight:800; font-size:13.5px; color:#FFFFFF;">US CPI Inflation Report</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" data-i18n="news_2_desc">High volatility spike ($15-$35 move) on release at 19:30/20:30 KH.</div>
+              </div>
+              <span class="impact-badge">HIGH</span>
+            </div>
+
+            <div class="news-row">
+              <div>
+                <div style="font-weight:800; font-size:13.5px; color:#FFFFFF;">US Non-Farm Payrolls (NFP)</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" data-i18n="news_3_desc">First Friday monthly jobs data — avoid tight Stop Loss before release.</div>
+              </div>
+              <span class="impact-badge">HIGH</span>
+            </div>
+
+            <div class="news-row">
+              <div>
+                <div style="font-weight:800; font-size:13.5px; color:#FFFFFF;">US Initial Jobless Claims &amp; Core PCE</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" data-i18n="news_4_desc">Weekly Thursday USD catalyst affecting intraday Gold trend.</div>
+              </div>
+              <span class="impact-badge med">MEDIUM</span>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-title-row">
+              <div class="step-badge">
+                <span class="step-num">Au</span>
+                <span data-i18n="info_spec_title">XAU/USD Trading Specs</span>
+              </div>
+            </div>
+
+            <div class="signal-levels-grid" style="margin-bottom:0;">
+              <div class="level-box full">
+                <span class="level-label" data-i18n="spec_contract">Standard Contract (1.00 Lot)</span>
+                <span class="level-price entry">100 oz ($100 / $1)</span>
+              </div>
+              <div class="level-box">
+                <span class="level-label">0.01 Micro Lot</span>
+                <span class="level-price tp1">$1.00 / $1 move</span>
+              </div>
+              <div class="level-box">
+                <span class="level-label" data-i18n="spec_hours">Peak Gold Hours</span>
+                <span class="level-price tp2">14:00 - 23:00 KH</span>
+              </div>
+            </div>
+
+            <div class="signal-note" style="margin-bottom:0;" data-i18n="info_safety_note">Risk Rule: Never risk more than 1%-2% of capital per trade and pause new entries 15 minutes before High-Impact USD news.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: AI CHART VISION PAGE (ACCESSIBLE FROM HOME CTA) -->
       <section id="page-vision" class="page-view">
         <div class="section-head">
           <div class="eyebrow-badge" data-i18n="vision_badge">GOLD AI • CHART VISION</div>
@@ -1981,6 +2222,26 @@
           </div>
           <iframe id="tvIframe" class="tv-frame" src="https://s.tradingview.com/widgetembed/?frameElementId=tv_gold&symbol=OANDA%3AXAUUSD&interval=15&hidesidetoolbar=1&symboledit=0&saveimage=1&theme=dark&style=1&timezone=Asia%2FPhnom_Penh&locale=en" allowtransparency="true"></iframe>
         </div>
+
+        <!-- Live Community Chat Box -->
+        <div class="live-chat-panel">
+          <div class="panel-title-row">
+            <div class="step-badge">
+              <span class="live-dot"></span>
+              <span data-i18n="chat_title">Gold Traders Live Chat (@GoldMarketKH8888)</span>
+            </div>
+            <a class="nav-cta-btn" style="text-decoration:none; font-size:11.5px; padding:6px 14px;" href="https://t.me/GoldMarketKH8888" target="_blank" rel="noopener noreferrer" data-i18n="chat_tg_btn">Join Telegram Live Chat →</a>
+          </div>
+
+          <div class="chat-messages" id="liveChatFeed">
+            <div class="chat-msg"><strong>GOLD FX Desk:</strong> <span data-i18n="chat_welcome">Welcome to XAU/USD Live Chat! Watch key London/NY Gold levels and share your setup notes here or join Telegram @GoldMarketKH8888.</span></div>
+          </div>
+
+          <form class="chat-input-row" onsubmit="sendLiveChatMessage(event)">
+            <input type="text" id="liveChatInput" maxlength="220" placeholder="Write XAU/USD note or question..." data-i18n-placeholder="chat_ph">
+            <button type="submit" class="btn-gold" style="padding:10px 20px; font-size:12.5px;" data-i18n="chat_send">Send</button>
+          </form>
+        </div>
       </section>
 
       <!-- PAGE 5: GOLD LOT CALCULATOR PAGE (ISOLATED VIEW) -->
@@ -2068,11 +2329,37 @@
     const I18N = {
       km: {
         brand_sub: 'AI TRADING SIGNALS',
-        nav_home: 'ទំព័រដើម',
-        nav_signal: 'Signal មាស',
-        nav_vision: 'វិភាគ Chart AI',
-        nav_chart: 'ក្រាហ្វិក Live',
-        nav_lot: 'គណនា Lot',
+        nav_home: 'Home',
+        nav_signal: 'Signal',
+        nav_institutions: 'ស្ថាប័នទិញលក់ធំៗ',
+        nav_info: 'Information',
+        nav_chart: 'Live Chat',
+        nav_lot: 'Lot',
+        inst_badge: 'XAU/USD • ចលនាស្ថាប័ន & WHALE',
+        inst_title_html: 'ស្ថាប័នទិញលក់ធំៗ <span>XAU/USD</span>',
+        inst_desc: 'តាមដានចលនាទិញលក់ធំៗរបស់ស្ថាប័នធំៗ តំបន់ Liquidity និងទំនោរប្រមូលទិញ ឬលក់មាសផ្សាយផ្ទាល់។',
+        inst_buy_wall: 'តំបន់ស្ថាប័នទិញ (Buy Support)',
+        inst_sell_wall: 'តំបន់ស្ថាប័នលក់ (Sell Resistance)',
+        inst_bias: 'កម្លាំងលំហូរសាច់ប្រាក់ (Flow)',
+        inst_feed_title: 'បញ្ជីបញ្ជាទិញលក់ធំៗផ្ទាល់ (Live Whale Block Orders)',
+        inst_loading: 'កំពុងភ្ជាប់ទិន្នន័យទិញលក់ធំៗ...',
+        info_badge: 'XAU/USD • ព័ត៌មានទីផ្សារមាស',
+        info_title_html: 'ព័ត៌មានទីផ្សារមាស <span>Information</span>',
+        info_desc: 'ព័ត៌មានសេដ្ឋកិច្ច USD សំខាន់ៗ ម៉ោងទីផ្សារមាស និងលក្ខណៈកិច្ចសន្យា XAU/USD។',
+        info_news_title: 'ព័ត៌មាន USD សំខាន់ៗប៉ះពាល់ដល់មាស',
+        news_1_desc: 'ការកាត់បន្ថយការប្រាក់ធ្វើឱ្យ USD ចុះខ្សោយ និងរុញតម្លៃមាសឡើងខ្ពស់។',
+        news_2_desc: 'ទីផ្សារមាសរត់ខ្លាំង ($15-$35) ពេលចេញលទ្ធផលនៅម៉ោង 19:30 / 20:30 KH។',
+        news_3_desc: 'ទិន្នន័យការងារថ្ងៃសុក្រដើមខែ — គួរជៀសវាងដាក់ SL កៀកពេកមុនម៉ោងផ្សាយ។',
+        news_4_desc: 'ទិន្នន័យប្រចាំសប្តាហ៍ថ្ងៃព្រហស្បតិ៍ ដែលប៉ះពាល់ដល់ទិសដៅមាសក្នុងថ្ងៃ។',
+        info_spec_title: 'ព័ត៌មានលម្អិតកិច្ចសន្យា XAU/USD',
+        spec_contract: 'ទំហំស្តង់ដារ (1.00 Lot)',
+        spec_hours: 'ម៉ោងមាសរត់ខ្លាំងបំផុត',
+        info_safety_note: 'ច្បាប់សុវត្ថិភាព៖ កុំប្រើហានិភ័យលើស 1%-2% ក្នុង ១ Order និងផ្អាកចូល ១៥នាទីមុនព័ត៌មាន USD ធំចេញ។',
+        chat_title: 'ក្រុមជជែក Live Chat XAU/USD (@GoldMarketKH8888)',
+        chat_tg_btn: 'ចូល Telegram Live Chat →',
+        chat_welcome: 'សូមស្វាគមន៍មកកាន់ Live Chat XAU/USD! អ្នកអាចកត់ត្រាទស្សនៈ និងចូលក្រុម Telegram @GoldMarketKH8888។',
+        chat_ph: 'សរសេរសារ ឬទស្សនៈមាស XAU/USD...',
+        chat_send: 'ផ្ញើសារ',
         nav_get_started: 'ចាប់ផ្តើម →',
         hero_eyebrow: '#1 វេទិកា AI ជួញដូរមាស',
         hero_title_html: 'ជួញដូរមាសកាន់តែច្បាស់ជាមួយ <span class="gold-accent">GOLD FX</span>',
@@ -2158,9 +2445,35 @@
         brand_sub: 'AI TRADING SIGNALS',
         nav_home: 'Home',
         nav_signal: 'Signal',
-        nav_vision: 'AI Chart Vision',
-        nav_chart: 'Live Chart',
-        nav_lot: 'Lot Calculator',
+        nav_institutions: 'ស្ថាប័នទិញលក់ធំៗ',
+        nav_info: 'Information',
+        nav_chart: 'Live Chat',
+        nav_lot: 'Lot',
+        inst_badge: 'XAU/USD • WHALE & INSTITUTIONAL FLOW',
+        inst_title_html: 'Big Institutions <span>XAU/USD</span> Flow',
+        inst_desc: 'Track live large institutional buy/sell gold blocks, liquidity walls, and smart money accumulation.',
+        inst_buy_wall: 'Institutional Buy Wall',
+        inst_sell_wall: 'Institutional Sell Wall',
+        inst_bias: 'Smart Money Flow Bias',
+        inst_feed_title: 'Live Whale Block Orders (XAU/USD)',
+        inst_loading: 'Connecting live institutional gold order feed...',
+        info_badge: 'XAU/USD • MARKET INFORMATION',
+        info_title_html: 'Gold Market <span>Information</span>',
+        info_desc: 'High-impact USD economic events, Gold market sessions, and essential XAU/USD trading contract specifications.',
+        info_news_title: 'Key USD News Affecting Gold (XAU/USD)',
+        news_1_desc: 'Rate cut / dovish tone weakens USD and pushes Gold higher.',
+        news_2_desc: 'High volatility spike ($15-$35 move) on release at 19:30/20:30 KH.',
+        news_3_desc: 'First Friday monthly jobs data — avoid tight Stop Loss before release.',
+        news_4_desc: 'Weekly Thursday USD catalyst affecting intraday Gold trend.',
+        info_spec_title: 'XAU/USD Trading Specs',
+        spec_contract: 'Standard Contract (1.00 Lot)',
+        spec_hours: 'Peak Gold Hours',
+        info_safety_note: 'Risk Rule: Never risk more than 1%-2% of capital per trade and pause new entries 15 minutes before High-Impact USD news.',
+        chat_title: 'Gold Traders Live Chat (@GoldMarketKH8888)',
+        chat_tg_btn: 'Join Telegram Live Chat →',
+        chat_welcome: 'Welcome to XAU/USD Live Chat! Watch key London/NY Gold levels and share your setup notes here or join Telegram @GoldMarketKH8888.',
+        chat_ph: 'Write XAU/USD note or question...',
+        chat_send: 'Send',
         nav_get_started: 'Get Started →',
         hero_eyebrow: '#1 AI Trading Platform',
         hero_title_html: 'Elevate Your Trading with <span class="gold-accent">GOLD FX</span> Signals',
@@ -2245,10 +2558,36 @@
       zh: {
         brand_sub: 'AI 黄金交易信号',
         nav_home: '首页',
-        nav_signal: '黄金信号',
-        nav_vision: 'AI 图表识别',
-        nav_chart: '实时行情',
-        nav_lot: '仓位计算',
+        nav_signal: '信号',
+        nav_institutions: '机构大单',
+        nav_info: '市场资讯',
+        nav_chart: '实时聊天图表',
+        nav_lot: 'Lot 手数',
+        inst_badge: 'XAU/USD • 机构鲸鱼资金流',
+        inst_title_html: '机构大单追踪 <span>XAU/USD</span>',
+        inst_desc: '实时追踪黄金机构大单买卖、流动性支撑/阻力墙与主力资金动向。',
+        inst_buy_wall: '机构买盘支撑区',
+        inst_sell_wall: '机构卖盘阻力区',
+        inst_bias: '主力净资金流向',
+        inst_feed_title: '实时黄金大单成交 (Whale Block Orders)',
+        inst_loading: '正在同步实时黄金大单成交...',
+        info_badge: 'XAU/USD • 黄金市场资讯',
+        info_title_html: '黄金市场 <span>重要资讯</span>',
+        info_desc: '影响黄金的高影响美元经济事件、交易时段及 XAU/USD 合约参数。',
+        info_news_title: '影响黄金的关键美元财经事件',
+        news_1_desc: '美联储降息/鸽派信号通常打压美元并推动黄金上涨。',
+        news_2_desc: '数据公布时黄金常出现 $15-$35 剧烈波动（柬埔寨时间 19:30/20:30）。',
+        news_3_desc: '每月首个周五非农数据公布前建议避免过窄止损。',
+        news_4_desc: '每周四晚美元催化数据影响黄金日内趋势。',
+        info_spec_title: 'XAU/USD 合约规格',
+        spec_contract: '标准合约 (1.00 手)',
+        spec_hours: '黄金高波动黄金时段',
+        info_safety_note: '风控纪律：单笔风险控制在资金的 1%-2% 以内，重大美元消息前 15 分钟暂停盲目开单。',
+        chat_title: '黄金交易员实时交流 (@GoldMarketKH8888)',
+        chat_tg_btn: '加入 Telegram 实时交流 →',
+        chat_welcome: '欢迎来到 XAU/USD 实时讨论区！可记录黄金关键位观点或加入 Telegram @GoldMarketKH8888。',
+        chat_ph: '输入黄金交易笔记或问题...',
+        chat_send: '发送',
         nav_get_started: '立即开始 →',
         hero_eyebrow: '#1 黄金 AI 交易平台',
         hero_title_html: '用精准的 <span class="gold-accent">GOLD FX</span> 信号升级交易',
@@ -2352,11 +2691,17 @@
         const key = el.getAttribute('data-i18n');
         if (dict[key]) el.innerText = dict[key];
       });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
 
       const htmlMap = {
         heroTitleHtml: dict.hero_title_html,
         plansTitleHtml: dict.plans_title_html,
         signalPageTitleHtml: dict.sig_page_title_html,
+        instTitleHtml: dict.inst_title_html,
+        infoTitleHtml: dict.info_title_html,
         visionTitleHtml: dict.vision_title_html,
         chartTitleHtml: dict.chart_title_html,
         lotTitleHtml: dict.lot_title_html
@@ -2372,7 +2717,7 @@
     // =========================================================
     // 2. ISOLATED PAGE ROUTER (HOME ONLY ON #home)
     // =========================================================
-    const VALID_PAGES = ['home', 'signal', 'vision', 'chart', 'calculator'];
+    const VALID_PAGES = ['home', 'signal', 'institutions', 'info', 'vision', 'chart', 'calculator'];
 
     function showPage(pageId, pushHash = true) {
       const target = VALID_PAGES.includes(pageId) ? pageId : 'home';
@@ -2501,11 +2846,87 @@
           try {
             const d = JSON.parse(ev.data);
             const p = parseFloat(d.p || d.c);
-            if (p > 1000) onGoldTick(p - spotBasisOffset);
+            const q = parseFloat(d.q || '0');
+            if (p > 1000) {
+              const adj = p - spotBasisOffset;
+              onGoldTick(adj);
+              const usdVal = p * q;
+              if (usdVal >= 12000) {
+                pushWhaleTrade({ isSell: !!d.m, price: adj, usd: usdVal, ts: d.T || Date.now() });
+              }
+            }
           } catch (e) {}
         };
         wsFeed.onclose = () => setTimeout(startWebSocketGoldFeed, 3000);
       } catch (e) {}
+    }
+
+    const whaleOrders = [];
+
+    function pushWhaleTrade(item, skipRender = false) {
+      whaleOrders.unshift(item);
+      if (whaleOrders.length > 14) whaleOrders.length = 14;
+      if (!skipRender) renderWhaleFeed();
+    }
+
+    async function loadWhaleOrders() {
+      try {
+        const res = await fetch('https://api.binance.com/api/v3/trades?symbol=PAXGUSDT&limit=80');
+        if (!res.ok) return;
+        const trades = await res.json();
+        const mapped = trades.map(t => {
+          const p = parseFloat(t.price);
+          const q = parseFloat(t.qty);
+          return { isSell: !!t.isBuyerMaker, price: p - spotBasisOffset, usd: p * q, ts: t.time };
+        }).sort((a, b) => b.usd - a.usd).slice(0, 12);
+        whaleOrders.length = 0;
+        mapped.forEach(m => whaleOrders.push(m));
+        renderWhaleFeed();
+      } catch (e) {}
+    }
+
+    function renderWhaleFeed() {
+      const box = document.getElementById('whaleFeedList');
+      if (!box || !whaleOrders.length) return;
+      let buyUsd = 0, sellUsd = 0;
+      whaleOrders.forEach(o => { if (o.isSell) sellUsd += o.usd; else buyUsd += o.usd; });
+
+      const flowEl = document.getElementById('instNetFlow');
+      if (flowEl) {
+        const isBull = buyUsd >= sellUsd;
+        flowEl.style.color = isBull ? 'var(--bull)' : 'var(--bear)';
+        flowEl.innerText = isBull ? `BUY +$${Math.round(buyUsd / 1000)}K` : `SELL -$${Math.round(sellUsd / 1000)}K`;
+      }
+
+      box.innerHTML = whaleOrders.map(o => {
+        const t = new Date(o.ts).toLocaleTimeString('en-GB', { hour12: false });
+        const sideLabel = o.isSell ? 'SELL BLOCK' : 'BUY BLOCK';
+        const col = o.isSell ? 'var(--bear)' : 'var(--bull)';
+        return `<div class="whale-row ${o.isSell ? 'sell' : ''}">
+          <div><strong style="color:${col};">${sideLabel}</strong> <span style="color:#E2E8F0; font-weight:700;">$${Math.round(o.usd).toLocaleString('en-US')}</span></div>
+          <div style="text-align:right; font-variant-numeric:tabular-nums;"><span style="color:#FBBF24; font-weight:800;">$${fmtNum(o.price)}</span> <small style="color:#94A3B8; margin-left:6px;">${t}</small></div>
+        </div>`;
+      }).join('');
+    }
+
+    function sendLiveChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('liveChatInput');
+      const feed = document.getElementById('liveChatFeed');
+      if (!input || !feed) return;
+      const txt = input.value.trim();
+      if (!txt) return;
+      const row = document.createElement('div');
+      row.className = 'chat-msg';
+      const nowStr = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const sender = document.createElement('strong');
+      sender.innerText = `Trader (${nowStr}):`;
+      const body = document.createTextNode(' ' + txt);
+      row.appendChild(sender);
+      row.appendChild(body);
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+      input.value = '';
     }
 
     async function computeLiveGoldSignal() {
@@ -2587,7 +3008,9 @@
           tp1,
           tp2,
           confidence,
-          inZone
+          inZone,
+          swingHigh: Number(swingHigh.toFixed(2)),
+          swingLow: Number(swingLow.toFixed(2))
         };
 
         renderLiveSignalCard();
@@ -2617,6 +3040,12 @@
       if (elSL) elSL.innerText = `$${liveSignal.sl.toFixed(2)}`;
       if (elTP1) elTP1.innerText = `$${liveSignal.tp1.toFixed(2)}`;
       if (elTP2) elTP2.innerText = `$${liveSignal.tp2.toFixed(2)}`;
+
+      const bWall = document.getElementById('instBuyZone');
+      const sWall = document.getElementById('instSellZone');
+      if (bWall && liveSignal.swingLow) bWall.innerText = `$${(liveSignal.swingLow - 2).toFixed(2)} - $${liveSignal.swingLow.toFixed(2)}`;
+      if (sWall && liveSignal.swingHigh) sWall.innerText = `$${liveSignal.swingHigh.toFixed(2)} - $${(liveSignal.swingHigh + 2).toFixed(2)}`;
+
       updateSignalTextForLanguage();
     }
 
@@ -3120,10 +3549,11 @@
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 
-    calibrateBasisAndSpot().then(() => computeLiveGoldSignal());
+    calibrateBasisAndSpot().then(() => { computeLiveGoldSignal(); loadWhaleOrders(); });
     startWebSocketGoldFeed();
     setInterval(calibrateBasisAndSpot, 10000);
     setInterval(computeLiveGoldSignal, 20000);
+    setInterval(loadWhaleOrders, 15000);
   </script>
 </body>
 </html>
