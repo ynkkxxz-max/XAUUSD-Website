@@ -42,15 +42,11 @@
       color: var(--text-primary);
       min-height: 100vh;
       overflow-x: hidden;
-      background-color: #04060B;
-      background-image:
-        /* Deep Space Neural Mesh Ambient Glows */
-        radial-gradient(circle at 12% 18%, rgba(0, 229, 255, 0.08) 0%, transparent 42%),
-        radial-gradient(circle at 86% 24%, rgba(255, 51, 102, 0.07) 0%, transparent 40%),
-        radial-gradient(circle at 82% 82%, rgba(255, 51, 102, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 22% 85%, rgba(0, 180, 255, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 50% 50%, rgba(10, 16, 30, 0.65) 0%, #04060B 100%);
-      background-size: 100% 100%;
+      background-color: #04070D;
+      background-image: url('./hero-bg.jpg');
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
       background-attachment: fixed;
     }
 
@@ -58,23 +54,14 @@
       font-family: inherit;
     }
 
-    /* Neural Constellation Mesh Animated Background Canvas */
-    #neuralBgCanvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Subtle vignette so foreground cards pop cleanly */
+    /* Subtle dark scrim so hero text pops cleanly while right-side gold art shines */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: radial-gradient(ellipse at center, rgba(4, 6, 11, 0.14) 0%, rgba(2, 4, 8, 0.52) 100%);
+      background:
+        linear-gradient(90deg, rgba(4, 7, 13, 0.72) 0%, rgba(4, 7, 13, 0.34) 48%, rgba(4, 7, 13, 0.14) 100%),
+        linear-gradient(180deg, rgba(4, 7, 13, 0.42) 0%, transparent 25%, transparent 78%, rgba(4, 7, 13, 0.78) 100%);
       pointer-events: none;
       z-index: 1;
     }
@@ -340,22 +327,19 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 20px 0 26px;
+      padding: 26px 0 20px;
     }
 
     .home-hero-wrapper {
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 44px;
       position: relative;
     }
 
-    .home-split-grid {
-      display: grid;
-      grid-template-columns: 0.98fr 1.02fr;
-      gap: 28px;
-      align-items: center;
-      position: relative;
+    .home-hero-left {
+      max-width: 600px;
+      padding-top: 8px;
     }
 
     .eyebrow-badge {
@@ -501,216 +485,26 @@
       filter: brightness(1.06);
     }
 
-    /* Right Hero Visual: Perspective XAUUSD Tablet + Dotted Globe + Pedestal + Gold Bars */
-    .hero-visual-stage {
-      position: relative;
-      min-height: 410px;
-      display: flex;
+    .bottom-scroll-btn {
+      width: 34px;
+      height: 34px;
+      margin: -22px auto 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 13, 24, 0.78);
+      color: #CBD5E1;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .hero-globe-glow {
-      position: absolute;
-      width: 470px;
-      height: 470px;
-      right: -20px;
-      top: -35px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 55% 42%, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0.04) 44%, transparent 72%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .hero-globe-svg {
-      position: absolute;
-      inset: -20px 0 20px 10px;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      opacity: 0.72;
-      z-index: 0;
-    }
-
-    .hero-orbit-arc {
-      position: absolute;
-      width: 112%;
-      height: 138px;
-      bottom: 48px;
-      left: -6%;
-      border-radius: 50%;
-      border: 1.5px solid rgba(251, 191, 36, 0.5);
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.28), inset 0 0 18px rgba(245, 158, 11, 0.12);
-      transform: rotate(-7deg);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .hero-pedestal {
-      position: absolute;
-      width: 82%;
-      height: 44px;
-      bottom: 8px;
-      left: 11%;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(253, 224, 71, 0.34) 0%, rgba(180, 83, 9, 0.45) 55%, rgba(12, 16, 28, 0.9) 100%);
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
-      box-shadow: 0 16px 40px rgba(245, 158, 11, 0.25);
-      z-index: 1;
-    }
-
-    .hero-tablet-3d {
-      position: relative;
-      z-index: 2;
-      width: min(540px, 100%);
-      background: linear-gradient(155deg, rgba(16, 24, 38, 0.93) 0%, rgba(7, 11, 20, 0.96) 100%);
-      border: 1.5px solid rgba(251, 191, 36, 0.32);
-      border-top: 1.5px solid rgba(253, 224, 71, 0.5);
-      border-radius: 20px;
-      padding: 16px 18px 20px;
-      box-shadow:
-        -18px 24px 54px rgba(0, 0, 0, 0.72),
-        0 0 38px rgba(245, 158, 11, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transform: perspective(1200px) rotateY(-10deg) rotateX(4deg);
-      backdrop-filter: blur(16px);
-    }
-
-    .tablet-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 14px;
-    }
-
-    .tablet-pair {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 800;
-      color: #FFFFFF;
-      letter-spacing: 0.4px;
-    }
-
-    .tablet-tf-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .tablet-tf-btn {
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
-      color: #94A3B8;
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 6px;
       cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
     }
 
-    .tablet-tf-btn.active {
-      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
-      color: #090D16;
-      border-color: transparent;
-    }
-
-    .tablet-body {
-      display: grid;
-      grid-template-columns: 1.42fr 0.92fr;
-      gap: 14px;
-      align-items: center;
-    }
-
-    .tablet-chart-box {
-      position: relative;
-      height: 190px;
-      border-radius: 12px;
-      background: rgba(4, 8, 15, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-    }
-
-    .tablet-chart-box canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .tablet-signal-col {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .tablet-action-pill {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-      color: #FFFFFF;
-      font-size: 18px;
-      font-weight: 900;
-      text-align: center;
-      letter-spacing: 0.8px;
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
-    }
-
-    .tablet-action-pill.sell {
-      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
-      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.35);
-    }
-
-    .tablet-levels-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .t-lvl-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .t-lvl-row span:first-child {
-      color: #94A3B8;
-      font-weight: 600;
-    }
-
-    .t-lvl-row span:last-child {
-      color: #F8FAFC;
-      font-weight: 800;
-    }
-
-    .tablet-time-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 10.5px;
-      line-height: 1.35;
-      color: #CBD5E1;
-    }
-
-    .hero-gold-bars-svg {
-      position: absolute;
-      right: -10px;
-      bottom: 8px;
-      width: 158px;
-      height: auto;
-      z-index: 4;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
-      pointer-events: none;
+    .bottom-scroll-btn:hover {
+      border-color: rgba(251, 191, 36, 0.6);
+      color: var(--gold);
+      transform: translateY(2px);
     }
 
     /* Bottom 5-Column Frosted Stats Bar (Matching Screenshot) */
@@ -1544,8 +1338,6 @@
 
     /* Responsive */
     @media (max-width: 1080px) {
-      .home-split-grid { grid-template-columns: 1fr; gap: 36px; }
-      .hero-tablet-3d { transform: none; margin: 0 auto; }
       .hero-stats-bar { grid-template-columns: repeat(3, 1fr); gap: 14px; }
       .stat-item { border-right: none; justify-content: flex-start; }
     }
@@ -1559,9 +1351,7 @@
     @media (max-width: 640px) {
       .hero-pillars-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 0; }
       .hero-pillar:nth-child(2) { border-right: none; }
-      .tablet-body { grid-template-columns: 1fr; }
       .hero-stats-bar { grid-template-columns: 1fr 1fr; }
-      .hero-gold-bars-svg { width: 112px; right: 4px; }
       .session-strip { grid-template-columns: 1fr; }
       .spot-pill, .nav-cta-btn { display: none; }
       .tv-frame { height: 390px; }
@@ -1569,9 +1359,6 @@
   </style>
 </head>
 <body>
-  <!-- Neural Constellation Mesh Motion Canvas (Preserved from previous design) -->
-  <canvas id="neuralBgCanvas"></canvas>
-
   <div class="app-shell">
     <!-- Top Sticky Header -->
     <header class="top-header">
@@ -1649,137 +1436,55 @@
       <!-- PAGE 1: HOME ONLY (100% MATCHED HERO) -->
       <section id="page-home" class="page-view active">
         <div class="home-hero-wrapper">
-          <div class="home-split-grid">
-            <!-- Left Hero Column -->
-            <div>
-              <div class="eyebrow-badge">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
-                <span data-i18n="hero_eyebrow">#1 GOLD XAU/USD AI TERMINAL</span>
+          <div class="home-hero-left">
+            <div class="eyebrow-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+              <span data-i18n="hero_eyebrow">#1 GOLD XAU/USD AI TERMINAL</span>
+            </div>
+
+            <h1 class="hero-title" id="heroTitleHtml">Elevate Your Trading with <span class="gold-accent">GOLD FX</span> Signals</h1>
+
+            <p class="hero-desc" data-i18n="hero_desc">Get high-precision XAU/USD trading signals, powerful AI analysis, and smart tools built exclusively for Gold.</p>
+
+            <div class="hero-pillars-grid">
+              <div class="hero-pillar">
+                <div class="pillar-icon-box">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+                </div>
+                <div class="pillar-label" data-i18n="pil_1">High-Precision Signals</div>
               </div>
 
-              <h1 class="hero-title" id="heroTitleHtml">Elevate Your Trading With <span class="gold-accent">GOLD FX</span> Signals</h1>
-
-              <p class="hero-desc" data-i18n="hero_desc">Get high-precision XAU/USD trading signals, powerful AI analysis, and smart tools built exclusively for Gold traders.</p>
-
-              <div class="hero-pillars-grid">
-                <div class="hero-pillar">
-                  <div class="pillar-icon-box">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
-                  </div>
-                  <div class="pillar-label" data-i18n="pil_1">High-Precision<br>Signals</div>
+              <div class="hero-pillar">
+                <div class="pillar-icon-box">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="6" width="12" height="12" rx="2"></rect><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="800" font-family="Inter, sans-serif">AI</text><line x1="9" y1="2" x2="9" y2="6"></line><line x1="15" y1="2" x2="15" y2="6"></line><line x1="9" y1="18" x2="9" y2="22"></line><line x1="15" y1="18" x2="15" y2="22"></line><line x1="2" y1="9" x2="6" y2="9"></line><line x1="2" y1="15" x2="6" y2="15"></line><line x1="18" y1="9" x2="22" y2="9"></line><line x1="18" y1="15" x2="22" y2="15"></line></svg>
                 </div>
-
-                <div class="hero-pillar">
-                  <div class="pillar-icon-box">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="6" width="12" height="12" rx="2"></rect><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="800" font-family="Inter, sans-serif">AI</text><line x1="9" y1="2" x2="9" y2="6"></line><line x1="15" y1="2" x2="15" y2="6"></line><line x1="9" y1="18" x2="9" y2="22"></line><line x1="15" y1="18" x2="15" y2="22"></line><line x1="2" y1="9" x2="6" y2="9"></line><line x1="2" y1="15" x2="6" y2="15"></line><line x1="18" y1="9" x2="22" y2="9"></line><line x1="18" y1="15" x2="22" y2="15"></line></svg>
-                  </div>
-                  <div class="pillar-label" data-i18n="pil_2">AI Chart<br>Vision</div>
-                </div>
-
-                <div class="hero-pillar">
-                  <div class="pillar-icon-box">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
-                  </div>
-                  <div class="pillar-label" data-i18n="pil_3">Real-Time<br>Analysis</div>
-                </div>
-
-                <div class="hero-pillar">
-                  <div class="pillar-icon-box">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-                  </div>
-                  <div class="pillar-label" data-i18n="pil_4">Trusted &amp;<br>Reliable</div>
-                </div>
+                <div class="pillar-label" data-i18n="pil_2">AI Chart Vision</div>
               </div>
 
-              <div class="hero-cta-row">
-                <button class="btn-gold" onclick="showPage('signal')">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-                  <span data-i18n="cta_signal">View Live Signal →</span>
-                </button>
-                <button class="btn-outline" onclick="showPage('vision')">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                  <span data-i18n="cta_vision">AI Chart Vision</span>
-                </button>
+              <div class="hero-pillar">
+                <div class="pillar-icon-box">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
+                </div>
+                <div class="pillar-label" data-i18n="pil_3">Real-Time Analysis</div>
+              </div>
+
+              <div class="hero-pillar">
+                <div class="pillar-icon-box">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                </div>
+                <div class="pillar-label" data-i18n="pil_4">Trusted &amp; Reliable</div>
               </div>
             </div>
 
-            <!-- Right Perspective XAUUSD Signal Tablet + Dotted Globe + Pedestal + Gold Bars -->
-            <div class="hero-visual-stage">
-              <div class="hero-globe-glow"></div>
-              <canvas id="heroBackdropCanvas" class="hero-globe-svg"></canvas>
-              <div class="hero-orbit-arc"></div>
-              <div class="hero-pedestal"></div>
-
-              <div class="hero-tablet-3d">
-                <div class="tablet-topbar">
-                  <div class="tablet-pair">
-                    <svg width="20" height="16" viewBox="0 0 28 22" fill="none" aria-hidden="true">
-                      <polygon points="4,15 10,8 22,8 17,15" fill="url(#tGold1)"/>
-                      <polygon points="8,19 14,12 26,12 21,19" fill="url(#tGold2)"/>
-                      <defs>
-                        <linearGradient id="tGold1" x1="4" y1="8" x2="22" y2="15"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#D97706"/></linearGradient>
-                        <linearGradient id="tGold2" x1="8" y1="12" x2="26" y2="19"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#B45309"/></linearGradient>
-                      </defs>
-                    </svg>
-                    <span>XAUUSD</span>
-                  </div>
-
-                  <div class="tablet-tf-row">
-                    <button type="button" class="tablet-tf-btn active" onclick="setHeroTf('M15', this)">M15</button>
-                    <button type="button" class="tablet-tf-btn" onclick="setHeroTf('H1', this)">H1</button>
-                    <button type="button" class="tablet-tf-btn" onclick="setHeroTf('H4', this)">H4</button>
-                    <button type="button" class="tablet-tf-btn" onclick="setHeroTf('D1', this)">D1</button>
-                  </div>
-                </div>
-
-                <div class="tablet-body">
-                  <div class="tablet-chart-box">
-                    <canvas id="heroTabletCandles"></canvas>
-                  </div>
-
-                  <div class="tablet-signal-col">
-                    <div class="tablet-action-pill" id="heroActionBadge">▲ BUY</div>
-                    <div class="tablet-levels-box">
-                      <div class="t-lvl-row"><span>Entry</span><span id="heroTabEntry">--</span></div>
-                      <div class="t-lvl-row"><span>SL</span><span id="heroTabSL">--</span></div>
-                      <div class="t-lvl-row"><span>TP</span><span id="heroTabTP">--</span></div>
-                    </div>
-                    <div class="tablet-time-row">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="#10B981" style="flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="rgba(16,185,129,0.2)" stroke="#10B981" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#10B981" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-                      <span>Signal Time:<br><strong id="heroSignalTime">--:-- (GMT+7)</strong></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 3D GOLD 999.9 Stacked Bullion Bars SVG -->
-              <svg class="hero-gold-bars-svg" viewBox="0 0 220 135" fill="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="barTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF9C3"/><stop offset="45%" stop-color="#FACC15"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
-                  <linearGradient id="barSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#78350F"/></linearGradient>
-                  <linearGradient id="barDark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#451A03"/></linearGradient>
-                </defs>
-                <!-- Back Bar Left -->
-                <polygon points="18,92 48,70 112,70 86,92" fill="url(#barTop)"/>
-                <polygon points="18,92 86,92 80,115 12,115" fill="url(#barSide)"/>
-                <polygon points="86,92 112,70 106,96 80,115" fill="url(#barDark)"/>
-                <!-- Back Bar Right -->
-                <polygon points="122,74 150,56 206,56 184,74" fill="url(#barTop)"/>
-                <polygon points="122,74 184,74 178,98 116,98" fill="url(#barSide)"/>
-                <polygon points="184,74 206,56 200,80 178,98" fill="url(#barDark)"/>
-                <!-- Bottom Right Foreground Bar -->
-                <polygon points="126,96 154,78 214,78 192,96" fill="url(#barTop)"/>
-                <polygon points="126,96 192,96 186,120 120,120" fill="url(#barSide)"/>
-                <polygon points="192,96 214,78 208,104 186,120" fill="url(#barDark)"/>
-                <!-- Tilted Center Hero GOLD 999.9 Ingot -->
-                <g transform="rotate(-14 115 78)">
-                  <polygon points="84,36 142,26 168,94 98,108" fill="url(#barTop)" stroke="#FEF08A" stroke-width="0.9"/>
-                  <polygon points="98,108 168,94 162,112 94,124" fill="url(#barDark)"/>
-                  <polygon points="78,52 84,36 98,108 94,124" fill="url(#barSide)"/>
-                  <text x="128" y="64" text-anchor="middle" fill="#78350F" font-family="Inter, sans-serif" font-weight="900" font-size="13" letter-spacing="0.8">GOLD</text>
-                  <text x="132" y="80" text-anchor="middle" fill="#92400E" font-family="Inter, sans-serif" font-weight="800" font-size="10.5" letter-spacing="0.5">999.9</text>
-                </g>
-              </svg>
+            <div class="hero-cta-row">
+              <button class="btn-gold" onclick="showPage('signal')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+                <span data-i18n="cta_signal">View Live Signal →</span>
+              </button>
+              <button class="btn-outline" onclick="showPage('vision')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span data-i18n="cta_vision">AI Chart Vision</span>
+              </button>
             </div>
           </div>
 
@@ -1835,6 +1540,10 @@
               </div>
             </div>
           </div>
+
+          <button type="button" class="bottom-scroll-btn" onclick="showPage('signal')" aria-label="Open Live Signal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+          </button>
         </div>
       </section>
 
@@ -2131,14 +1840,6 @@
         </div>
       </section>
     </main>
-
-    <!-- Minimal Footer -->
-    <footer class="site-footer">
-      <span data-i18n="footer_text">GOLD FX — XAU/USD Precision Gold Trading Terminal</span>
-      <a class="footer-tg-link" href="https://t.me/GoldMarketKH8888" target="_blank" rel="noopener noreferrer">
-        Telegram @GoldMarketKH8888
-      </a>
-    </footer>
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
@@ -2421,12 +2122,6 @@
       if (pushHash && location.hash !== '#' + target) {
         history.replaceState(null, '', '#' + target);
       }
-      if (target === 'home') {
-        requestAnimationFrame(() => {
-          drawHeroBackdrop();
-          drawHeroTabletCandles(currentHeroTf);
-        });
-      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2627,20 +2322,6 @@
       if (elSL) elSL.innerText = `$${liveSignal.sl.toFixed(2)}`;
       if (elTP1) elTP1.innerText = `$${liveSignal.tp1.toFixed(2)}`;
       if (elTP2) elTP2.innerText = `$${liveSignal.tp2.toFixed(2)}`;
-
-      // Sync Home 3D XAUUSD Tablet with Live Signal
-      const hAct = document.getElementById('heroActionBadge');
-      const hEnt = document.getElementById('heroTabEntry');
-      const hSl = document.getElementById('heroTabSL');
-      const hTp = document.getElementById('heroTabTP');
-      if (hAct) {
-        hAct.className = isBuy ? 'tablet-action-pill' : 'tablet-action-pill sell';
-        hAct.innerText = isBuy ? '▲ BUY' : '▼ SELL';
-      }
-      if (hEnt) hEnt.innerText = liveSignal.entryHigh.toFixed(2);
-      if (hSl) hSl.innerText = liveSignal.sl.toFixed(2);
-      if (hTp) hTp.innerText = liveSignal.tp1.toFixed(2);
-
       updateSignalTextForLanguage();
     }
 
@@ -2706,13 +2387,6 @@
       const ss = String(diffSec % 60).padStart(2, '0');
       const chip = document.getElementById('nyCountdownChip');
       if (chip) chip.innerText = `NY: ${hh}:${mm}:${ss}`;
-
-      const hTime = document.getElementById('heroSignalTime');
-      if (hTime) {
-        const khH = String(kh.getHours()).padStart(2, '0');
-        const khM = String(kh.getMinutes()).padStart(2, '0');
-        hTime.innerText = `${khH}:${khM} (GMT+7)`;
-      }
     }
 
     // =========================================================
@@ -2986,313 +2660,11 @@
     }
 
     // =========================================================
-    // 6. NEURAL CONSTELLATION MESH BACKGROUND (RESTORED)
-    // =========================================================
-    function initNeuralMeshBackground() {
-      const canvas = document.getElementById('neuralBgCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      let width = window.innerWidth;
-      let height = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let particles = [];
-      let maxDist = 145;
-      const mouse = { x: null, y: null, radius: 150 };
-
-      const palette = [
-        { r: 0, g: 229, b: 255, weight: 0.54 },   // Cyan
-        { r: 255, g: 51, b: 102, weight: 0.32 },  // Crimson Rose
-        { r: 226, g: 232, b: 240, weight: 0.09 }, // Crisp Starlight
-        { r: 255, g: 215, b: 0, weight: 0.05 }    // Subtle Gold Accent
-      ];
-
-      function pickColor() {
-        const rnd = Math.random();
-        let acc = 0;
-        for (const c of palette) {
-          acc += c.weight;
-          if (rnd <= acc) return c;
-        }
-        return palette[0];
-      }
-
-      function buildMesh() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        maxDist = Math.min(165, Math.max(115, width * 0.11));
-        const count = Math.min(115, Math.max(42, Math.floor((width * height) / 14500)));
-
-        particles = [];
-        for (let i = 0; i < count; i++) {
-          const color = pickColor();
-          const angle = Math.random() * Math.PI * 2;
-          const speed = 0.16 + Math.random() * 0.28;
-          particles.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            radius: 1.0 + Math.random() * 1.65,
-            color,
-            pulsePhase: Math.random() * Math.PI * 2,
-            pulseSpeed: 0.015 + Math.random() * 0.025
-          });
-        }
-      }
-
-      window.addEventListener('resize', buildMesh);
-      window.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-      }, { passive: true });
-      window.addEventListener('mouseleave', () => {
-        mouse.x = null;
-        mouse.y = null;
-      }, { passive: true });
-
-      buildMesh();
-
-      function render() {
-        if (document.hidden) {
-          requestAnimationFrame(render);
-          return;
-        }
-
-        ctx.clearRect(0, 0, width, height);
-
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.pulsePhase += p.pulseSpeed;
-
-          if (p.x < -12) p.x = width + 12;
-          else if (p.x > width + 12) p.x = -12;
-          if (p.y < -12) p.y = height + 12;
-          else if (p.y > height + 12) p.y = -12;
-        }
-
-        ctx.lineWidth = 0.85;
-        for (let i = 0; i < particles.length; i++) {
-          const a = particles[i];
-          for (let j = i + 1; j < particles.length; j++) {
-            const b = particles[j];
-            const dx = a.x - b.x;
-            const dy = a.y - b.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq < maxDist * maxDist) {
-              const dist = Math.sqrt(distSq);
-              const alpha = (1 - dist / maxDist) * 0.38;
-              const r = (a.color.r + b.color.r) >> 1;
-              const g = (a.color.g + b.color.g) >> 1;
-              const bl = (a.color.b + b.color.b) >> 1;
-              ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
-              ctx.stroke();
-            }
-          }
-
-          if (mouse.x !== null && mouse.y !== null) {
-            const mdx = a.x - mouse.x;
-            const mdy = a.y - mouse.y;
-            const mDistSq = mdx * mdx + mdy * mdy;
-            if (mDistSq < mouse.radius * mouse.radius) {
-              const mDist = Math.sqrt(mDistSq);
-              const mAlpha = (1 - mDist / mouse.radius) * 0.5;
-              ctx.strokeStyle = `rgba(0, 229, 255, ${mAlpha.toFixed(3)})`;
-              ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(mouse.x, mouse.y);
-              ctx.stroke();
-            }
-          }
-        }
-
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          const pulse = 0.65 + 0.35 * Math.sin(p.pulsePhase);
-          const { r, g, b } = p.color;
-
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 4.2);
-          grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.85 * pulse).toFixed(2)})`);
-          grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${(0.25 * pulse).toFixed(2)})`);
-          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * 4.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.95 * pulse).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        requestAnimationFrame(render);
-      }
-
-      requestAnimationFrame(render);
-    }
-
-    // =========================================================
-    // 6B. HERO GLOBE, CANDLESTICKS & 3D TABLET CHART RENDERER
-    // =========================================================
-    let currentHeroTf = 'M15';
-
-    function setHeroTf(tf, btn) {
-      currentHeroTf = tf || 'M15';
-      document.querySelectorAll('.tablet-tf-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      drawHeroTabletCandles(currentHeroTf);
-    }
-
-    function drawHeroBackdrop() {
-      const canvas = document.getElementById('heroBackdropCanvas');
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const w = Math.max(360, Math.round(rect.width));
-      const h = Math.max(360, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      // Subtle Dotted Golden World Sphere on Right
-      const cx = w * 0.62, cy = h * 0.42, rad = Math.min(w, h) * 0.46;
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, -Math.PI * 0.9, Math.PI * 0.15);
-      ctx.stroke();
-
-      for (let lat = -65; lat <= 65; lat += 11) {
-        const yOff = Math.sin((lat * Math.PI) / 180) * rad * 0.92;
-        const rowR = Math.cos((lat * Math.PI) / 180) * rad * 0.92;
-        for (let lon = -90; lon <= 90; lon += 10) {
-          const xOff = Math.sin((lon * Math.PI) / 180) * rowR;
-          const seed = Math.sin(lat * 0.37 + lon * 0.23) + Math.cos(lat * 0.19 - lon * 0.31);
-          if (seed > 0.12) {
-            const distEdge = 1 - Math.abs(lon) / 100;
-            ctx.fillStyle = `rgba(251, 191, 36, ${(0.18 + distEdge * 0.38).toFixed(2)})`;
-            ctx.beginPath();
-            ctx.arc(cx + xOff, cy + yOff, 1.45, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      // Ascending Candlestick Sweep Behind Tablet
-      const count = 26;
-      let priceY = h * 0.78;
-      for (let i = 0; i < count; i++) {
-        const x = (i / count) * w * 0.96 + 8;
-        const bull = (i % 4 !== 1) && (i % 7 !== 3);
-        const step = bull ? -(5 + (i % 3) * 4) : (4 + (i % 2) * 4);
-        const closeY = Math.max(h * 0.12, Math.min(h * 0.85, priceY + step));
-        const top = Math.min(priceY, closeY);
-        const body = Math.max(7, Math.abs(closeY - priceY) + 6);
-        const col = bull ? 'rgba(16, 185, 129, 0.52)' : 'rgba(239, 68, 68, 0.48)';
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(x + 4, top - 10);
-        ctx.lineTo(x + 4, top + body + 10);
-        ctx.stroke();
-        ctx.fillStyle = col;
-        ctx.fillRect(x, top, 8, body);
-        priceY = closeY;
-      }
-    }
-
-    function drawHeroTabletCandles(tf = 'M15') {
-      const canvas = document.getElementById('heroTabletCandles');
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const w = Math.max(220, Math.round(rect.width));
-      const h = Math.max(150, Math.round(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      // Subtle Chart Grid
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-      ctx.lineWidth = 1;
-      for (let gx = 1; gx < 6; gx++) {
-        const x = (w / 6) * gx;
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let gy = 1; gy < 4; gy++) {
-        const y = (h / 4) * gy;
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-
-      const tfBias = tf === 'H1' ? 0.5 : (tf === 'H4' ? 1.1 : (tf === 'D1' ? 1.7 : 0));
-      const bars = 24;
-      const slot = (w - 20) / bars;
-      let y = h * 0.78;
-      const pts = [];
-
-      for (let i = 0; i < bars; i++) {
-        const bull = Math.sin(i * 0.8 + tfBias) > -0.28;
-        const delta = bull ? -(5 + ((i * 5) % 9)) : (4 + ((i * 3) % 7));
-        const nextY = Math.max(18, Math.min(h - 18, y + delta));
-        const top = Math.min(y, nextY);
-        const bodyH = Math.max(6, Math.abs(nextY - y) + 4);
-        const cx = 12 + i * slot + slot * 0.5;
-        const col = bull ? '#10B981' : '#EF4444';
-
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(cx, top - 7);
-        ctx.lineTo(cx, top + bodyH + 7);
-        ctx.stroke();
-
-        ctx.fillStyle = col;
-        ctx.fillRect(cx - slot * 0.28, top, Math.max(4, slot * 0.56), bodyH);
-        pts.push({ x: cx, y: (top + nextY) / 2 });
-        y = nextY;
-      }
-
-      // Soft Gold Trend Glow Under Candles
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      pts.forEach((p, idx) => {
-        if (idx === 0) ctx.moveTo(p.x, p.y + 8);
-        else ctx.lineTo(p.x, p.y + 8);
-      });
-      ctx.stroke();
-    }
-
-    // =========================================================
-    // 7. STARTUP INITIALIZATION
+    // 6. STARTUP INITIALIZATION
     // =========================================================
     setLanguage(currentLang);
     syncPageFromHash();
     updateLotResult();
-    initNeuralMeshBackground();
-    drawHeroBackdrop();
-    drawHeroTabletCandles(currentHeroTf);
-    window.addEventListener('resize', () => {
-      drawHeroBackdrop();
-      drawHeroTabletCandles(currentHeroTf);
-    });
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 
