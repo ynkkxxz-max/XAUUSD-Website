@@ -678,17 +678,65 @@
 
     .cyber-top-bar {
 
-      display: grid;
+      display: flex;
 
-      grid-template-columns: 1.6fr 1fr 1fr;
+      align-items: center;
 
-      align-items: stretch;
+      justify-content: space-between;
 
-      gap: 8px;
+      gap: 10px;
 
-      margin-bottom: 12px;
+      margin-bottom: 10px;
 
       padding: 0 1px;
+
+    }
+
+    .hud-brand-chip {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 6px;
+
+      height: 36px;
+
+      padding: 0 12px;
+
+      border-radius: 11px;
+
+      background: rgba(11, 16, 28, 0.72);
+
+      backdrop-filter: blur(14px);
+
+      -webkit-backdrop-filter: blur(14px);
+
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      font-family: var(--font-main);
+
+      font-size: 10px;
+
+      font-weight: 700;
+
+      letter-spacing: 1px;
+
+      color: #94A3B8;
+
+      text-transform: uppercase;
+
+      white-space: nowrap;
+
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    }
+
+    .hud-brand-chip strong {
+
+      color: #FBBF24;
+
+      font-weight: 800;
 
     }
 
@@ -1100,21 +1148,59 @@
 
 
 
-    /* TAB CONTENTS */
+    /* UNIFIED SINGLE-PAGE SECTIONS */
 
     .tab-content {
 
-      display: none;
+      display: block;
 
-      animation: fadeIn 0.2s ease-in-out;
+      margin-bottom: 14px;
 
     }
 
+    .section-divider-header {
 
+      display: flex;
 
-    .tab-content.active {
+      align-items: center;
 
-      display: block;
+      gap: 10px;
+
+      margin: 22px 2px 12px 2px;
+
+    }
+
+    .section-divider-line {
+
+      flex: 1;
+
+      height: 1px;
+
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent);
+
+    }
+
+    .section-divider-line.left {
+
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12));
+
+    }
+
+    .section-divider-label {
+
+      font-family: var(--font-main);
+
+      font-size: 10px;
+
+      font-weight: 700;
+
+      letter-spacing: 1.5px;
+
+      text-transform: uppercase;
+
+      color: #64748B;
+
+      white-space: nowrap;
 
     }
 
@@ -2653,6 +2739,24 @@
       box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
       color: #FF4D79;
+
+    }
+
+    /* Scanning / Waiting for OTE Entry State: Clean Amber Glass */
+
+    .signal-action-btn.scanning {
+
+      background: rgba(251, 191, 36, 0.08);
+
+      border: 1px solid rgba(251, 191, 36, 0.32);
+
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      color: #FBBF24;
+
+      letter-spacing: 0.8px;
+
+      font-size: 13px;
 
     }
 
@@ -6150,93 +6254,33 @@
 
 
 
-    <!-- Hollywood Sci-Fi Cyber Control Bar: [News Pill] & [SFX / Update] -->
+    <!-- Sleek Top HUD Status Bar -->
 
     <div class="cyber-top-bar">
 
-    <!-- ⏳ 1. Next High-Impact News / Market Open Countdown Badge -->
+      <div class="cyber-top-pill" id="topNewsCountdownPill" onclick="scrollToNewsDanger()" title="High-Impact USD News Countdown">
 
-    <div class="cyber-top-pill" id="topNewsCountdownPill" onclick="scrollToNewsDanger()" title="High-Impact USD News Countdown">
+        <div class="hud-radar-target">
 
-      <div class="hud-radar-target">
+          <span class="hud-radar-dot" id="newsPulseDot"></span>
 
-        <span class="hud-radar-dot" id="newsPulseDot"></span>
+          <span class="hud-radar-ring"></span>
 
-        <span class="hud-radar-ring"></span>
+        </div>
+
+        <span class="hud-news-title" id="newsCountdownTitle">NY OPEN</span>
+
+        <span class="hud-news-timer" id="newsCountdownTimer">--:--:--</span>
 
       </div>
 
-      <span class="hud-news-title" id="newsCountdownTitle">NY OPEN</span>
+      <div class="hud-brand-chip">
 
-      <span class="hud-news-timer" id="newsCountdownTimer">--:--:--</span>
+        <span><strong>GOLD FX</strong> • INSTITUTIONAL</span>
+
+      </div>
 
     </div>
-
-
-
-    <!-- 🔊 2. SFX Audio Toggle Button -->
-
-    <button class="cyber-top-btn" id="btnAudioToggle" onclick="toggleCyberAudio()" title="Cyber HUD Sound Effects (On/Off)">
-
-      <div class="hud-equalizer" id="hudEqVisualizer">
-
-        <span class="hud-bar b1"></span>
-
-        <span class="hud-bar b2"></span>
-
-        <span class="hud-bar b3"></span>
-
-      </div>
-
-      <span id="audioStatusText">SFX</span>
-
-    </button>
-
-
-
-    <!-- 🔄 3. Update (Refresh) Live Data Button -->
-
-    <button class="cyber-top-btn btn-update" id="btnRefresh" onclick="manualRefresh()" title="ធ្វើបច្ចុប្បន្នភាពទិន្នន័យភ្លាមៗ (Update)">
-
-      <span id="refreshIcon" class="hud-reactor-icon">⟳</span>
-
-      <span>UPDATE</span>
-
-    </button>
-
-  </div>
-
-
-
-  <!-- Futuristic Sci-Fi HUD Navigation Tabs -->
-
-  <div class="tab-bar">
-
-    <button class="tab-btn active" id="tabBtnSMC" onclick="switchTab('smc')">
-
-      <span>AI SETUP</span>
-
-    </button>
-
-    <button class="tab-btn" id="tabBtnChart" onclick="switchTab('chart')">
-
-      <span>CHART</span>
-
-    </button>
-
-    <button class="tab-btn" id="tabBtnFlow" onclick="switchTab('flow')">
-
-      <span>FLOW</span>
-
-    </button>
-
-    <button class="tab-btn" id="tabBtnLot" onclick="switchTab('lot')">
-
-      <span>RISK</span>
-
-    </button>
-
-  </div>
 
 
 
@@ -6264,7 +6308,7 @@
 
     </div>
 
-    <div class="live-price" id="livePrice">$4,139.41</div>
+    <div class="live-price" id="livePrice">$--.--</div>
 
   </div>
 
@@ -6408,7 +6452,7 @@
 
           </div>
 
-          <div class="smc-pill-value cyan" id="smcEntry">$4132.94 - $4135.94</div>
+          <div class="smc-pill-value cyan" id="smcEntry">Analyzing...</div>
 
         </div>
 
@@ -6426,7 +6470,7 @@
 
           </div>
 
-          <div class="smc-pill-value ruby" id="smcSL">$4145.94</div>
+          <div class="smc-pill-value ruby" id="smcSL">--</div>
 
         </div>
 
@@ -6440,7 +6484,7 @@
 
           </div>
 
-          <div class="smc-pill-value emerald" id="smcTP1">$4117.94 BE</div>
+          <div class="smc-pill-value emerald" id="smcTP1">--</div>
 
         </div>
 
@@ -6454,7 +6498,7 @@
 
           </div>
 
-          <div class="smc-pill-value gold" id="smcTP2">$4107.94</div>
+          <div class="smc-pill-value gold" id="smcTP2">--</div>
 
         </div>
 
@@ -6468,7 +6512,7 @@
 
           </div>
 
-          <div class="smc-pill-value purple" id="smcTP3">$4095.94</div>
+          <div class="smc-pill-value purple" id="smcTP3">--</div>
 
         </div>
 
@@ -6478,11 +6522,11 @@
 
       <!-- SINGLE PROMINENT AI SIGNAL ACTION BUTTON (អាចប្រើប្រាស់ Signal នេះបាន / មិនអាចប្រើប្រាស់ Signal នេះបានទេ) -->
 
-      <div id="signalActionBtn" class="signal-action-btn waiting" onclick="handleSignalActionClick()">
+      <div id="signalActionBtn" class="signal-action-btn scanning" onclick="handleSignalActionClick()">
 
-        <span id="signalActionIcon" style="display: inline-flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.8));"><rect x="3" y="11" width="18" height="11" rx="3" ry="3" fill="rgba(255, 51, 102, 0.2)" stroke="currentColor"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path><circle cx="12" cy="16" r="1.5" fill="currentColor"></circle></svg></span>
+        <span id="signalActionIcon" style="display: none;"></span>
 
-        <span id="signalActionText" style="letter-spacing: 2px; font-weight: 800; font-family: var(--font-main);">CLOSED</span>
+        <span id="signalActionText" style="letter-spacing: 0.8px; font-weight: 800; font-family: var(--font-main);">WAITING SETUP • កំពុងរង់ចាំចំណុចចូល</span>
 
       </div>
 
@@ -6684,15 +6728,23 @@
 
       </div>
 
+    </div>
+
   </div>
 
 
 
-  <!-- ============================================== -->
+  <!-- SECTION 2: LIVE MARKET CHART & CANDLE INTERPRETER -->
 
-  <!-- TAB 2: TRADINGVIEW LIVE PRO CHART (XAUUSD)     -->
+  <div class="section-divider-header">
 
-  <!-- ============================================== -->
+    <span class="section-divider-line left"></span>
+
+    <span class="section-divider-label">LIVE MARKET CHART &amp; AI INTERPRETER</span>
+
+    <span class="section-divider-line"></span>
+
+  </div>
 
   <div class="tab-content" id="tabContentChart">
 
@@ -6940,11 +6992,17 @@
 
 
 
-  <!-- ============================================== -->
+  <!-- SECTION 3: ORDER FLOW CVD & INSTITUTIONAL PLAYERS -->
 
-  <!-- TAB: ORDER FLOW CVD & INSTITUTIONAL RADAR       -->
+  <div class="section-divider-header">
 
-  <!-- ============================================== -->
+    <span class="section-divider-line left"></span>
+
+    <span class="section-divider-label">ORDER FLOW &amp; INSTITUTIONAL LIQUIDITY</span>
+
+    <span class="section-divider-line"></span>
+
+  </div>
 
   <div class="tab-content" id="tabContentFlow">
 
@@ -7570,11 +7628,17 @@
 
 
 
-  <!-- ============================================== -->
+  <!-- SECTION 4: SMART LOT & RISK CALCULATOR -->
 
-  <!-- TAB 4: SMART LOT & RISK CALCULATOR             -->
+  <div class="section-divider-header">
 
-  <!-- ============================================== -->
+    <span class="section-divider-line left"></span>
+
+    <span class="section-divider-label">SMART LOT &amp; RISK MANAGEMENT</span>
+
+    <span class="section-divider-line"></span>
+
+  </div>
 
   <div class="tab-content" id="tabContentLot">
 
@@ -8417,63 +8481,37 @@
 
 
 
-    function switchTab(tab) {
+    function switchTab(tab, shouldScroll = true) {
 
-      playCyberSound('tab');
+      const targetMap = {
 
-      if (tg && tg.HapticFeedback) {
+        smc: 'tabContentSMC',
 
-        tg.HapticFeedback.impactOccurred('light');
+        chart: 'tabContentChart',
+
+        flow: 'tabContentFlow',
+
+        lot: 'tabContentLot'
+
+      };
+
+      const targetId = targetMap[tab] || 'tabContentSMC';
+
+      const targetEl = document.getElementById(targetId);
+
+      if (shouldScroll && targetEl && tab !== 'smc') {
+
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       }
 
-
-
-      const tabs = ['SMC', 'Chart', 'Flow', 'Lot'];
-
-      tabs.forEach(t => {
-
-        const btn = document.getElementById('tabBtn' + t);
-
-        const content = document.getElementById('tabContent' + t);
-
-        if (btn) btn.classList.remove('active');
-
-        if (content) content.classList.remove('active');
-
-      });
-
-
-
-      if (tab === 'smc') {
-
-        document.getElementById('tabBtnSMC').classList.add('active');
-
-        document.getElementById('tabContentSMC').classList.add('active');
-
-        updateLivePrice();
-
-      } else if (tab === 'chart') {
-
-        document.getElementById('tabBtnChart').classList.add('active');
-
-        document.getElementById('tabContentChart').classList.add('active');
+      if (tab === 'chart' && currentLivePrice > 0) {
 
         updateDynamicSMC(currentLivePrice);
 
       } else if (tab === 'flow') {
 
-        document.getElementById('tabBtnFlow').classList.add('active');
-
-        document.getElementById('tabContentFlow').classList.add('active');
-
         fetchLiveOrderBookRadar();
-
-      } else {
-
-        document.getElementById('tabBtnLot').classList.add('active');
-
-        document.getElementById('tabContentLot').classList.add('active');
 
       }
 
@@ -8481,9 +8519,13 @@
 
 
 
-    // Apply initial tab
+    // Initial load: stay at top of unified terminal without scrolling away
 
-    switchTab(initialTab);
+    if (initialTab && initialTab !== 'smc') {
+
+      setTimeout(() => switchTab(initialTab, true), 150);
+
+    }
 
 
 
@@ -8893,15 +8935,15 @@
 
 
 
-    // Switch to initial tab
-
-    switchTab(initialTab);
+    // Unified terminal already displays all sections vertically
 
 
 
     // Dynamic Live Gold Price with Ultra-Fast WebSocket & Multi-Feed Fallbacks
 
-    let currentLivePrice = 4124.0;
+    let currentLivePrice = 0;
+
+    let hasReceivedLivePrice = false;
 
     let isFetchingPrice = false;
 
@@ -9211,11 +9253,21 @@
 
 
 
+        const isFirstLiveTick = !hasReceivedLivePrice;
+
+        hasReceivedLivePrice = true;
+
         lastRenderedPrice = newPrice;
 
         currentLivePrice = newPrice;
 
         priceEl.innerText = '$' + newPrice.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        if (isFirstLiveTick) {
+
+          updateDynamicSMC(newPrice);
+
+        }
 
       }
 
@@ -9571,9 +9623,47 @@
 
     const expAct = expectedAction || (staticSignalSetup && staticSignalSetup.direction ? (staticSignalSetup.direction === 'BULLISH' ? 'BUY' : 'SELL') : 'SELL');
 
+    const isStalePrice = (sig) => {
+
+      if (!sig || !sig.entryLow || Number(sig.entryLow) <= 0) return true;
+
+      if (hasReceivedLivePrice && currentLivePrice > 0) {
+
+        return Math.abs(Number(sig.entryLow) - currentLivePrice) > 80.0;
+
+      }
+
+      return false;
+
+    };
 
 
-    // 1. Retrieve official persistent signal from localStorage
+
+    // Purge stale cached signals from a different price regime
+
+    if (hasReceivedLivePrice && currentLivePrice > 0) {
+
+      try {
+
+        ['ai_official_signal', 'ai_locked_active_signal', 'ai_confirmed_display_signal'].forEach(k => {
+
+          const s = JSON.parse(localStorage.getItem(k) || 'null');
+
+          if (s && s.entryLow && Math.abs(Number(s.entryLow) - currentLivePrice) > 80.0) {
+
+            localStorage.removeItem(k);
+
+          }
+
+        });
+
+      } catch(e) {}
+
+    }
+
+
+
+    // 1. Retrieve official persistent signal from localStorage (if not stale)
 
     if (!display) {
 
@@ -9581,11 +9671,7 @@
 
         const official = JSON.parse(localStorage.getItem('ai_official_signal') || localStorage.getItem('ai_locked_active_signal') || 'null');
 
-        // Constitutional Rule: "តម្លៃ signal អោយវានៅតម្លៃដដែលមិនផ្លាស់ប្ដូរបន្ទាប់ពីចេញ signal...
-
-        // ប្ដូរតម្លៃលុះត្រាតែដាក់អោយប្រើប្រាស់តម្លៃ signal ថ្មីអោយប្រើប្រាស់"
-
-        if (official && official.entryLow && official.sl) {
+        if (official && !isStalePrice(official)) {
 
           const ageMin = (Date.now() - (official.timestamp || 0)) / (1000 * 60);
 
@@ -9596,8 +9682,6 @@
             localStorage.removeItem('ai_locked_active_signal');
 
           } else {
-
-            // Constitutional Rule: Lock exact prices 100% identically to private chat signal
 
             display = official;
 
@@ -9611,7 +9695,35 @@
 
 
 
-    // 2. Fallback to confirmed display signal if action matches
+    // 2. Prioritize live M15 structural setup anchored to current market price
+
+    if (!display && staticSignalSetup && staticSignalSetup.direction && ((staticSignalSetup.direction === 'BULLISH' && expAct === 'BUY') || (staticSignalSetup.direction === 'BEARISH' && expAct === 'SELL')) && staticSignalSetup.entryLow > 0) {
+
+      display = {
+
+        action: expAct,
+
+        entryLow: staticSignalSetup.entryLow,
+
+        entryHigh: staticSignalSetup.entryHigh,
+
+        sl: staticSignalSetup.sl,
+
+        tp1: staticSignalSetup.tp1,
+
+        tp2: staticSignalSetup.tp2,
+
+        tp3: staticSignalSetup.tp3
+
+      };
+
+      try { localStorage.setItem('ai_confirmed_display_signal', JSON.stringify(display)); } catch(e){}
+
+    }
+
+
+
+    // 3. Fallback to confirmed display signal ONLY if action matches and price is near live market
 
     if (!display) {
 
@@ -9619,7 +9731,7 @@
 
         const saved = JSON.parse(localStorage.getItem('ai_confirmed_display_signal') || 'null');
 
-        if (saved && saved.action === expAct && saved.entryLow > 0) {
+        if (saved && saved.action === expAct && !isStalePrice(saved)) {
 
           display = saved;
 
@@ -9631,67 +9743,57 @@
 
 
 
-    // 3. Fallback to prepared setup strictly aligned with current market structure (Zero UI Contradiction)
+    // 4. Fallback anchored dynamically to currentLivePrice (never stale hardcoded 4132.94)
 
-    if (!display) {
+    if (!display && hasReceivedLivePrice && currentLivePrice > 0) {
 
-      if (staticSignalSetup && staticSignalSetup.direction && ((staticSignalSetup.direction === 'BULLISH' && expAct === 'BUY') || (staticSignalSetup.direction === 'BEARISH' && expAct === 'SELL')) && staticSignalSetup.entryLow > 0) {
+      const ref = Number(currentLivePrice);
 
-        display = {
+      if (expAct === 'BUY') {
 
-          action: expAct,
+        const eL = Number((ref - 4.0).toFixed(2));
 
-          entryLow: staticSignalSetup.entryLow,
-
-          entryHigh: staticSignalSetup.entryHigh,
-
-          sl: staticSignalSetup.sl,
-
-          tp1: staticSignalSetup.tp1,
-
-          tp2: staticSignalSetup.tp2,
-
-          tp3: staticSignalSetup.tp3
-
-        };
-
-      } else if (expAct === 'BUY') {
+        const eH = Number((ref - 1.0).toFixed(2));
 
         display = {
 
           action: 'BUY',
 
-          entryLow: 4126.18,
+          entryLow: eL,
 
-          entryHigh: 4129.18,
+          entryHigh: eH,
 
-          sl: 4118.18,
+          sl: Number((eL - 10.0).toFixed(2)),
 
-          tp1: 4141.18,
+          tp1: Number((eH + 15.0).toFixed(2)),
 
-          tp2: 4149.18,
+          tp2: Number((eH + 25.0).toFixed(2)),
 
-          tp3: 4158.18
+          tp3: Number((eH + 37.0).toFixed(2))
 
         };
 
       } else {
 
+        const eL = Number((ref + 1.0).toFixed(2));
+
+        const eH = Number((ref + 4.0).toFixed(2));
+
         display = {
 
           action: 'SELL',
 
-          entryLow: 4132.94,
+          entryLow: eL,
 
-          entryHigh: 4135.94,
+          entryHigh: eH,
 
-          sl: 4145.94,
+          sl: Number((eH + 10.0).toFixed(2)),
 
-          tp1: 4117.94,
+          tp1: Number((eL - 15.0).toFixed(2)),
 
-          tp2: 4107.94,
+          tp2: Number((eL - 25.0).toFixed(2)),
 
-          tp3: 4095.94
+          tp3: Number((eL - 37.0).toFixed(2))
 
         };
 
@@ -9768,6 +9870,24 @@
     const elTP2 = document.getElementById('smcTP2');
 
     const elTP3 = document.getElementById('smcTP3');
+
+
+
+    if (!display) {
+
+      if (elEntry) elEntry.innerText = 'Analyzing...';
+
+      if (elSL) elSL.innerText = '--';
+
+      if (elTP1) elTP1.innerText = '--';
+
+      if (elTP2) elTP2.innerText = '--';
+
+      if (elTP3) elTP3.innerText = '--';
+
+      return;
+
+    }
 
 
 
@@ -12785,31 +12905,39 @@
 
       // ======================================================================
 
-      btn.className = 'signal-action-btn waiting';
-
-      if (icon) {
-
-        icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.8));"><rect x="3" y="11" width="18" height="11" rx="3" ry="3" fill="rgba(255, 51, 102, 0.2)" stroke="currentColor"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path><circle cx="12" cy="16" r="1.5" fill="currentColor"></circle></svg>';
-
-        icon.style.display = 'inline-flex';
-
-      }
-
       const beacon = document.getElementById('signalActionBeacon');
 
       if (beacon) beacon.style.display = 'none';
 
       if (!isWithinTradingHours) {
 
-        if (text) text.innerText = 'CLOSED';
+        btn.className = 'signal-action-btn waiting';
+
+        if (icon) {
+
+          icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="3" ry="3"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
+
+          icon.style.display = 'inline-flex';
+
+        }
+
+        if (text) text.innerText = 'MARKET CLOSED (07:00 - 23:00 KH)';
 
       } else if (currentDailyCount >= maxDaily) {
 
-        if (text) text.innerText = 'CLOSED';
+        btn.className = 'signal-action-btn waiting';
+
+        if (icon) icon.style.display = 'none';
+
+        if (text) text.innerText = 'DAILY LIMIT REACHED (5/5)';
 
       } else {
 
-        if (text) text.innerText = 'CLOSED';
+        btn.className = 'signal-action-btn scanning';
+
+        if (icon) icon.style.display = 'none';
+
+        if (text) text.innerText = 'WAITING SETUP • កំពុងរង់ចាំចំណុចចូល';
 
       }
 
@@ -12817,7 +12945,7 @@
 
       const actionTag = document.getElementById('signalActionTag');
 
-      if (actionTag) { actionTag.innerText = 'CLOSED'; actionTag.className = 'cyber-btn-tag'; }
+      if (actionTag) { actionTag.innerText = isWithinTradingHours ? 'WAITING' : 'CLOSED'; actionTag.className = 'cyber-btn-tag'; }
 
 
 
@@ -12929,7 +13057,7 @@
 
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
 
-      showCyberToast('⏳ AI កំពុងស្កេនស្វែងរកចំណុច A+ បន្ទាប់ — សូមរង់ចាំ Signal ថ្មី!');
+      showCyberToast('AI កំពុងស្កេនស្វែងរកចំណុច A+ បន្ទាប់ — សូមរង់ចាំ Signal ថ្មី!');
 
     }
 
@@ -14318,15 +14446,15 @@
 
     const initActionIcon = document.getElementById('signalActionIcon');
 
-    if (initActionBtn) initActionBtn.className = 'signal-action-btn waiting';
+    if (initActionBtn) initActionBtn.className = 'signal-action-btn scanning';
 
     if (initActionBeacon) initActionBeacon.style.display = 'none';
 
-    if (initActionIcon) { initActionIcon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px rgba(255, 51, 102, 0.8));"><rect x="3" y="11" width="18" height="11" rx="3" ry="3" fill="rgba(255, 51, 102, 0.2)" stroke="currentColor"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path><circle cx="12" cy="16" r="1.5" fill="currentColor"></circle></svg>'; initActionIcon.style.display = 'inline-flex'; }
+    if (initActionIcon) initActionIcon.style.display = 'none';
 
-    if (initActionText) initActionText.innerText = 'CLOSED';
+    if (initActionText) initActionText.innerText = 'WAITING SETUP • កំពុងរង់ចាំចំណុចចូល';
 
-    if (initActionTag) { initActionTag.innerText = 'CLOSED'; initActionTag.className = 'cyber-btn-tag'; }
+    if (initActionTag) { initActionTag.innerText = 'WAITING'; initActionTag.className = 'cyber-btn-tag'; }
 
   </script>
 
