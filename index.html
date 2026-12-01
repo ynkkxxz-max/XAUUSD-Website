@@ -95,7 +95,7 @@
       top: 0;
       z-index: 60;
       width: 100%;
-      padding: 14px 28px;
+      padding: 14px 20px;
       background: rgba(5, 8, 16, 0.72);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(18px);
@@ -103,7 +103,7 @@
     }
 
     .header-inner {
-      max-width: 1400px;
+      width: min(1760px, calc(100% - 48px));
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -335,7 +335,7 @@
     /* ========================================================= */
     .main-stage {
       flex: 1;
-      width: min(1400px, calc(100% - 48px));
+      width: min(1760px, calc(100% - 88px));
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -351,8 +351,9 @@
     }
 
     .home-hero-left {
-      max-width: 650px;
+      max-width: 680px;
       padding-top: 8px;
+      padding-left: clamp(0px, 3vw, 44px);
     }
 
     /* Expandable Access Plans Drawer (Triggered by Down Arrow) */
@@ -677,14 +678,14 @@
       transform: translateY(2px);
     }
 
-    /* Bottom 5-Column Frosted Stats Bar (Matching Screenshot) */
+    /* Bottom 5-Column Frosted Stats Bar (Matching Red Guide Width) */
     .hero-stats-bar {
       width: 100%;
-      background: linear-gradient(180deg, rgba(16, 22, 36, 0.76) 0%, rgba(8, 12, 22, 0.9) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-top: 1px solid rgba(251, 191, 36, 0.3);
+      background: linear-gradient(180deg, rgba(16, 22, 36, 0.78) 0%, rgba(8, 12, 22, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(251, 191, 36, 0.32);
       border-radius: 18px;
-      padding: 18px 26px;
+      padding: 20px 32px;
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
@@ -1519,9 +1520,11 @@
     }
 
     @media (max-width: 640px) {
+      .main-stage, .header-inner { width: calc(100% - 24px); }
+      .home-hero-left { padding-left: 0; }
       .hero-pillars-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 0; }
       .hero-pillar:nth-child(2) { border-right: none; }
-      .hero-stats-bar { grid-template-columns: 1fr 1fr; }
+      .hero-stats-bar { grid-template-columns: 1fr 1fr; padding: 14px; }
       .session-strip { grid-template-columns: 1fr; }
       .spot-pill, .nav-cta-btn { display: none; }
       .tv-frame { height: 390px; }
