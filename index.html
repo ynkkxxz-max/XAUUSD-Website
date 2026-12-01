@@ -1831,19 +1831,91 @@
 
     .kairo-bot-teaser {
       position: relative;
-      max-width: 264px;
-      padding: 11px 30px 11px 14px;
-      border-radius: 16px 16px 4px 16px;
-      background: rgba(11, 16, 28, 0.94);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(251, 191, 36, 0.14);
-      backdrop-filter: blur(16px);
+      width: min(326px, calc(100vw - 48px));
+      padding: 12px 30px 12px 14px;
+      border-radius: 18px 18px 4px 18px;
+      background: rgba(10, 15, 28, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 28px rgba(251, 191, 36, 0.16);
+      backdrop-filter: blur(18px);
       color: #F8FAFC;
       font-size: 12.2px;
-      line-height: 1.5;
+      line-height: 1.55;
       cursor: pointer;
       animation: kairoBotTeaserIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kairo-teaser-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #94A3B8;
+    }
+
+    .kairo-teaser-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #FDE68A;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .kairo-teaser-body {
+      min-height: 58px;
+      white-space: pre-line;
+      color: #F1F5F9;
+    }
+
+    .kairo-type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 13px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      background: #FBBF24;
+      animation: kairoCursorBlink 0.85s steps(1) infinite;
+    }
+
+    .kairo-teaser-hint {
+      margin-top: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #38BDF8;
+    }
+
+    .kairo-typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .kairo-typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FBBF24;
+      animation: kairoDotBounce 1.2s infinite ease-in-out;
+    }
+
+    .kairo-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .kairo-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes kairoCursorBlink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    @keyframes kairoDotBounce {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
     }
 
     .kairo-bot-dock.side-left .kairo-bot-teaser {
@@ -2191,7 +2263,7 @@
       .kairo-bot-dock { bottom: 14px; right: 14px; }
       .kairo-bot-dock.side-left { left: 14px; right: auto; }
       .kairo-bot-launcher { width: 54px; height: 54px; border-radius: 17px; }
-      .kairo-bot-teaser { display: none; }
+      .kairo-bot-teaser { width: min(286px, calc(100vw - 28px)); font-size: 11.5px; }
     }
   </style>
 </head>
@@ -2951,7 +3023,12 @@
 
     <div class="kairo-bot-teaser" id="kairoBotTeaser" onclick="toggleKairoBot(true)">
       <button type="button" class="kairo-teaser-close" onclick="dismissKairoTeaser(event)" aria-label="Dismiss">×</button>
-      <span id="kairoTeaserText">សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋 សួរខ្ញុំអំពីមាស XAU/USD!</span>
+      <div class="kairo-teaser-top">
+        <span class="kairo-teaser-badge" id="kairoTeaserLangBadge">🇰🇭 ខ្មែរ</span>
+        <span>KAIRO AI • 3 Languages</span>
+      </div>
+      <div class="kairo-teaser-body"><span id="kairoTeaserText"></span><span class="kairo-type-cursor"></span></div>
+      <div class="kairo-teaser-hint" id="kairoTeaserHint">💬 ចុចដើម្បីជជែកជាមួយ AI (គ្រប់ភាសា)...</div>
     </div>
 
     <button type="button" class="kairo-bot-launcher" id="kairoBotLauncher" onclick="toggleKairoBot()" aria-label="Open KAIRO AI Trading Assistant">
@@ -4435,14 +4512,14 @@
     }
 
     // =========================================================
-    // 7. KAIRO AI TRADING ASSISTANT BOT (KHMER / ENGLISH / CHINESE)
+    // 7. KAIRO UNIVERSAL AI BOT (3-LANG TYPEWRITER + ANY TOPIC/LANG)
     // =========================================================
     const KAIRO_BOT_I18N = {
       km: {
-        subtitle: '● Online • វិភាគ XAU/USD',
-        teaser: 'សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋 តើអ្នកចង់វិភាគមាស XAU/USD មុនចូលត្រេដទេ?',
-        placeholder: 'សួរ KAIRO អំពីមាស XAU/USD...',
-        welcome: 'សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋\n\nខ្ញុំជា AI Trading Assistant របស់អ្នក ដែលត្រៀមជួយអ្នកក្នុងការវិភាគទីផ្សារមាស XAU/USD មុនពេលចូលជួញដូរ🥰',
+        subtitle: '● Online • AI សកល (គ្រប់ភាសា)',
+        hint: '💬 ចុចដើម្បីជជែកជាមួយ AI (និយាយបានគ្រប់ភាសា)...',
+        placeholder: 'សួរអ្វីក៏បានគ្រប់ភាសាលើលោក (ខ្មែរ / EN / 中文 / ...)',
+        welcome: 'សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋\n\nខ្ញុំជា AI Trading Assistant របស់អ្នក ដែលត្រៀមជួយអ្នកក្នុងការវិភាគទីផ្សារមាស XAU/USD មុនពេលចូលជួញដូរ និងអាចសន្ទនាជាមួយអ្នកអំពីអ្វីក៏បានគ្រប់ភាសាលើលោក 🥰',
         chips: [
           { key: 'price', label: '💰 តម្លៃមាស & និន្នាការ' },
           { key: 'levels', label: '📊 តំបន់ S/R & Session' },
@@ -4451,10 +4528,10 @@
         ]
       },
       en: {
-        subtitle: '● Online • XAU/USD Assistant',
-        teaser: 'Hello! Welcome to KAIRO 👋 Ready to analyze Gold (XAU/USD) before your next trade?',
-        placeholder: 'Ask KAIRO about XAU/USD Gold...',
-        welcome: 'Hello! Welcome to KAIRO 👋\n\nI am your AI Trading Assistant, ready to help you analyze the XAU/USD Gold market before entering a trade 🥰',
+        subtitle: '● Online • Universal AI (All Languages)',
+        hint: '💬 Click to chat with KAIRO AI (Any topic, any language)...',
+        placeholder: 'Ask anything in any language worldwide...',
+        welcome: 'Hello! Welcome to KAIRO 👋\n\nI am your AI Trading Assistant, ready to help you analyze the XAU/USD Gold market before entering a trade — and you can chat with me about anything in any language 🥰',
         chips: [
           { key: 'price', label: '💰 Live Gold & Trend' },
           { key: 'levels', label: '📊 Key S/R & Session' },
@@ -4463,10 +4540,10 @@
         ]
       },
       zh: {
-        subtitle: '● 在线 • XAU/USD 黄金助手',
-        teaser: '你好！欢迎来到 KAIRO 👋 需要为您分析 XAU/USD 黄金行情吗？',
-        placeholder: '向 KAIRO 咨询 XAU/USD 黄金...',
-        welcome: '你好！欢迎来到 KAIRO 👋\n\n我是您的 AI 交易助手，随时准备在您入场交易前协助分析 XAU/USD 黄金市场 🥰',
+        subtitle: '● 在线 • 全球多语种 AI 助手',
+        hint: '💬 点击与 KAIRO AI 畅聊（支持全球任何语言与话题）...',
+        placeholder: '使用任意语言向我提问任何话题...',
+        welcome: '你好！欢迎来到 KAIRO 👋\n\n我是您的 AI 交易助手，随时协助您在入场前分析 XAU/USD 黄金市场，也可以用全球任何语言与您畅聊任何话题 🥰',
         chips: [
           { key: 'price', label: '💰 实时金价与趋势' },
           { key: 'levels', label: '📊 支撑阻力与时段' },
@@ -4476,7 +4553,72 @@
       }
     };
 
+    const KAIRO_TYPEWRITER_SLIDES = [
+      {
+        badge: '🇰🇭 ខ្មែរ',
+        text: 'សួស្តី! សូមស្វាគមន៍មកកាន់ KAIRO 👋\nខ្ញុំជា AI Trading Assistant របស់អ្នក ដែលត្រៀមជួយអ្នកក្នុងការវិភាគទីផ្សារមាស XAU/USD មុនពេលចូលជួញដូរ🥰'
+      },
+      {
+        badge: '🇬🇧 EN',
+        text: 'Hello! Welcome to KAIRO 👋\nI am your AI Trading Assistant, ready to help you analyze the XAU/USD Gold market before entering a trade 🥰'
+      },
+      {
+        badge: '🇨🇳 中文',
+        text: '你好！欢迎来到 KAIRO 👋\n我是您的 AI 交易助手，随时准备在您入场交易前协助分析 XAU/USD 黄金市场 🥰'
+      }
+    ];
+
     let kairoBotHasUserMsg = false;
+    let kairoIsGenerating = false;
+    const kairoChatHistory = [];
+    let kairoTypeTimer = null;
+
+    function splitGraphemes(str, locale) {
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const seg = new Intl.Segmenter(locale || 'km', { granularity: 'grapheme' });
+        return Array.from(seg.segment(str), s => s.segment);
+      }
+      return Array.from(str);
+    }
+
+    function startKairoWelcomeTypewriter() {
+      const txtEl = document.getElementById('kairoTeaserText');
+      const badgeEl = document.getElementById('kairoTeaserLangBadge');
+      const teaserEl = document.getElementById('kairoBotTeaser');
+      if (!txtEl || !teaserEl) return;
+
+      let slideIdx = 0;
+      let charIdx = 0;
+      let units = splitGraphemes(KAIRO_TYPEWRITER_SLIDES[0].text, 'km');
+      if (badgeEl) badgeEl.textContent = KAIRO_TYPEWRITER_SLIDES[0].badge;
+
+      function step() {
+        if (teaserEl.classList.contains('hidden')) {
+          kairoTypeTimer = setTimeout(step, 700);
+          return;
+        }
+        const slide = KAIRO_TYPEWRITER_SLIDES[slideIdx];
+        if (charIdx <= units.length) {
+          txtEl.textContent = units.slice(0, charIdx).join('');
+          charIdx++;
+          kairoTypeTimer = setTimeout(step, 34);
+        } else {
+          // Pause when full greeting in this language is shown, then move to next language
+          kairoTypeTimer = setTimeout(() => {
+            slideIdx = (slideIdx + 1) % KAIRO_TYPEWRITER_SLIDES.length;
+            const nextSlide = KAIRO_TYPEWRITER_SLIDES[slideIdx];
+            if (badgeEl) badgeEl.textContent = nextSlide.badge;
+            units = splitGraphemes(nextSlide.text, slideIdx === 0 ? 'km' : (slideIdx === 2 ? 'zh' : 'en'));
+            charIdx = 0;
+            txtEl.textContent = '';
+            step();
+          }, 2600);
+        }
+      }
+
+      if (kairoTypeTimer) clearTimeout(kairoTypeTimer);
+      step();
+    }
 
     function initKairoBotSide() {
       const dock = document.getElementById('kairoBotDock');
@@ -4522,7 +4664,7 @@
 
     function appendKairoMsg(text, role = 'bot', isWelcome = false) {
       const box = document.getElementById('kairoBotMessages');
-      if (!box) return;
+      if (!box) return null;
       const row = document.createElement('div');
       row.className = 'kairo-msg-row ' + role;
       if (isWelcome) row.setAttribute('data-welcome', '1');
@@ -4532,6 +4674,21 @@
       row.appendChild(bubble);
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
+      return bubble;
+    }
+
+    function appendKairoTypingBubble() {
+      const box = document.getElementById('kairoBotMessages');
+      if (!box) return null;
+      const row = document.createElement('div');
+      row.className = 'kairo-msg-row bot';
+      const bubble = document.createElement('div');
+      bubble.className = 'kairo-msg-bubble';
+      bubble.innerHTML = '<div class="kairo-typing-dots"><span></span><span></span><span></span></div>';
+      row.appendChild(bubble);
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      return row;
     }
 
     function syncKairoBotLanguage(lang) {
@@ -4542,8 +4699,8 @@
       });
       const sub = document.getElementById('kairoBotSubtitle');
       if (sub) sub.textContent = t.subtitle;
-      const teaserTxt = document.getElementById('kairoTeaserText');
-      if (teaserTxt) teaserTxt.textContent = t.teaser;
+      const hintEl = document.getElementById('kairoTeaserHint');
+      if (hintEl) hintEl.textContent = t.hint;
       const inp = document.getElementById('kairoBotInput');
       if (inp) inp.placeholder = t.placeholder;
 
@@ -4600,12 +4757,12 @@
       const isWhale = /(institution|whale|ស្ថាប័ន|ធំ|机构|大单)/.test(q);
 
       if (replyLang === 'km') {
-        if (isPrice) return `🟡 តម្លៃ XAU/USD បច្ចុប្បន្នគឺ ${ctx.spotStr} (Session: ${ctx.session})។\n• មុនចូលត្រេដ សូមពិនិត្យមើលតំបន់ Support ${ctx.s1} និង Resistance ${ctx.r1} នៅផ្ទាំង Signal ឬ AI Chart Vision។`;
+        if (isPrice) return `🟡 តម្លៃ XAU/USD បច្ចុប្បន្នគឺ ${ctx.spotStr} (Session: ${ctx.session})។\n• មុនចូលត្រេដ សូមពិនិត្យមើលតំបន់ Support $${ctx.s1} និង Resistance $${ctx.r1} នៅផ្ទាំង Signal ឬ AI Chart Vision។`;
         if (isLevels) return `📊 តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ៖\n• Support ជិត៖ $${ctx.s1} | $${ctx.s2}\n• Resistance ជិត៖ $${ctx.r1} | $${ctx.r2}\n• ពេលវេលាសកម្ម៖ ${ctx.session} (សូមរង់ចាំការបញ្ជាក់ M15 មុនចូល Order)។`;
         if (isRisk) return `🧮 ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO៖\nកំណត់ហានិភ័យត្រឹម 1% – 2% ក្នុង ១ Order ប៉ុណ្ណោះ! អ្នកអាចចូលទៅផ្ទាំង Lot Calculator ដើម្បីគណនាទំហំ Lot ឱ្យត្រូវតាមដើមទុន និង Stop Loss របស់អ្នក។`;
         if (isVip) return `🎁 គម្រោង KAIRO៖\n• សាកល្បង FREE 7 ថ្ងៃ ដោយឥតគិតថ្លៃ ១០០%\n• ឬ VIP ត្រឹមតែ $2 ប្រើបានរហូតជារៀងរហូត!\nអ្នកអាចចុចសញ្ញាព្រួញ (↓) ខាងក្រោមទំព័រដើម ដើម្បីបើកប្រើភ្លាមៗ។`;
         if (isWhale) return `🏛️ អ្នកអាចតាមដាន Order ទិញ/លក់ខ្នាតធំរបស់ស្ថាប័ន (Buy/Sell Walls) ក្នុងពេលជាក់ស្តែងនៅផ្ទាំង Big Institutions ខាងលើ។`;
-        return `ខ្ញុំយល់ហើយ! បច្ចុប្បន្នមាស XAU/USD នៅតម្លៃ ${ctx.spotStr} (${ctx.session})។\nសូមសួរខ្ញុំអំពី៖ តម្លៃមាស, តំបន់ Support/Resistance, ការគណនា Lot ឬគម្រោង Free 7 ថ្ងៃ / VIP $2 😊`;
+        return `ខ្ញុំយល់ហើយ! បច្ចុប្បន្នមាស XAU/USD នៅតម្លៃ ${ctx.spotStr} (${ctx.session})។ សួរខ្ញុំអំពីអ្វីក៏បាន ខ្ញុំរីករាយជួយអ្នកជានិច្ច 🥰`;
       }
 
       if (replyLang === 'zh') {
@@ -4614,42 +4771,93 @@
         if (isRisk) return `🧮 KAIRO 风控黄金法则：\n单笔交易风险控制在账户净值的 1% – 2% 以内。请点击顶部 Lot Calculator 自动计算最佳手数与 1:2 盈亏比！`;
         if (isVip) return `🎁 KAIRO 会员方案：\n• 免费试用 7 天 ($0)\n• 或仅需 $2 一次性付费解锁终身 VIP！\n点击首页底部的向下箭头 (↓) 即可立即选择开通。`;
         if (isWhale) return `🏛️ 您可以点击顶部 Big Institutions 查看实时黄金大额买盘/卖盘机构挂单与资金流向。`;
-        return `收到！当前黄金 XAU/USD 报价 ${ctx.spotStr}（${ctx.session}）。\n您可以继续询问我：实时金价、支撑阻力位、手数风控计算，或 7天免费 / $2 VIP 方案 😊`;
+        return `收到！当前黄金 XAU/USD 报价 ${ctx.spotStr}（${ctx.session}）。无论市场分析还是任何日常问题，我都随时乐意用中文为您解答 🥰`;
       }
 
-      // English
       if (isPrice) return `🟡 Live XAU/USD Spot is currently ${ctx.spotStr} (${ctx.session}).\nBefore entering a trade, check key Support ($${ctx.s1}) & Resistance ($${ctx.r1}), and confirm your M15 structure in the Signal tab.`;
       if (isLevels) return `📊 Key XAU/USD Levels right now:\n• Support: $${ctx.s1} | $${ctx.s2}\n• Resistance: $${ctx.r1} | $${ctx.r2}\n• Active Session: ${ctx.session}. Wait for clean M15 candle confirmation at these zones.`;
       if (isRisk) return `🧮 KAIRO Risk Rule:\nKeep risk strictly between 1% and 2% per trade. Open the Lot Calculator tab to compute your exact lot size based on account equity and Stop Loss pips.`;
       if (isVip) return `🎁 KAIRO Plans:\n• 7-Day Free Trial ($0) — full instant access\n• Lifetime VIP ($2 one-time forever)\nClick the downward arrow (↓) at the bottom of the Home page to activate.`;
       if (isWhale) return `🏛️ Visit the Big Institutions tab in the top menu to watch live institutional Buy/Sell walls and large Gold order flow.`;
-      return `Got it! XAU/USD Gold is currently trading at ${ctx.spotStr} (${ctx.session}).\nAsk me about Live Price, Support/Resistance, Lot Size calculation, or Free 7-Day Trial / $2 Lifetime VIP 😊`;
+      return `Got it! XAU/USD Gold is at ${ctx.spotStr} (${ctx.session}). Feel free to ask me anything at all in any language 🥰`;
+    }
+
+    async function askUniversalKairoAI(userText, fallbackTopicKey = '') {
+      const ctx = getLiveGoldContext();
+      const langNames = { km: 'Khmer', en: 'English', zh: 'Chinese' };
+      const systemPrompt = [
+        'You are KAIRO, a warm, super-intelligent, helpful AI Trading Assistant and universal conversational AI on the KAIRO — AI Gold Trading Intelligence website.',
+        'LANGUAGE RULE: Always understand and reply naturally in the EXACT language the user wrote in (you speak ALL languages in the world: Khmer ខ្មែរ, English, Chinese 中文, Thai, Vietnamese, Japanese, Korean, French, Arabic, Spanish, etc.). If the user asks to translate or speak another language, do so naturally. If language is ambiguous, use ' + (langNames[currentLang] || 'Khmer') + '.',
+        'CAPABILITY RULE: You can converse openly and helpfully about ANY topic in the world (general knowledge, daily life, coding, science, math, writing, advice, news, casual chat, AND professional Gold XAU/USD trading analysis). Never refuse general questions.',
+        `LIVE KAIRO XAU/USD DATA: Spot XAU/USD = ${ctx.spotStr} | Session = ${ctx.session} | Intraday Support = $${ctx.s1} / $${ctx.s2} | Intraday Resistance = $${ctx.r1} / $${ctx.r2}.`,
+        'KAIRO PLATFORM INFO (if asked): Features tabs Home, Signal, Big Institutions, Information, Live Chat, Lot Calculator, and AI Chart Vision. Plans: Free 7-Day Trial ($0) and Lifetime VIP ($2 one-time forever). Keep replies concise, friendly, structured, and easy to read.'
+      ].join('\n');
+
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        ...kairoChatHistory.slice(-10),
+        { role: 'user', content: userText }
+      ];
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 16000);
+      try {
+        const res = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'openai', messages, seed: Math.floor(Math.random() * 10000) }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error('Empty AI reply');
+        return reply;
+      } catch (e) {
+        clearTimeout(timer);
+        const detected = detectMsgLanguage(userText);
+        return buildKairoBotReply(fallbackTopicKey || userText, detected);
+      }
+    }
+
+    async function handleKairoConversation(userText, fallbackTopicKey = '') {
+      if (kairoIsGenerating) return;
+      kairoIsGenerating = true;
+      kairoBotHasUserMsg = true;
+      appendKairoMsg(userText, 'user');
+      const typingRow = appendKairoTypingBubble();
+
+      const reply = await askUniversalKairoAI(userText, fallbackTopicKey);
+      if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+
+      kairoChatHistory.push({ role: 'user', content: userText });
+      kairoChatHistory.push({ role: 'assistant', content: reply });
+      if (kairoChatHistory.length > 20) kairoChatHistory.splice(0, kairoChatHistory.length - 20);
+
+      appendKairoMsg(reply, 'bot');
+      kairoIsGenerating = false;
     }
 
     function triggerKairoQuickTopic(key, label) {
-      kairoBotHasUserMsg = true;
-      appendKairoMsg(label, 'user');
-      const reply = buildKairoBotReply(key, currentLang);
-      setTimeout(() => appendKairoMsg(reply, 'bot'), 220);
+      handleKairoConversation(label, key);
     }
 
     function sendKairoBotMessage() {
       const inp = document.getElementById('kairoBotInput');
-      if (!inp) return;
+      if (!inp || kairoIsGenerating) return;
       const text = inp.value.trim();
       if (!text) return;
-      kairoBotHasUserMsg = true;
-      appendKairoMsg(text, 'user');
       inp.value = '';
-      const replyLang = detectMsgLanguage(text);
-      const reply = buildKairoBotReply(text, replyLang);
-      setTimeout(() => appendKairoMsg(reply, 'bot'), 260);
+      handleKairoConversation(text);
     }
 
     initKairoBotSide();
     if (sessionStorage.getItem('kairo_teaser_dismissed') === '1') {
       const tEl = document.getElementById('kairoBotTeaser');
       if (tEl) tEl.classList.add('hidden');
+    } else {
+      startKairoWelcomeTypewriter();
     }
 
     setLanguage(currentLang);
