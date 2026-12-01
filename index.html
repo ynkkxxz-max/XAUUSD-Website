@@ -347,14 +347,195 @@
     .home-hero-wrapper {
       display: flex;
       flex-direction: column;
-      gap: 44px;
+      gap: 34px;
       position: relative;
+    }
+
+    .home-split-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      align-items: center;
+      gap: clamp(20px, 3vw, 48px);
+      width: 100%;
     }
 
     .home-hero-left {
       max-width: 680px;
       padding-top: 8px;
       padding-left: clamp(0px, 3vw, 44px);
+    }
+
+    /* Right Hero: 3D Holographic KAIRO AI Gold Core (No Signal Card) */
+    .kairo-core-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(380px, 43vw, 495px);
+      display: grid;
+      place-items: center;
+      user-select: none;
+      perspective: 1100px;
+    }
+
+    .kairo-core-stage::before {
+      content: "";
+      position: absolute;
+      width: min(82%, 440px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.16) 0%, rgba(245, 158, 11, 0.08) 38%, rgba(56, 189, 248, 0.05) 62%, transparent 74%);
+      filter: blur(22px);
+      animation: kairoAuraPulse 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    #kairoHoloCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .kairo-dial-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .kairo-dial-outer {
+      width: clamp(270px, 28vw, 376px);
+      aspect-ratio: 1;
+      border: 1px dashed rgba(251, 191, 36, 0.24);
+      box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.05);
+      animation: kairoSpinCW 36s linear infinite;
+    }
+
+    .kairo-dial-inner {
+      width: clamp(210px, 21.5vw, 290px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-top-color: rgba(251, 191, 36, 0.58);
+      border-bottom-color: rgba(251, 191, 36, 0.42);
+      animation: kairoSpinCCW 22s linear infinite;
+    }
+
+    .kairo-core-emblem {
+      position: relative;
+      z-index: 3;
+      width: clamp(92px, 8.6vw, 118px);
+      aspect-ratio: 1;
+      border-radius: 30px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 28% 22%, rgba(42, 42, 48, 0.92), rgba(10, 13, 21, 0.94));
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      box-shadow:
+        0 0 0 1px rgba(251, 191, 36, 0.14),
+        0 0 42px rgba(251, 191, 36, 0.26),
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      animation: kairoCoreFloat 5s ease-in-out infinite;
+      transition: transform 0.25s ease-out;
+    }
+
+    .kairo-core-emblem svg {
+      width: 56%;
+      height: 56%;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.42));
+    }
+
+    .kairo-orbit-chip {
+      position: absolute;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(11, 16, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .kairo-orbit-chip strong {
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .kairo-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    .kairo-chip-dot.cyan {
+      background: #38BDF8;
+      box-shadow: 0 0 10px #38BDF8;
+    }
+
+    .kairo-chip-top {
+      top: 13%;
+      right: 11%;
+      border-color: rgba(251, 191, 36, 0.28);
+      animation: kairoChipFloatA 6.2s ease-in-out infinite;
+    }
+
+    .kairo-chip-left {
+      bottom: 20%;
+      left: 7%;
+      border-color: rgba(56, 189, 248, 0.28);
+      animation: kairoChipFloatB 7s ease-in-out infinite;
+    }
+
+    .kairo-chip-bottom {
+      bottom: 11%;
+      right: 14%;
+      border-color: rgba(251, 191, 36, 0.22);
+      animation: kairoChipFloatA 5.8s ease-in-out infinite reverse;
+    }
+
+    @keyframes kairoSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes kairoSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes kairoCoreFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-9px) scale(1.025); }
+    }
+
+    @keyframes kairoAuraPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.78; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes kairoChipFloatA {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes kairoChipFloatB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
     }
 
     /* Expandable Access Plans Drawer (Triggered by Down Arrow) */
@@ -1631,6 +1812,8 @@
 
     /* Responsive */
     @media (max-width: 1080px) {
+      .home-split-hero { grid-template-columns: 1fr; gap: 18px; }
+      .kairo-core-stage { height: clamp(320px, 56vw, 400px); }
       .hero-stats-bar { grid-template-columns: repeat(3, 1fr); gap: 14px; }
       .stat-item { border-right: none; justify-content: flex-start; }
     }
@@ -1644,6 +1827,10 @@
     @media (max-width: 640px) {
       .main-stage, .header-inner { width: calc(100% - 24px); }
       .home-hero-left { padding-left: 0; }
+      .kairo-core-stage { height: 290px; }
+      .kairo-chip-top { top: 6%; right: 4%; }
+      .kairo-chip-left { bottom: 10%; left: 2%; }
+      .kairo-chip-bottom { display: none; }
       .hero-pillars-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 0; }
       .hero-pillar:nth-child(2) { border-right: none; }
       .hero-stats-bar { grid-template-columns: 1fr 1fr; padding: 14px; }
@@ -1737,7 +1924,8 @@
       <!-- PAGE 1: HOME ONLY (100% MATCHED HERO) -->
       <section id="page-home" class="page-view active">
         <div class="home-hero-wrapper">
-          <div class="home-hero-left">
+          <div class="home-split-hero">
+            <div class="home-hero-left">
             <div class="eyebrow-badge">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
               <span data-i18n="hero_eyebrow">#1 AI Trading Platform</span>
@@ -1787,6 +1975,44 @@
                 <span data-i18n="cta_vision">AI Chart Vision</span>
               </button>
             </div>
+          </div>
+
+          <!-- Right Hero Visual: 3D Holographic KAIRO AI Gold Core (No Signal Card) -->
+          <div class="kairo-core-stage" id="kairoCoreStage" aria-hidden="true">
+            <canvas id="kairoHoloCanvas"></canvas>
+            <div class="kairo-dial-ring kairo-dial-outer"></div>
+            <div class="kairo-dial-ring kairo-dial-inner"></div>
+
+            <div class="kairo-core-emblem" id="kairoCoreEmblem">
+              <svg viewBox="0 0 40 40" fill="none">
+                <defs>
+                  <linearGradient id="kairoCenterGrad" x1="8" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFBEB"/>
+                    <stop offset="32%" stop-color="#FDE68A"/>
+                    <stop offset="68%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#B45309"/>
+                  </linearGradient>
+                </defs>
+                <!-- Double-Line Geometric K Core Emblem -->
+                <path d="M12.2 10.5V29.5 M16.6 10.5V29.5" stroke="url(#kairoCenterGrad)" stroke-width="2.1" stroke-linecap="square"/>
+                <path d="M27.8 10.5L19.0 20.0L27.8 29.5" stroke="url(#kairoCenterGrad)" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>
+                <path d="M22.2 10.5L16.6 16.8 M22.2 29.5L16.6 23.2" stroke="url(#kairoCenterGrad)" stroke-width="2.0" stroke-linecap="square"/>
+              </svg>
+            </div>
+
+            <div class="kairo-orbit-chip kairo-chip-top">
+              <span class="kairo-chip-dot"></span>
+              <span><strong>Au 79</strong> • 999.9</span>
+            </div>
+            <div class="kairo-orbit-chip kairo-chip-left">
+              <span class="kairo-chip-dot cyan"></span>
+              <span><strong>KAIRO</strong> AI CORE</span>
+            </div>
+            <div class="kairo-orbit-chip kairo-chip-bottom">
+              <span class="kairo-chip-dot"></span>
+              <span>XAU • <strong>NEURAL ENGINE</strong></span>
+            </div>
+          </div>
           </div>
 
           <!-- Bottom 5-Column Frosted Stats Bar (Matching Screenshot) -->
@@ -2729,6 +2955,9 @@
       if (pushHash && location.hash !== '#' + target) {
         history.replaceState(null, '', '#' + target);
       }
+      if (target === 'home' && typeof window._resizeKairoHolo === 'function') {
+        requestAnimationFrame(window._resizeKairoHolo);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3541,10 +3770,242 @@
       requestAnimationFrame(render);
     }
 
+    function initKairoHoloCore() {
+      const stage = document.getElementById('kairoCoreStage');
+      const canvas = document.getElementById('kairoHoloCanvas');
+      const emblem = document.getElementById('kairoCoreEmblem');
+      if (!stage || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = 0, height = 0, dpr = 1;
+      const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+      // Fibonacci sphere lattice points for 3D holographic Gold globe
+      const POINT_COUNT = 190;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const spherePoints = Array.from({ length: POINT_COUNT }, (_, i) => {
+        const y = 1 - (i / (POINT_COUNT - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        return {
+          x: Math.cos(theta) * r,
+          y,
+          z: Math.sin(theta) * r,
+          cyan: i % 11 === 0,
+          bright: i % 7 === 0,
+          phase: i * 0.43
+        };
+      });
+
+      const orbits = [
+        { rxMul: 1.38, ryMul: 0.44, tiltX: 0.42, tiltZ: -0.46, speed: 0.0095, color: 'rgba(251, 191, 36, 0.42)', nodeColor: '#FDE68A', nodes: 2 },
+        { rxMul: 1.48, ryMul: 0.40, tiltX: -0.35, tiltZ: 0.56, speed: -0.0078, color: 'rgba(56, 189, 248, 0.34)', nodeColor: '#7DD3FC', nodes: 2 },
+        { rxMul: 1.24, ryMul: 0.46, tiltX: 0.16, tiltZ: 0.08, speed: 0.0115, color: 'rgba(245, 158, 11, 0.36)', nodeColor: '#FBBF24', nodes: 1 }
+      ];
+
+      function resizeHolo() {
+        const rect = stage.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window._resizeKairoHolo = resizeHolo;
+      resizeHolo();
+      window.addEventListener('resize', resizeHolo);
+
+      const homePage = document.getElementById('page-home');
+      if (homePage) {
+        homePage.addEventListener('mousemove', (e) => {
+          const r = stage.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          mouse.tx = Math.max(-1, Math.min(1, ((e.clientX - (r.left + r.width / 2)) / (r.width * 0.65))));
+          mouse.ty = Math.max(-1, Math.min(1, ((e.clientY - (r.top + r.height / 2)) / (r.height * 0.65))));
+        });
+        homePage.addEventListener('mouseleave', () => { mouse.tx = 0; mouse.ty = 0; });
+      }
+
+      let t = 0;
+      let animId = null;
+
+      function projectPoint(px, py, pz, cx, cy, baseR, rotY, rotX) {
+        // Rotate around Y then X
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const x1 = px * cosY - pz * sinY;
+        const z1 = pz * cosY + px * sinY;
+
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const y2 = py * cosX - z1 * sinX;
+        const z2 = z1 * cosX + py * sinX;
+
+        const fov = 3.2;
+        const scale = fov / (fov - z2 * 0.72);
+        return {
+          x: cx + x1 * baseR * scale,
+          y: cy + y2 * baseR * scale,
+          z: z2,
+          scale
+        };
+      }
+
+      function drawHoloFrame() {
+        if (document.hidden || width < 10 || height < 10) {
+          animId = requestAnimationFrame(drawHoloFrame);
+          return;
+        }
+        t += 0.014;
+        mouse.x += (mouse.tx - mouse.x) * 0.06;
+        mouse.y += (mouse.ty - mouse.y) * 0.06;
+
+        if (emblem) {
+          emblem.style.transform = `translate3d(${(mouse.x * 7).toFixed(2)}px, ${(Math.sin(t * 1.6) * 7 + mouse.y * 6).toFixed(2)}px, 0)`;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const globeR = Math.min(width, height) * 0.30;
+
+        // 1. Expanding ambient pulse waves
+        for (let p = 0; p < 2; p++) {
+          const progress = ((t * 0.28 + p * 0.5) % 1);
+          const waveR = globeR * (0.95 + progress * 0.75);
+          const waveAlpha = (1 - progress) * 0.16;
+          ctx.beginPath();
+          ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${waveAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+        }
+
+        const rotY = t * 0.42 + mouse.x * 0.45;
+        const rotX = 0.22 + Math.sin(t * 0.35) * 0.08 - mouse.y * 0.35;
+
+        // Project sphere lattice and sort back-to-front
+        const projected = spherePoints.map((pt) => {
+          const pr = projectPoint(pt.x, pt.y, pt.z, cx, cy, globeR, rotY, rotX);
+          return { ...pt, ...pr };
+        }).sort((a, b) => a.z - b.z);
+
+        // 2. Back hemisphere points
+        for (const p of projected) {
+          if (p.z > 0.05) continue;
+          const depth = (p.z + 1) * 0.5;
+          const alpha = 0.10 + depth * 0.22;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.05 * p.scale, 0, Math.PI * 2);
+          ctx.fillStyle = p.cyan ? `rgba(56, 189, 248, ${alpha.toFixed(2)})` : `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // 3. Subtle rotating equatorial constellation meridian arcs
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(mouse.x * 0.12);
+        for (let m = 0; m < 2; m++) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, globeR * 1.03, globeR * (0.34 + m * 0.28), (m === 0 ? 0.38 : -0.45) + Math.sin(t * 0.3) * 0.05, 0, Math.PI * 2);
+          ctx.strokeStyle = m === 0 ? 'rgba(251, 191, 36, 0.14)' : 'rgba(56, 189, 248, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Intersecting 3D tilted gyroscopic orbits + glowing comet particles
+        orbits.forEach((orb, idx) => {
+          const rx = globeR * orb.rxMul;
+          const ry = globeR * orb.ryMul;
+          const tiltAngle = orb.tiltZ + Math.sin(t * 0.32 + idx) * 0.08 + mouse.x * 0.08;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tiltAngle);
+
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = orb.color;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          for (let n = 0; n < orb.nodes; n++) {
+            const ang = t * orb.speed * 70 + (n * Math.PI * 2) / orb.nodes + idx * 1.4;
+            // Draw soft glowing tail
+            for (let tail = 5; tail >= 1; tail--) {
+              const ta = ang - Math.sign(orb.speed) * tail * 0.07;
+              const tx = Math.cos(ta) * rx;
+              const ty = Math.sin(ta) * ry;
+              ctx.beginPath();
+              ctx.arc(tx, ty, 2.8 - tail * 0.35, 0, Math.PI * 2);
+              ctx.fillStyle = idx === 1
+                ? `rgba(125, 211, 252, ${(0.28 - tail * 0.045).toFixed(2)})`
+                : `rgba(253, 230, 138, ${(0.32 - tail * 0.05).toFixed(2)})`;
+              ctx.fill();
+            }
+
+            const nx = Math.cos(ang) * rx;
+            const ny = Math.sin(ang) * ry;
+            const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, 13);
+            halo.addColorStop(0, orb.nodeColor);
+            halo.addColorStop(0.35, idx === 1 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 191, 36, 0.5)');
+            halo.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(nx, ny, 13, 0, Math.PI * 2);
+            ctx.fillStyle = halo;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(nx, ny, 2.7, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // 5. Front hemisphere points with specular sparkle
+        for (const p of projected) {
+          if (p.z <= 0.05) continue;
+          const depth = Math.min(1, p.z);
+          const twinkle = 0.78 + 0.22 * Math.sin(t * 2.6 + p.phase);
+          const radius = (p.bright ? 2.15 : 1.45) * p.scale * (0.85 + depth * 0.35);
+
+          if (p.bright) {
+            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius * 4.2);
+            glow.addColorStop(0, p.cyan ? 'rgba(125, 211, 252, 0.55)' : 'rgba(253, 230, 138, 0.65)');
+            glow.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, radius * 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = glow;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          if (p.cyan) {
+            ctx.fillStyle = `rgba(125, 211, 252, ${(0.55 + depth * 0.4) * twinkle})`;
+          } else if (p.bright) {
+            ctx.fillStyle = `rgba(255, 251, 235, ${(0.72 + depth * 0.28) * twinkle})`;
+          } else {
+            ctx.fillStyle = `rgba(251, 191, 36, ${(0.46 + depth * 0.45) * twinkle})`;
+          }
+          ctx.fill();
+        }
+
+        animId = requestAnimationFrame(drawHoloFrame);
+      }
+
+      if (!animId) drawHoloFrame();
+    }
+
     setLanguage(currentLang);
     syncPageFromHash();
     updateLotResult();
     initNeuralMeshBackground();
+    initKairoHoloCore();
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 
