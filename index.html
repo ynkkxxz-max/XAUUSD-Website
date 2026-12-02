@@ -2017,6 +2017,56 @@
       display: flex;
     }
 
+    .kairo-bot-window.expanded {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(960px, calc(100vw - 36px));
+      height: min(86vh, calc(100vh - 44px));
+      z-index: 240;
+      border-color: rgba(251, 191, 36, 0.5);
+      box-shadow:
+        0 32px 95px rgba(0, 0, 0, 0.9),
+        0 0 55px rgba(251, 191, 36, 0.16),
+        0 0 0 100vmax rgba(3, 5, 11, 0.72);
+    }
+
+    .kairo-bot-window.expanded .kairo-bot-messages {
+      padding: 20px 26px;
+      gap: 14px;
+    }
+
+    .kairo-bot-window.expanded .kairo-msg-row {
+      max-width: 78%;
+    }
+
+    .kairo-bot-window.expanded .kairo-msg-bubble {
+      padding: 12px 16px;
+      font-size: 14.2px;
+      line-height: 1.65;
+    }
+
+    .kairo-bot-window.expanded .kairo-ai-img-card img {
+      max-height: 380px;
+    }
+
+    .kairo-bot-window.expanded .kairo-bot-input-bar {
+      padding: 14px 20px;
+      gap: 10px;
+    }
+
+    .kairo-bot-window.expanded .kairo-bot-input-bar input {
+      padding: 12px 18px;
+      font-size: 14px;
+    }
+
+    .kairo-bot-icon-btn.active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #FDE68A;
+    }
+
     .kairo-bot-header {
       padding: 13px 14px;
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(15, 23, 42, 0.85));
@@ -3395,6 +3445,14 @@
           </div>
         </div>
         <div class="kairo-bot-controls">
+          <button type="button" class="kairo-bot-icon-btn" id="kairoBotExpandBtn" onclick="toggleKairoBotExpand()" title="Expand / Full View" aria-label="Expand Chat">
+            <svg id="kairoExpandIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotSideToggle" onclick="toggleKairoBotSide()" title="Switch Left / Right">⇄</button>
           <button type="button" class="kairo-bot-icon-btn" onclick="toggleKairoBot(false)" title="Close">✕</button>
         </div>
@@ -5173,6 +5231,30 @@
       sessionStorage.setItem('kairo_teaser_dismissed', '1');
     }
 
+    function toggleKairoBotExpand(forceState) {
+      const win = document.getElementById('kairoBotWindow');
+      const btn = document.getElementById('kairoBotExpandBtn');
+      const ico = document.getElementById('kairoExpandIcon');
+      if (!win) return;
+      const expanded = typeof forceState === 'boolean' ? forceState : !win.classList.contains('expanded');
+      win.classList.toggle('expanded', expanded);
+      if (btn) btn.classList.toggle('active', expanded);
+      if (ico) {
+        ico.innerHTML = expanded
+          ? '<polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line>'
+          : '<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
+      }
+      const box = document.getElementById('kairoBotMessages');
+      if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 40);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const win = document.getElementById('kairoBotWindow');
+        if (win && win.classList.contains('expanded')) toggleKairoBotExpand(false);
+      }
+    });
+
     function toggleKairoBot(forceState) {
       const win = document.getElementById('kairoBotWindow');
       const teaser = document.getElementById('kairoBotTeaser');
@@ -5186,6 +5268,7 @@
         const inp = document.getElementById('kairoBotInput');
         if (inp) setTimeout(() => inp.focus(), 60);
       } else {
+        toggleKairoBotExpand(false);
         closeKairoMeetVoice();
       }
     }
@@ -5977,9 +6060,7 @@
 
       const payload = {
         model: 'openai',
-        temperature: 0.85,
-        messages: [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }],
-        seed: Math.floor(Math.random() * 1000000)
+        messages: [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }]
       };
 
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
