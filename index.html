@@ -2056,18 +2056,59 @@
       box-shadow: 0 0 10px #10B981;
     }
 
+    @keyframes kairoAuroraDriftA {
+      0% { transform: translate3d(-6%, -4%, 0) scale(1); opacity: 0.72; }
+      50% { transform: translate3d(8%, 6%, 0) scale(1.08); opacity: 0.92; }
+      100% { transform: translate3d(-3%, 10%, 0) scale(0.96); opacity: 0.78; }
+    }
+
+    @keyframes kairoAuroraDriftB {
+      0% { transform: translate3d(6%, 8%, 0) scale(1.04); opacity: 0.65; }
+      50% { transform: translate3d(-8%, -5%, 0) scale(0.95); opacity: 0.88; }
+      100% { transform: translate3d(4%, -8%, 0) scale(1.06); opacity: 0.72; }
+    }
+
     .kairo-bot-window {
+      position: relative;
       width: min(388px, calc(100vw - 28px));
       height: min(540px, calc(100vh - 115px));
-      background: rgba(9, 13, 24, 0.96);
-      border: 1px solid rgba(251, 191, 36, 0.36);
+      background: linear-gradient(165deg, rgba(13, 21, 38, 0.96) 0%, rgba(10, 17, 32, 0.97) 52%, rgba(9, 15, 29, 0.98) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 22px;
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.78), 0 0 40px rgba(251, 191, 36, 0.12);
-      backdrop-filter: blur(22px);
+      box-shadow:
+        0 26px 75px rgba(2, 6, 23, 0.85),
+        0 0 42px rgba(56, 189, 248, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(24px);
       display: none;
       flex-direction: column;
       overflow: hidden;
       animation: kairoBotTeaserIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kairo-bot-window::before,
+    .kairo-bot-window::after {
+      content: "";
+      position: absolute;
+      inset: -28%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .kairo-bot-window::before {
+      background:
+        radial-gradient(42% 38% at 24% 22%, rgba(56, 189, 248, 0.13), transparent 70%),
+        radial-gradient(38% 36% at 78% 72%, rgba(45, 212, 191, 0.10), transparent 72%);
+      filter: blur(26px);
+      animation: kairoAuroraDriftA 18s ease-in-out infinite alternate;
+    }
+
+    .kairo-bot-window::after {
+      background:
+        radial-gradient(44% 40% at 75% 24%, rgba(99, 102, 241, 0.11), transparent 72%),
+        radial-gradient(36% 34% at 28% 82%, rgba(14, 165, 233, 0.09), transparent 70%);
+      filter: blur(30px);
+      animation: kairoAuroraDriftB 24s ease-in-out infinite alternate;
     }
 
     .kairo-bot-window.open {
@@ -2082,11 +2123,12 @@
       width: min(960px, calc(100vw - 36px));
       height: min(86vh, calc(100vh - 44px));
       z-index: 240;
-      border-color: rgba(251, 191, 36, 0.5);
+      border-color: rgba(125, 211, 252, 0.24);
       box-shadow:
-        0 32px 95px rgba(0, 0, 0, 0.9),
-        0 0 55px rgba(251, 191, 36, 0.16),
-        0 0 0 100vmax rgba(3, 5, 11, 0.72);
+        0 34px 96px rgba(2, 6, 23, 0.92),
+        0 0 60px rgba(56, 189, 248, 0.11),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 0 100vmax rgba(3, 6, 14, 0.74);
     }
 
     .kairo-bot-window.expanded .kairo-bot-messages {
@@ -2125,9 +2167,12 @@
     }
 
     .kairo-bot-header {
+      position: relative;
+      z-index: 1;
       padding: 13px 14px;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(15, 23, 42, 0.85));
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(135deg, rgba(15, 25, 46, 0.76), rgba(13, 20, 36, 0.62));
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2196,16 +2241,18 @@
     }
 
     .kairo-bot-messages {
+      position: relative;
+      z-index: 1;
       flex: 1;
       padding: 18px 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background:
-        radial-gradient(ellipse at 50% 18%, rgba(245, 158, 11, 0.08), rgba(56, 189, 248, 0.025) 48%, transparent 78%);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 26px 26px;
       scrollbar-width: thin;
-      scrollbar-color: rgba(245, 158, 11, 0.25) transparent;
+      scrollbar-color: rgba(148, 163, 184, 0.24) transparent;
     }
 
     .kairo-msg-row {
@@ -2223,28 +2270,30 @@
     }
 
     .kairo-msg-bubble {
-      padding: 10px 13px;
-      border-radius: 15px;
+      padding: 10px 14px;
+      border-radius: 16px;
       font-size: 12.8px;
       line-height: 1.55;
       white-space: pre-line;
       word-break: break-word;
+      backdrop-filter: blur(12px);
     }
 
     .kairo-msg-row.bot .kairo-msg-bubble {
-      background: rgba(255, 255, 255, 0.045);
+      background: rgba(15, 24, 42, 0.68);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-top-left-radius: 5px;
       color: #E2E8F0;
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
     }
 
     .kairo-msg-row.user .kairo-msg-bubble {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(217, 119, 6, 0.08));
-      border: 1px solid rgba(251, 191, 36, 0.26);
-      color: #F8FAFC;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(45, 212, 191, 0.09));
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      color: #F0F9FF;
       font-weight: 500;
       border-top-right-radius: 5px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.22);
     }
 
     .kairo-msg-bubble code {
@@ -2307,12 +2356,15 @@
     }
 
     .kairo-bot-input-bar {
+      position: relative;
+      z-index: 1;
       padding: 10px 12px;
       display: flex;
       align-items: center;
       gap: 7px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(7, 10, 18, 0.92);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(11, 18, 34, 0.65);
+      backdrop-filter: blur(16px);
     }
 
     .kairo-bot-input-bar input {
@@ -2320,15 +2372,17 @@
       min-width: 0;
       padding: 10px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.65);
       color: #F8FAFC;
       font-size: 12.6px;
       outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .kairo-bot-input-bar input:focus {
-      border-color: rgba(251, 191, 36, 0.55);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
     }
 
     .kairo-bot-send {
