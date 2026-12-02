@@ -191,10 +191,73 @@ try {
       $path = $req.Url.AbsolutePath
 
       if ($path -eq '/api/health') {
-        $payload = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true,"engine":"kairo-neural-v2"}')
+        $payload = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true,"engine":"kairo-omni-ai-v3"}')
         $res.ContentType = 'application/json; charset=utf-8'
         $res.ContentLength64 = $payload.Length
         $res.OutputStream.Write($payload, 0, $payload.Length)
+        $res.Close()
+        continue
+      }
+
+      if ($path -eq '/api/search') {
+        $q = Parse-QueryString $req.Url.Query
+        $query = if ($q.ContainsKey('q')) { $q['q'].Trim() } else { '' }
+        $snippets = New-Object System.Collections.Generic.List[string]
+        if ($query) {
+          try {
+            $ddgUrl = 'https://api.duckduckgo.com/?q=' + [System.Uri]::EscapeDataString($query) + '&format=json&no_html=1&skip_disambig=1'
+            $ddg = Invoke-RestMethod -Uri $ddgUrl -TimeoutSec 4 -ErrorAction Stop
+            if ($ddg.AbstractText) { $snippets.Add([string]$ddg.AbstractText) }
+            elseif ($ddg.Answer) { $snippets.Add([string]$ddg.Answer) }
+          } catch {}
+          if ($snippets.Count -eq 0) {
+            try {
+              $wikiTitle = [System.Uri]::EscapeDataString(($query -replace '\s+', '_'))
+              $wiki = Invoke-RestMethod -Uri "https://en.wikipedia.org/api/rest_v1/page/summary/$wikiTitle" -TimeoutSec 4 -ErrorAction Stop
+              if ($wiki.extract) { $snippets.Add([string]$wiki.extract) }
+            } catch {}
+          }
+        }
+        $outJson = (@{ ok = ($snippets.Count -gt 0); summary = ($snippets -join "`n") } | ConvertTo-Json -Compress)
+        $outBytes = [System.Text.Encoding]::UTF8.GetBytes($outJson)
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $outBytes.Length
+        $res.OutputStream.Write($outBytes, 0, $outBytes.Length)
+        $res.Close()
+        continue
+      }
+
+      if ($path -eq '/api/chat' -and $req.HttpMethod -eq 'POST' -and $req.HasEntityBody) {
+        $sr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+        try {
+          $rawBody = $sr.ReadToEnd()
+        } finally {
+          $sr.Dispose()
+        }
+        $aiOk = $false
+        $aiBytes = [byte[]]@()
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+          try {
+            $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 22 -UseBasicParsing -ErrorAction Stop
+            if ($resp.StatusCode -eq 200 -and $resp.Content) {
+              $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($resp.Content)
+              $aiOk = $true
+              break
+            }
+          } catch {
+            if ($attempt -lt 3) { Start-Sleep -Milliseconds (450 * $attempt) }
+          }
+        }
+        if ($aiOk) {
+          $res.StatusCode = 200
+          $res.ContentType = 'application/json; charset=utf-8'
+          $res.ContentLength64 = $aiBytes.Length
+          $res.OutputStream.Write($aiBytes, 0, $aiBytes.Length)
+        } else {
+          $res.StatusCode = 502
+          $errBytes = [System.Text.Encoding]::UTF8.GetBytes('{"error":"upstream_unavailable"}')
+          $res.OutputStream.Write($errBytes, 0, $errBytes.Length)
+        }
         $res.Close()
         continue
       }

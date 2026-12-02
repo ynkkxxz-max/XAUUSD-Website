@@ -2148,6 +2148,51 @@
       font-weight: 800;
     }
 
+    .kairo-msg-bubble pre {
+      margin: 8px 0 4px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(4, 7, 15, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      overflow-x: auto;
+      white-space: pre;
+      font-size: 11.2px;
+      line-height: 1.45;
+      color: #BAE6FD;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .kairo-ai-img-card {
+      margin-top: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(6, 10, 20, 0.85);
+    }
+
+    .kairo-ai-img-card img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .kairo-ai-img-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 10.5px;
+      color: #94A3B8;
+    }
+
+    .kairo-ai-img-foot a {
+      color: #FDE68A;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
     .kairo-bot-input-bar {
       padding: 10px 12px;
       display: flex;
@@ -5150,9 +5195,16 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+      const codeBlocks = [];
+      safe = safe.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre>${code.trim()}</pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
       safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
       safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       safe = safe.replace(/^\s*#{1,3}\s+(.+)$/gm, '<strong>$1</strong>');
+      codeBlocks.forEach((blk, idx) => { safe = safe.replace(`@@CODEBLOCK_${idx}@@`, blk); });
       return safe;
     }
 
@@ -5164,8 +5216,40 @@
       if (isWelcome) row.setAttribute('data-welcome', '1');
       const bubble = document.createElement('div');
       bubble.className = 'kairo-msg-bubble';
+
       if (role === 'bot') {
-        bubble.innerHTML = formatKairoMarkdown(text);
+        let imgPrompt = '';
+        const cleanText = String(text || '').replace(/\[\[IMAGE:\s*([^\]]+)\]\]/i, (_, p) => {
+          imgPrompt = p.trim();
+          return '';
+        }).trim();
+        bubble.innerHTML = formatKairoMarkdown(cleanText || text);
+
+        if (imgPrompt) {
+          const seed = Math.floor(Math.random() * 999999);
+          const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+          const card = document.createElement('div');
+          card.className = 'kairo-ai-img-card';
+          const status = document.createElement('div');
+          status.style.cssText = 'padding:14px; text-align:center; font-size:11.5px; color:#93C5FD;';
+          status.textContent = '✨ Generating AI Image...';
+          const img = document.createElement('img');
+          img.alt = imgPrompt;
+          img.style.display = 'none';
+          img.onload = () => { status.style.display = 'none'; img.style.display = 'block'; box.scrollTop = box.scrollHeight; };
+          img.onerror = () => { status.textContent = '⚠️ Image preview busy — click link below to open'; };
+          img.onclick = () => window.open(imgUrl, '_blank');
+          img.src = imgUrl;
+
+          const foot = document.createElement('div');
+          foot.className = 'kairo-ai-img-foot';
+          foot.innerHTML = `<span>KAIRO AI Art</span><a href="${imgUrl}" target="_blank" rel="noopener">Open / Save ↗</a>`;
+
+          card.appendChild(status);
+          card.appendChild(img);
+          card.appendChild(foot);
+          bubble.appendChild(card);
+        }
       } else {
         bubble.textContent = text;
       }
@@ -5760,7 +5844,7 @@
     }
 
     // =========================================================
-    // 7B. PRO DEEP-REASONING AI ENGINE
+    // 7B. OMNI SUPER-AI ENGINE (EQ, HUMOR, IMAGE GEN, LIVE RAG)
     // =========================================================
     function getLiveGoldContext() {
       const spot = liveSpotPrice > 1000 ? liveSpotPrice : 3602.0;
@@ -5790,83 +5874,124 @@
       const q = (topicOrText || '').toLowerCase();
       const ctx = getLiveGoldContext();
 
+      const isLangAsk = /(ប៉ុន្មានភាសា|ភាសាផ្សេង|many languages|what languages|几种语言|什么语言)/.test(q);
+      const isSad = /(កើតទុក្ខ|ពិបាកចិត្ត|សោកសៅ|ហត់|ខូចចិត្ត|sad|stress|depressed|lonely|heartbroken|难过|伤心|压力|累)/.test(q);
+      const isJoke = /(លេងសើច|កំប្លែង|សើច|joke|funny|humor|笑话|搞笑)/.test(q);
       const isPrice = /(price|តម្លៃ|មាស|gold|xau|trend|និន្នាការ|ទិញ|លក់|buy|sell|金价|价格|趋势|黄金)/.test(q);
-      const isLevels = /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段|london|ny)/.test(q);
+      const isLevels = /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段)/.test(q);
       const isRisk = /(lot|risk|calc|sl|tp|គណនា|ហានិភ័យ|手数|风险|仓位|止损)/.test(q);
-      const isVip = /(free|trial|vip|\$2|៧ថ្ងៃ|7ថ្ងៃ|ឥតគិតថ្លៃ|ប្រើបានរហូត|免费|永久)/.test(q);
 
       if (replyLang === 'km') {
+        if (isLangAsk) return 'ខ្ញុំអាចយល់ និងសន្ទនាបានជាង **95+ ភាសានៅលើពិភពលោក** ទាំងខ្មែរ អង់គ្លេស ចិន ថៃ វៀតណាម ជប៉ុន កូរ៉េ បារាំង អេស្ប៉ាញ និងភាសាជាច្រើនទៀត! អ្នកចង់សាកនិយាយភាសាណាជាមួយខ្ញុំឥឡូវនេះ? 🌍';
+        if (isSad) return 'ខ្ញុំនៅទីនេះក្បែរអ្នកជានិច្ច 🫂 មិនថាអ្នកកំពុងជួបរឿងពិបាកចិត្ត ឬស្ត្រេសរឿងអ្វីនោះទេ សូមសម្រាកដកដង្ហើមវែងៗមួយភ្លែតសិន។ អ្នកចង់និយាយរៀបរាប់ប្រាប់ខ្ញុំពីរឿងនោះទេ? ខ្ញុំរីករាយស្តាប់ និងជួយអ្នកដោយអស់ពីចិត្ត។';
+        if (isJoke) return 'ហាហា! ថ្ងៃមួយ Trader ម្នាក់សួរ AI ថា៖ «បងប្រើ Indicator អ្វីទើបឈ្នះ 100%?» AI ឆ្លើយថា៖ «ងាយណាស់! បើក Chart ហើយបិទភ្នែក… យ៉ាងហោចណាស់ពេលលក់មិនឃើញ SL លោត!» 😂 តើអ្នកចង់ស្តាប់រឿងកំប្លែង ឬជជែករឿងអ្វីបន្ត?';
         if (isPrice) return `🟡 **វិភាគ XAU/USD បច្ចុប្បន្ន**៖\n• តម្លៃទីផ្សារ៖ **${ctx.spotStr}** (${ctx.session})\n• ស្ថានភាព Signal៖ ${ctx.sigInfo}\n• Support $${ctx.s1} | Resistance $${ctx.r1}។`;
         if (isLevels) return `📊 **តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ**៖\n• Support៖ **$${ctx.s1}** | $${ctx.s2}\n• Resistance៖ **$${ctx.r1}** | $${ctx.r2}\n• ${ctx.whaleSummary}`;
         if (isRisk) return `🧮 **ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO**៖\nកំណត់ហានិភ័យត្រឹម **1% – 2%** ក្នុង ១ Order។ ចូលផ្ទាំង **Lot Calculator** ដើម្បីគណនា Lot សមស្រប។`;
-        if (isVip) return `🎁 **គម្រោង KAIRO**៖ សាកល្បង **FREE 7 ថ្ងៃ** ឬ **VIP ត្រឹមតែ $2 ប្រើបានរហូត**!`;
-        return `ខ្ញុំយល់ហើយ! តម្លៃមាស XAU/USD បច្ចុប្បន្ន **${ctx.spotStr}** (${ctx.session})។ សួរខ្ញុំអំពីអ្វីក៏បានគ្រប់ពេល 🥰`;
+        return 'សួស្តីមិត្តភក្តិ! បច្ចុប្បន្នបណ្តាញ AI កំពុងមមាញឹកបន្តិច — សូមផ្ញើសារម្តងទៀត ឬចុចរូបសំឡេងខាងស្តាំ ខ្ញុំត្រៀមខ្លួនជជែកជាមួយអ្នកគ្រប់រឿង! ✨';
       }
 
       if (replyLang === 'zh') {
+        if (isLangAsk) return '我可以流畅理解并使用全球 **95+ 种语言** 与您对话，包括中文、高棉语、英语、日语、韩语、泰语、法语等！🌍';
+        if (isSad) return '别难过，我一直都在陪着你 🫂 无论是交易压力还是生活烦恼，都可以慢慢跟我倾诉，我会认真倾听并陪伴你。';
+        if (isJoke) return '哈哈！有位交易员问AI：“怎样才能永远不亏损？” AI回答：“只要不点开交易软件，你的胜率就是100%！” 😂 想聊点什么轻松的都可以哦！';
         if (isPrice) return `🟡 **当前 XAU/USD 黄金分析**：\n• 实时金价：**${ctx.spotStr}**（${ctx.session}）\n• AI 信号状态：${ctx.sigInfo}\n• 支撑 $${ctx.s1} | 阻力 $${ctx.r1}。`;
-        if (isLevels) return `📊 **XAU/USD 今日结构位**：\n• 支撑位：**$${ctx.s1}** / $${ctx.s2}\n• 阻力位：**$${ctx.r1}** / $${ctx.r2}\n• ${ctx.whaleSummary}`;
-        if (isRisk) return `🧮 **KAIRO 风控建议**：单笔风险控制在 **1% – 2%** 以内，可使用顶部 Lot Calculator。`;
-        if (isVip) return `🎁 **KAIRO 会员方案**：免费试用 **7 天**，或 **$2** 解锁终身 VIP！`;
-        return `收到！当前 XAU/USD 报价 **${ctx.spotStr}**（${ctx.session}）。请问任何问题我都随时为您解答 🥰`;
+        return '网络稍微有点拥挤，请再试发送一次，无论生活情感、笑话还是专业分析，我都随时在！✨';
       }
 
+      if (isLangAsk) return 'I can fluently understand and converse in **95+ languages worldwide** — including Khmer, English, Chinese, Japanese, Korean, Thai, French, Spanish, and more! 🌍';
+      if (isSad) return "I'm right here with you 🫂 Take a deep breath — whether it's life stress or a tough day in the markets, feel free to share what's on your mind. You don't have to carry it alone.";
+      if (isJoke) return 'Haha! A gold trader asked an AI: "How do I guarantee a 100% win rate?" The AI replied: "Easy — close the chart before you hit Buy!" 😂 What else would you like to chat about?';
       if (isPrice) return `🟡 **Live XAU/USD Analysis**:\n• Spot Price: **${ctx.spotStr}** (${ctx.session})\n• AI Signal: ${ctx.sigInfo}\n• Key Support $${ctx.s1} | Resistance $${ctx.r1}.`;
-      if (isLevels) return `📊 **Key XAU/USD Levels**:\n• Support: **$${ctx.s1}** | $${ctx.s2}\n• Resistance: **$${ctx.r1}** | $${ctx.r2}\n• ${ctx.whaleSummary}`;
-      if (isRisk) return `🧮 **KAIRO Risk Rule**: Keep risk strictly **1% – 2%** per trade via the Lot Calculator tab.`;
-      if (isVip) return `🎁 **KAIRO Plans**: **7-Day Free Trial ($0)** or **Lifetime VIP ($2 forever)** via the downward arrow (↓) on Home.`;
-      return `Got it! XAU/USD is currently at **${ctx.spotStr}** (${ctx.session}). Ask me anything at all!`;
+      return "Upstream AI had a brief hiccup — try sending your message once more, I'm ready to talk about anything! ✨";
     }
 
-    function buildProSystemPrompt(detectedLang, isVoiceMode = false) {
+    async function fetchLiveKnowledgeIfNeeded(userText) {
+      if (userText.length < 4 || userText.length > 140) return '';
+      if (!/(what is|who is|news|history|meaning|define|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|什么是|是谁)/i.test(userText)) return '';
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 1800);
+      try {
+        const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return '';
+        const j = await res.json();
+        return j && j.ok && j.summary ? String(j.summary).slice(0, 650) : '';
+      } catch (e) {
+        clearTimeout(tid);
+        return '';
+      }
+    }
+
+    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '') {
       const ctx = getLiveGoldContext();
       const langNames = { km: 'Khmer (ភាសាខ្មែរ)', en: 'English', zh: 'Simplified Chinese (简体中文)' };
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
       const voiceStyleRule = isVoiceMode
-        ? 'VOICE CONVERSATION STYLE: Speak warmly and naturally like a real human friend or senior analyst on a live voice call. Use short, smooth, conversational sentences with gentle pauses — NEVER use markdown asterisks (**), bullet lists, raw URLs, or emojis.'
-        : 'READABILITY STYLE: Keep replies clear, structured, and helpful.';
+        ? 'VOICE CONVERSATION STYLE: Speak warmly and naturally like a close, brilliant human friend or senior mentor on a live voice call. Use natural spoken phrasing, warmth, humor, or empathy — NEVER use markdown asterisks (**), bullet symbols, raw URLs, [[IMAGE:...]], or emojis.'
+        : 'CAPABILITIES & FORMATTING: Write crisp, deeply insightful, human-like responses. Use clear structure, code blocks when coding, and **IMAGE GENERATION SUPERPOWER**: whenever the user asks you to draw, create, design, or generate ANY picture/artwork/photo (e.g., គូររូប, បង្កើតរូប, draw, image, picture, 画), say a friendly line AND include the exact tag [[IMAGE: detailed vivid English image prompt]] on a new line so the UI renders the real AI image!';
+
       return [
-        'You are KAIRO Pro AI — an elite, Gemini Pro & ChatGPT Plus-caliber AI assistant inside the KAIRO (AI Gold Trading Intelligence) platform.',
-        `CRITICAL LANGUAGE RULE: Respond fluently and naturally in the EXACT language the user wrote or spoke in (${langNames[detectedLang] || 'Khmer/English/Chinese'} or ANY other world language they use). Use authentic human phrasing — polite natural Khmer ("បាទ/ចាស", everyday spoken expressions) or warm natural Mandarin.`,
+        'You are KAIRO Omni-AI — an extraordinary, super-intelligent, soulful AI rivaling ChatGPT Plus, Claude, and Gemini Pro.',
+        'SOUL, EMOTIONAL INTELLIGENCE & HUMOR: You truly understand the human heart! When a user is sad, heartbroken, stressed, or lonely, show genuine empathy, comfort, and human warmth first. When the vibe is playful or they ask for humor, be genuinely witty, warm, and funny — understand Cambodian culture, everyday slang, friendship, love advice, philosophy, science, coding, math, business, creative writing, and 95+ world languages!',
+        `LANGUAGE RULE: Reply naturally and fluently in the EXACT language the user used (${langNames[detectedLang] || 'the exact language of the message'} — you speak 95+ languages!). Do NOT randomly force XAU/USD Gold topics when the user is talking about life, emotions, jokes, coding, or general topics — only discuss Gold when they ask about Gold or trading!`,
         voiceStyleRule,
-        'INTELLIGENCE & DEPTH RULE: Think step-by-step like a senior analyst & polymath across ALL topics (everyday chat, coding, math, science, business, writing, translation, life advice, world knowledge, AND deep XAU/USD Gold trading analysis using structure, liquidity sweeps, EMA/RSI momentum, session timing, institutional order flow, and risk management).',
-        `LIVE REAL-TIME KAIRO TELEMETRY (Phnom Penh GMT+7: ${nowStr}): Spot XAU/USD = ${ctx.spotStr} | Session = ${ctx.session} | M15/H1 Signal: ${ctx.sigInfo} | Whale Flow: ${ctx.whaleSummary} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2}.`,
-        'PLATFORM INFO: Tabs are Home, Signal, Big Institutions, Information, Live Chat, Lot Calculator, AI Chart Vision. Plans: 7-Day Free Trial ($0) and Lifetime VIP ($2 forever).'
-      ].join('\n');
+        liveFacts ? `LIVE FACTUAL REFERENCE FROM WEB SEARCH:\n${liveFacts}` : '',
+        `LIVE KAIRO XAU/USD TELEMETRY (Phnom Penh GMT+7: ${nowStr}): Spot = ${ctx.spotStr} | Session = ${ctx.session} | M15/H1 Signal: ${ctx.sigInfo} | Whale Flow: ${ctx.whaleSummary} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2}.`
+      ].filter(Boolean).join('\n');
+    }
+
+    async function postAiWithRetries(endpoint, payload, timeoutMs = 20000) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const reply = data?.choices?.[0]?.message?.content?.trim();
+          if (reply) return reply;
+        } catch (e) {
+          clearTimeout(timer);
+          if (attempt < 2) await new Promise(r => setTimeout(r, 650));
+        }
+      }
+      return '';
     }
 
     async function askUniversalKairoAI(userText, preferredLang, isVoiceMode = false) {
       const targetLang = (preferredLang === 'km' || preferredLang === 'zh' || preferredLang === 'en')
         ? preferredLang
         : detectMsgLanguage(userText);
-      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode);
 
-      const historyMsgs = kairoChatHistory.slice(-12);
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 22000);
+      const liveFacts = isVoiceMode ? '' : await fetchLiveKnowledgeIfNeeded(userText);
+      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
+      const historyMsgs = kairoChatHistory.slice(-14);
 
-      try {
-        const res = await fetch('https://text.pollinations.ai/openai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'openai',
-            reasoning_effort: 'medium',
-            messages: [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }],
-            seed: Math.floor(Math.random() * 100000)
-          }),
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        const reply = data?.choices?.[0]?.message?.content?.trim();
-        if (!reply) throw new Error('Empty AI reply');
-        return { reply, lang: targetLang };
-      } catch (e) {
-        clearTimeout(timer);
-        return { reply: buildKairoBotReply(userText, targetLang), lang: targetLang };
+      const payload = {
+        model: 'openai',
+        temperature: 0.85,
+        messages: [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }],
+        seed: Math.floor(Math.random() * 1000000)
+      };
+
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+      // 1) Try Localhost KAIRO Omni-Relay (3 server-side retries)
+      let reply = await postAiWithRetries(`${baseOrigin}/api/chat`, payload, 22000);
+      // 2) Try direct Pollinations endpoint (with retry)
+      if (!reply) {
+        reply = await postAiWithRetries('https://text.pollinations.ai/openai', payload, 20000);
       }
+
+      if (reply) return { reply, lang: targetLang };
+      return { reply: buildKairoBotReply(userText, targetLang), lang: targetLang };
     }
 
     async function handleKairoConversation(userText) {
