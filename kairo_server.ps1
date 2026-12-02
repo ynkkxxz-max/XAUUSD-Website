@@ -65,7 +65,7 @@ function Save-KairoBrain {
 }
 
 function Learn-KairoTopic {
-  param([string]$Topic, [string]$Summary, [string]$Kind = 'fact')
+  param([string]$Topic, [string]$Summary, [string]$Kind = 'fact', [string[]]$Keywords = @())
   if ([string]::IsNullOrWhiteSpace($Topic) -or [string]::IsNullOrWhiteSpace($Summary)) { return }
   $tClean = $Topic.Trim()
   $sClean = $Summary.Trim()
@@ -84,13 +84,15 @@ function Learn-KairoTopic {
   } else {
     $k = $tClean.ToLowerInvariant()
     if ($k.Length -gt 80) { $k = $k.Substring(0, 80) }
-    if ($sClean.Length -gt 1400) { $sClean = $sClean.Substring(0, 1400) + '...' }
+    if ($sClean.Length -gt 1800) { $sClean = $sClean.Substring(0, 1800) + '...' }
+    $kwList = @($Keywords | Where-Object { $_ -and $_.Trim().Length -ge 2 } | ForEach-Object { $_.Trim().ToLowerInvariant() })
     $script:KairoBrain.facts[$k] = @{
-      topic   = $tClean
-      summary = $sClean
-      learned = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+      topic    = $tClean
+      keywords = $kwList
+      summary  = $sClean
+      learned  = (Get-Date).ToString('yyyy-MM-dd HH:mm')
     }
-    if ($script:KairoBrain.facts.Count -gt 240) {
+    if ($script:KairoBrain.facts.Count -gt 300) {
       $firstKey = $script:KairoBrain.facts.Keys | Select-Object -First 1
       if ($firstKey) { $script:KairoBrain.facts.Remove($firstKey) }
     }
@@ -104,22 +106,59 @@ function Get-KairoBrainRecall {
   $out = New-Object System.Collections.Generic.List[string]
   if ($script:KairoBrain.notes -and $script:KairoBrain.notes.Count -gt 0) {
     $recentNotes = $script:KairoBrain.notes | Select-Object -Last 8
-    $out.Add("Long-Term Learned User Rules & Preferences:`n- " + ($recentNotes -join "`n- "))
+    $out.Add("Long-Term Learned Rules & Preferences:`n- " + ($recentNotes -join "`n- "))
   }
   if ($Query -and $script:KairoBrain.facts -and $script:KairoBrain.facts.Count -gt 0) {
     $ql = $Query.ToLowerInvariant()
+    $scored = New-Object System.Collections.Generic.List[object]
     foreach ($kv in $script:KairoBrain.facts.GetEnumerator()) {
       $k = [string]$kv.Key
-      if ($k.Length -ge 3 -and ($ql.Contains($k) -or $k.Contains($ql))) {
-        $sum = if ($kv.Value -is [hashtable] -or $kv.Value.PSObject.Properties['summary']) { [string]$kv.Value.summary } else { [string]$kv.Value }
-        if ($sum) {
-          $out.Add("Remembered Fact [$k]: $($sum.Substring(0, [Math]::Min(650, $sum.Length)))")
-          if ($out.Count -ge 4) { break }
-        }
+      $v = $kv.Value
+      $sum = if ($v -is [hashtable] -or ($v -and $v.PSObject.Properties['summary'])) { [string]$v.summary } else { [string]$v }
+      $kws = if ($v -is [hashtable] -and $v.ContainsKey('keywords')) { @($v.keywords) } elseif ($v -and $v.PSObject.Properties['keywords']) { @($v.keywords) } else { @() }
+      $score = 0
+      if ($k.Length -ge 3 -and ($ql.Contains($k) -or $k.Contains($ql))) { $score += 5 }
+      foreach ($kw in $kws) {
+        $kwStr = [string]$kw
+        if ($kwStr.Length -ge 2 -and $ql.Contains($kwStr)) { $score += 3 }
       }
+      if ($score -gt 0 -and $sum) {
+        $scored.Add([PSCustomObject]@{ Key = $k; Sum = $sum; Score = $score })
+      }
+    }
+    foreach ($hit in ($scored | Sort-Object -Property Score -Descending | Select-Object -First 3)) {
+      $sTxt = $hit.Sum
+      $out.Add("Gemini-Taught Knowledge [$($hit.Key)]: $($sTxt.Substring(0, [Math]::Min(850, $sTxt.Length)))")
     }
   }
   return ($out -join "`n`n")
+}
+
+function Invoke-GeminiTeacherPrompt {
+  param([string]$SystemText, [string]$UserText)
+  $keysFile = Join-Path $RootDir 'kairo_keys.json'
+  if (-not (Test-Path -LiteralPath $keysFile)) { return '' }
+  try {
+    $kCfg = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
+    if (-not $kCfg.gemini_key) { return '' }
+    $payload = @{
+      systemInstruction = @{ parts = @(@{ text = $SystemText }) }
+      contents          = @(@{ role = 'user'; parts = @(@{ text = $UserText }) })
+      generationConfig  = @{ temperature = 0.4; maxOutputTokens = 1200 }
+    }
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
+    $models = if ($kCfg.gemini_models) { @($kCfg.gemini_models) } else { @('gemini-flash-lite-latest', 'gemini-flash-latest', 'gemma-4-31b-it') }
+    foreach ($gm in $models) {
+      try {
+        $resp = Invoke-RestMethod -Uri "https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent" -Method POST -Headers @{ 'x-goog-api-key' = [string]$kCfg.gemini_key } -Body $bytes -ContentType 'application/json; charset=utf-8' -TimeoutSec 22 -ErrorAction Stop
+        if ($resp.candidates -and $resp.candidates.Count -gt 0 -and $resp.candidates[0].content.parts) {
+          $txt = (($resp.candidates[0].content.parts | ForEach-Object { $_.text }) -join '').Trim()
+          if ($txt) { return $txt }
+        }
+      } catch {}
+    }
+  } catch {}
+  return ''
 }
 
 function Get-SecMsGecToken {
@@ -325,7 +364,7 @@ try {
           $topic = if ($lBody.topic) { [string]$lBody.topic } else { 'User Memory' }
           $summary = if ($lBody.summary) { [string]$lBody.summary } else { '' }
           $kind = if ($lBody.kind) { [string]$lBody.kind } else { 'note' }
-          if ($summary) { Learn-KairoTopic -Topic $topic -Summary $summary -Kind $kind }
+          if ($summary) { Learn-KairoTopic -Topic $topic -Summary $summary -Kind $kind -Keywords $(if ($lBody.keywords) { @($lBody.keywords) } else { @() }) }
         }
         $lOut = (@{
           ok         = $true
@@ -338,6 +377,36 @@ try {
         $res.ContentType = 'application/json; charset=utf-8'
         $res.ContentLength64 = $lBytes.Length
         $res.OutputStream.Write($lBytes, 0, $lBytes.Length)
+        $res.Close()
+        continue
+      }
+
+      if ($path -eq '/api/train') {
+        $curriculum = @(
+          @{ topic='XAU/USD Gold & Macro Mastery'; keywords=@('gold','xau','xauusd','smc','fvg','order block','liquidity','dxy','cpi','nfp','fed','fomc','មាស','ទិញ','លក់','ទីផ្សារ','ស្ថាប័ន','黄金'); prompt='Distill the complete expert framework for XAU/USD trading: Fed rates, DXY, Real Yields, CPI/NFP volatility, Liquidity Sweeps, Order Blocks, FVG, session timing (Asia/London/NY), and strict 1-2% Lot/SL risk sizing. Be concise, dense, and factual.' },
+          @{ topic='Cambodia Literature & Heritage'; keywords=@('cambodia','khmer','angkor','kolab pailin','pailin','nhok them','sophat','phka srapoun','អង្គរ','ខ្មែរ','កម្ពុជា','កុលាបប៉ៃលិន','ញ៉ុក ថែម','សូផាត','ផ្កាស្រពោន','អក្សរសិល្ប៍'); prompt='Distill verified key facts of Cambodian history and literature: Angkor Empire & Angkor Wat (Suryavarman II, Jayavarman VII), classic Khmer novels (Kolab Pailin by Nhok Them — characters Chau Chit & Khuon Neary, Phka Srapoun by Nou Hach, Sophat by Rim Kin) with accurate themes and dates.' },
+          @{ topic='World History & Civilizations'; keywords=@('history','world','war','civilization','ancient','renaissance','industrial','empire','ប្រវត្តិសាស្ត្រ','ពិភពលោក','សង្គ្រាម','អរិយធម៌','历史','世界'); prompt='Distill key milestones of world history from Mesopotamia/Egypt/Greece/Rome, Silk Road, Renaissance, Industrial Revolution, WWI & WWII, Cold War, to the modern digital globalization era with verified dates and impacts.' },
+          @{ topic='Modern Science, Physics & Space'; keywords=@('science','physics','quantum','relativity','dna','evolution','biology','chemistry','space','universe','planet','black hole','វិទ្យាសាស្ត្រ','រូបវិទ្យា','តារាសាស្ត្រ','ភព','ជីវវិទ្យា','គីមី','科学','物理'); prompt='Distill core laws of science: Newton mechanics, Thermodynamics, Electromagnetism, Einstein Relativity, Quantum mechanics principles, Periodic Table, DNA/genetics, climate science, Solar System, and black holes/cosmology.' },
+          @{ topic='Software Engineering & AI Systems'; keywords=@('code','programming','python','javascript','html','css','sql','api','ai','llm','algorithm','database','security','កូដ','កម្មវិធី','បច្ចេកវិទ្យា','សរសេរកូដ','编程','代码'); prompt='Distill best practices for modern software & AI engineering: algorithms/Big-O, Python/JS/TS, REST/WebSocket APIs, SQL vs NoSQL, cybersecurity (OWASP, auth, secrets), and LLM RAG/Agentic reasoning architecture.' },
+          @{ topic='Global Economics, Business & Finance'; keywords=@('economics','inflation','gdp','central bank','interest rate','stock','crypto','bitcoin','business','finance','currency','fx','សេដ្ឋកិច្ច','អតិផរណា','ធនាគារ','ហិរញ្ញវត្ថុ','អាជីវកម្ម','经济'); prompt='Distill core principles of macroeconomics & finance: supply/demand, GDP, inflation vs deflation, central bank monetary policy, yield curves, diversification, compound interest, entrepreneurship, and financial risk management.' },
+          @{ topic='Mathematics, Logic & Problem Solving'; keywords=@('math','algebra','calculus','geometry','probability','statistics','logic','percent','formula','គណិត','រូបមន្ត','ភាគរយ','ប្រូបាប','តក្កវិទ្យា','数学'); prompt='Distill essential math & analytical reasoning tools: arithmetic, percentages, algebra, geometry, calculus concepts (derivatives/integrals), probability, statistics, Bayes reasoning, and step-by-step problem verification.' },
+          @{ topic='Human Psychology, Health & Empathy'; keywords=@('health','mental','stress','anxiety','sad','depressed','sleep','nutrition','communication','philosophy','វិបត្តិ','ផ្លូវចិត្ត','ស្ត្រេស','ពិបាកចិត្ត','កើតទុក្ខ','សុខភាព','ការសិក្សា','心理','健康'); prompt='Distill evidence-based guidance on mental health, emotional resilience, stress recovery, empathy/active listening, crisis compassion, sleep/nutrition science, and critical thinking/philosophy.' }
+        )
+        $trained = New-Object System.Collections.Generic.List[string]
+        foreach ($mod in $curriculum) {
+          $ans = Invoke-GeminiTeacherPrompt -SystemText 'You are Google Gemini Teacher Mode. Distill crystal-clear, verified, ultra-dense reference knowledge for KAIRO AI Memory Vault. Zero fluff.' -UserText $mod.prompt
+          if ($ans) {
+            Learn-KairoTopic -Topic $mod.topic -Summary $ans -Kind 'fact' -Keywords $mod.keywords
+            $trained.Add($mod.topic)
+          }
+          Start-Sleep -Milliseconds 350
+        }
+        Learn-KairoTopic -Topic 'KAIRO Core Principles' -Summary 'Truth > Evidence > Verification; answer fluently in Khmer, English, or Chinese; cite live XAU/USD desk data & world feeds; write clean well-structured essays & code.' -Kind 'note'
+        $tOut = (@{ ok = ($trained.Count -gt 0); trained = $trained; facts = $script:KairoBrain.facts.Count; notes = $script:KairoBrain.notes.Count; learnCount = $script:KairoBrain.learnCount } | ConvertTo-Json -Depth 4 -Compress)
+        $tBytes = [System.Text.Encoding]::UTF8.GetBytes($tOut)
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $tBytes.Length
+        $res.OutputStream.Write($tBytes, 0, $tBytes.Length)
         $res.Close()
         continue
       }
