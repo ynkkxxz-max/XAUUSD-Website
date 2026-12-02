@@ -3507,7 +3507,7 @@
         </div>
 
         <div class="kairo-meet-orb-wrap">
-          <div class="kairo-meet-orb" id="kairoMeetOrb">
+          <div class="kairo-meet-orb" id="kairoMeetOrb" onclick="interruptKairoSpeechAndListen()" title="Tap Orb to interrupt or speak" style="cursor:pointer;">
             <canvas id="kairoMeetOrbCanvas"></canvas>
           </div>
         </div>
@@ -5959,11 +5959,119 @@
       } catch (e) {}
     }
 
+    function interruptKairoSpeechAndListen() {
+      if (!kairoMeetInCall) return;
+      if (kairoActiveAudio || (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking)) {
+        stopKairoVoice();
+        setMeetOrbState('');
+        ensureMicAccessAndListen();
+      }
+    }
+
+    function createProgressiveVoiceStreamer(basePersonaId, token) {
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+      const basePersona = KAIRO_VOICE_PERSONAS[basePersonaId] || KAIRO_VOICE_PERSONAS.km_sreymom;
+      let cursorIdx = 0;
+      const audioQueue = [];
+      let playingLoopActive = false;
+      let allEnqueued = false;
+      let finishResolver = null;
+      let playedAnyServerAudio = false;
+
+      const resolveVoiceForText = (txt) => {
+        const lang = detectMsgLanguage(txt);
+        return (lang === basePersona.lang) ? basePersonaId : pickMatchingGenderFallback(lang, basePersona.gender).id;
+      };
+
+      const enqueueSentence = (sentenceText) => {
+        const clean = cleanTextForSpeech(sentenceText);
+        if (!clean || token !== kairoSpeechToken) return;
+        const vId = resolveVoiceForText(clean);
+        audioQueue.push({ clean, blobPromise: fetchNeuralTtsBlob(baseOrigin, vId, clean), vId });
+        if (!playingLoopActive) runPlayerLoop();
+      };
+
+      const runPlayerLoop = async () => {
+        if (playingLoopActive) return;
+        playingLoopActive = true;
+        while (token === kairoSpeechToken) {
+          if (!audioQueue.length) {
+            if (allEnqueued) break;
+            await new Promise(r => setTimeout(r, 40));
+            continue;
+          }
+          const item = audioQueue.shift();
+          const blob = await item.blobPromise;
+          if (token !== kairoSpeechToken) break;
+          if (!blob) {
+            const matched = findBestLocalVoice(KAIRO_VOICE_PERSONAS[item.vId] || basePersona);
+            if (matched) await speakWithWebSpeech(item.clean, KAIRO_VOICE_PERSONAS[item.vId] || basePersona, token);
+            continue;
+          }
+          setMeetOrbState('speaking');
+          playedAnyServerAudio = true;
+          await new Promise((resolve) => {
+            const url = URL.createObjectURL(blob);
+            const audio = new Audio(url);
+            kairoActiveAudio = audio;
+            applyAudioToneSettings(audio);
+            const done = () => { URL.revokeObjectURL(url); resolve(); };
+            audio.onended = done;
+            audio.onerror = done;
+            if (token !== kairoSpeechToken) { done(); return; }
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') p.catch(done);
+          });
+        }
+        playingLoopActive = false;
+        if (token === kairoSpeechToken) setMeetOrbState('');
+        if (finishResolver) finishResolver(playedAnyServerAudio);
+      };
+
+      return {
+        pushPartial(fullPartial) {
+          if (token !== kairoSpeechToken) return;
+          const tail = fullPartial.slice(cursorIdx);
+          const re = /[^.!?។。\n]+(?:[.!?។。\n]+|$)/g;
+          let m;
+          let consumed = 0;
+          while ((m = re.exec(tail)) !== null) {
+            const seg = m[0];
+            const endsWithBoundary = /[.!?។。\n]\s*$/.test(seg);
+            if (!endsWithBoundary) break;
+            if (seg.trim().length >= 8) {
+              enqueueSentence(seg);
+              consumed = re.lastIndex;
+            }
+          }
+          if (consumed > 0) cursorIdx += consumed;
+        },
+        async finish(fullFinalText) {
+          if (token !== kairoSpeechToken) return false;
+          const rem = String(fullFinalText || '').slice(cursorIdx).trim();
+          if (rem) enqueueSentence(rem);
+          allEnqueued = true;
+          if (!audioQueue.length && !playingLoopActive) {
+            return playedAnyServerAudio;
+          }
+          return await new Promise((resolve) => {
+            finishResolver = resolve;
+            if (!playingLoopActive) runPlayerLoop();
+          });
+        }
+      };
+    }
+
     async function handleLiveVoiceTurn(spokenText) {
       if (kairoIsGenerating || !kairoMeetInCall) return;
       const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
       const dict = KAIRO_BOT_I18N[persona.lang] || KAIRO_BOT_I18N.km;
       const transEl = document.getElementById('kairoCallTranscript');
+
+      stopKairoVoice();
+      const voiceToken = kairoSpeechToken;
+      const voiceStreamer = createProgressiveVoiceStreamer(kairoSelectedVoiceId, voiceToken);
+      let streamedAnyChunk = false;
 
       kairoIsGenerating = true;
       kairoBotHasUserMsg = true;
@@ -5975,7 +6083,11 @@
         spokenText,
         persona.lang,
         true,
-        null,
+        (partial) => {
+          streamedAnyChunk = true;
+          if (transEl && kairoMeetInCall) transEl.textContent = cleanTextForSpeech(partial);
+          voiceStreamer.pushPartial(partial);
+        },
         (secLeft, lang) => {
           if (!transEl || !kairoMeetInCall) return;
           if (secLeft > 0) {
@@ -5997,9 +6109,16 @@
       appendKairoMsg(result.reply, 'bot');
       kairoIsGenerating = false;
 
-      if (!kairoMeetInCall) return;
+      if (!kairoMeetInCall || voiceToken !== kairoSpeechToken) return;
       if (transEl) transEl.textContent = cleanTextForSpeech(result.reply);
-      const finishedCleanly = await speakKairoVoice(result.reply, kairoSelectedVoiceId);
+
+      let finishedCleanly = false;
+      if (streamedAnyChunk) {
+        await voiceStreamer.finish(result.reply);
+        finishedCleanly = (voiceToken === kairoSpeechToken);
+      } else {
+        finishedCleanly = await speakKairoVoice(result.reply, kairoSelectedVoiceId);
+      }
       if (finishedCleanly && kairoMeetInCall) {
         startCallListening();
       }
@@ -6287,19 +6406,37 @@
       return 'Free AI route is temporarily at capacity — please retry in 10–15 seconds, or ask about **today’s USD gold news**, **live XAU/USD levels**, or **Lot calculation** anytime! ✨';
     }
 
+    let kairoClientCalCache = { data: null, at: 0 };
+
     async function fetchUsdGoldCalendar() {
+      if (kairoClientCalCache.data && (Date.now() - kairoClientCalCache.at) < 300000) {
+        return kairoClientCalCache.data;
+      }
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 1800);
+      const tid = setTimeout(() => ctrl.abort(), 1600);
       try {
         const res = await fetch(`${baseOrigin}/api/calendar`, { signal: ctrl.signal });
         clearTimeout(tid);
         if (!res.ok) return null;
-        return await res.json();
+        const json = await res.json();
+        if (json && json.ok) kairoClientCalCache = { data: json, at: Date.now() };
+        return json;
       } catch (e) {
         clearTimeout(tid);
         return null;
       }
+    }
+
+    function detectResponseMode(userText) {
+      const q = String(userText || '').trim();
+      if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|compare|research|analy[sz]e|ព័ត៌មាន|ដំណឹង|មាស|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|黄金|新闻|数据|非农|分析|预测)/i.test(q)) {
+        return 'DEEP';
+      }
+      if (q.length <= 52 && !/(code|python|javascript|explain|how to|why|step|សរសេរកូដ|ពន្យល់|ហេតុអ្វី|របៀប|代码|为什么|怎么)/i.test(q)) {
+        return 'FAST';
+      }
+      return 'BALANCED';
     }
 
     function computeExactLotContext(userText) {
@@ -6391,16 +6528,26 @@
       }
     }
 
-    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '') {
+    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '', mode = 'BALANCED') {
       const ctx = getLiveGoldContext();
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
       const userMem = getUserMemorySummary();
 
-      const coreIdentity = [
-        'You are KAIRO Cognitive Architecture v4.0: Truth > Evidence > Accuracy > Verification > Clarity.',
-        'Deep Reasoning: Grasp real user intent, challenge hidden assumptions, weigh competing hypotheses cleanly without exposing raw scratchpad, guard against bias, admit knowledge gaps honestly, and self-check math/facts before answering.',
-        'Domain Mastery: CS/Programming, Economics, Science, Decision Analysis (options/trade-offs/risks), Natural Multilingual Communication, and XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG). Separate Verified Facts from Scenarios/Predictions; never fabricate prices or guarantee profits.'
-      ].join('\n');
+      if (mode === 'FAST' && !liveFacts) {
+        return [
+          'You are KAIRO Fast AI (v4.1): respond immediately, accurately, and naturally in the user language. Never invent facts.',
+          isVoiceMode ? 'VOICE MODE: concise natural spoken sentences, NO Markdown or symbols.' : 'CHAT MODE: concise and helpful.',
+          userMem ? `User: ${userMem}` : ''
+        ].filter(Boolean).join('\n');
+      }
+
+      const coreIdentity = mode === 'DEEP'
+        ? [
+            'You are KAIRO Speed & Cognitive AI v4.1: Truth > Evidence > Accuracy > Verification > Clarity.',
+            'Deep Reasoning & Analysis: distinguish Verified Facts vs Scenarios/Assumptions, check math/dates, evaluate options/risks across CS, Economics, XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG). Never fabricate prices or guarantee profits.',
+            'Respond naturally in the user language.'
+          ].join('\n')
+        : 'You are KAIRO Balanced AI v4.1: accurate, analytical, fluent in the user language, production-grade code/explanations without fluff or fabricated facts.';
 
       const modeRule = isVoiceMode
         ? 'VOICE MODE: Direct natural spoken sentences. NO Markdown, NO lists, NO symbols/emojis.'
@@ -6411,7 +6558,7 @@
         modeRule,
         userMem ? `User: ${userMem}` : '',
         liveFacts ? `Verified Live Evidence:\n${liveFacts}` : '',
-        `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | S:${ctx.s1} R:${ctx.r1}`
+        mode === 'DEEP' ? `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | S:${ctx.s1} R:${ctx.r1}` : ''
       ].filter(Boolean).join('\n');
     }
 
@@ -6575,9 +6722,13 @@
       const greetingOrMath = tryInstantGreetingOrMath(userText, targetLang);
       if (greetingOrMath) return { reply: greetingOrMath, lang: targetLang };
 
-      const { liveFacts, calendarData, lotMath } = await fetchLiveKnowledgeIfNeeded(userText);
-      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
-      const historyMsgs = kairoChatHistory.slice(-4);
+      const respMode = detectResponseMode(userText);
+      const { liveFacts, calendarData, lotMath } = (respMode === 'FAST')
+        ? { liveFacts: '', calendarData: null, lotMath: computeExactLotContext(userText) }
+        : await fetchLiveKnowledgeIfNeeded(userText);
+      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts, respMode);
+      const historyLimit = respMode === 'FAST' ? -2 : -4;
+      const historyMsgs = kairoChatHistory.slice(historyLimit);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
 
@@ -6738,6 +6889,7 @@
 
     calibrateBasisAndSpot().then(() => { computeLiveGoldSignal(); loadWhaleOrders(); });
     startWebSocketGoldFeed();
+    setTimeout(() => { fetchUsdGoldCalendar().catch(() => {}); }, 2200);
     setInterval(calibrateBasisAndSpot, 10000);
     setInterval(computeLiveGoldSignal, 20000);
     setInterval(loadWhaleOrders, 15000);
