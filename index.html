@@ -2214,6 +2214,28 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
+    .kairo-msg-speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(251, 191, 36, 0.08);
+      color: #FDE68A;
+      font-size: 10.8px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.86;
+      transition: opacity 0.16s ease, background 0.16s ease;
+    }
+
+    .kairo-msg-speak-btn:hover {
+      opacity: 1;
+      background: rgba(251, 191, 36, 0.2);
+    }
+
     .kairo-ai-img-card {
       margin-top: 8px;
       border-radius: 12px;
@@ -5331,6 +5353,39 @@
         card.appendChild(foot);
         bubble.appendChild(card);
       }
+
+      const speechText = cleanTextForSpeech(cleanText || baseText);
+      if (speechText) {
+        const spBtn = document.createElement('button');
+        spBtn.type = 'button';
+        spBtn.className = 'kairo-msg-speak-btn';
+        spBtn.textContent = '🔊 ស្តាប់សំឡេង';
+        spBtn.onclick = async () => {
+          unlockKairoAudioPlayback();
+          if (spBtn.dataset.playing === '1') {
+            stopKairoVoice();
+            spBtn.dataset.playing = '0';
+            spBtn.textContent = '🔊 ស្តាប់សំឡេង';
+            return;
+          }
+          document.querySelectorAll('.kairo-msg-speak-btn[data-playing="1"]').forEach(b => {
+            b.dataset.playing = '0';
+            b.textContent = '🔊 ស្តាប់សំឡេង';
+          });
+          spBtn.dataset.playing = '1';
+          spBtn.textContent = '⏹ កំពុងនិយាយ...';
+          const lang = detectMsgLanguage(speechText);
+          const curPersona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
+          const vId = (curPersona.lang === lang) ? kairoSelectedVoiceId : pickMatchingGenderFallback(lang, curPersona.gender).id;
+          await speakKairoVoice(speechText, vId);
+          if (spBtn.dataset.playing === '1') {
+            spBtn.dataset.playing = '0';
+            spBtn.textContent = '🔊 ស្តាប់សំឡេង';
+          }
+        };
+        bubble.appendChild(document.createElement('br'));
+        bubble.appendChild(spBtn);
+      }
     }
 
     function appendKairoMsg(text, role = 'bot', isWelcome = false) {
@@ -5886,6 +5941,24 @@
       }
     }
 
+    let kairoAudioCtxUnlocked = false;
+    function unlockKairoAudioPlayback() {
+      if (kairoAudioCtxUnlocked) return;
+      kairoAudioCtxUnlocked = true;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          const ctx = new AC();
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
     async function handleLiveVoiceTurn(spokenText) {
       if (kairoIsGenerating || !kairoMeetInCall) return;
       const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
@@ -5898,7 +5971,24 @@
       if (transEl) transEl.textContent = `"${spokenText}"\n\n${dict.thinking}`;
 
       appendKairoMsg(spokenText, 'user');
-      const result = await askUniversalKairoAI(spokenText, persona.lang, true);
+      const result = await askUniversalKairoAI(
+        spokenText,
+        persona.lang,
+        true,
+        null,
+        (secLeft, lang) => {
+          if (!transEl || !kairoMeetInCall) return;
+          if (secLeft > 0) {
+            transEl.textContent = lang === 'zh'
+              ? `"${spokenText}"\n\n⏳ 正在连接快速线路 (${secLeft}s)...`
+              : (lang === 'en'
+                ? `"${spokenText}"\n\n⏳ Connecting fastest AI route (${secLeft}s)...`
+                : `"${spokenText}"\n\n⏳ កំពុងភ្ជាប់ប្រព័ន្ធ AI (${secLeft}s)...`);
+          } else {
+            transEl.textContent = `"${spokenText}"\n\n${dict.thinking}`;
+          }
+        }
+      );
 
       kairoChatHistory.push({ role: 'user', content: spokenText });
       kairoChatHistory.push({ role: 'assistant', content: result.reply });
@@ -5916,6 +6006,7 @@
     }
 
     function sendKairoCallText() {
+      unlockKairoAudioPlayback();
       const inp = document.getElementById('kairoCallQuickInput');
       if (!inp || kairoIsGenerating) return;
       const txt = inp.value.trim();
@@ -5956,6 +6047,7 @@
     }
 
     function startKairoLiveVoice() {
+      unlockKairoAudioPlayback();
       stopKairoVoice();
       const overlay = document.getElementById('kairoMeetOverlay');
       if (!overlay) return;
@@ -6080,7 +6172,7 @@
       const isLangAsk = /(ប៉ុន្មានភាសា|ភាសាផ្សេង|many languages|what languages|几种语言|什么语言)/.test(q);
       const isSad = /(កើតទុក្ខ|ពិបាកចិត្ត|សោកសៅ|ហត់|ខូចចិត្ត|sad|stress|depressed|lonely|heartbroken|难过|伤心|压力|累)/.test(q);
       const isJoke = /(លេងសើច|កំប្លែង|សើច|joke|funny|humor|笑话|搞笑)/.test(q);
-      const isTradingEdu = /(smc|liquidity|order block|fvg|rsi|pip|leverage|psychology|avoid los|lose money|how to trade|how to win|避免亏损|不亏|如何交易|怎么交易|交易.*黄金|交易方法|止损|风控|仓位管理|心态|កុំឱ្យខាត|ខាតលុយ|របៀបត្រេដ|ចិត្តសាស្ត្រ|យុទ្ធសាស្ត្រ)/i.test(q);
+      const isTradingEdu = /(smc|liquidity|order block|fvg|rsi|pip|leverage|psychology|avoid los|lose money|how to trade|how to win|避免亏损|不亏|如何交易|怎么交易|交易.*黄金|交易方法|止损|风控|仓位管理|心态|កុំឱ្យខាត|មិនសូវខាត|ខាតបង់|ខាតលុយ|ត្រេត|ត្រេដ|របៀបត្រេដ|ចិត្តសាស្ត្រ|យុទ្ធសាស្ត្រ)/i.test(q);
       const isRisk = /(lot|risk|calc|គណនា|ហានិភ័យ|手数|风险|计算)/.test(q);
       const isLevels = /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段)/.test(q);
       const isPrice = /(price|តម្លៃ|signal|ទិញឬលក់|金价|现价|实时价格|价格多少|最新行情|买还是卖|信号)/i.test(q);
@@ -6357,11 +6449,9 @@
       const fastPayload = { model: 'openai-fast', messages };
 
       const callPollinations = async () => {
-        if (!isVoiceMode) {
-          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 13000, onChunk);
-          if (r.text) { kairoLastAnonCallAt = Date.now(); return r; }
-          if (r.status === 402 || r.status === 429) return r;
-        }
+        const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 13000, onChunk);
+        if (r.text) { kairoLastAnonCallAt = Date.now(); return r; }
+        if (r.status === 402 || r.status === 429) return r;
         const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
         const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 15000);
         if (r2.text) { kairoLastAnonCallAt = Date.now(); return r2; }
@@ -6418,7 +6508,7 @@
       const searchFacts = liveFacts || await fetchLiveKnowledgeIfNeeded(userText, true);
 
       // Clean silent auto-recovery if upstream returned 402/429/503 ("Retry after 10s" etc.)
-      if ((res.status === 402 || res.status === 429 || res.status === 503) && !isVoiceMode && onStatus) {
+      if ((res.status === 402 || res.status === 429 || res.status === 503) && onStatus) {
         const defaultWait = res.status === 503 ? 10 : Math.max(3, Math.ceil(46 - ((Date.now() - kairoLastAnonCallAt) / 1000)));
         const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : defaultWait;
         if (waitTotal <= 47) {

@@ -250,7 +250,7 @@ try {
         $aiErrBody = '{"error":"upstream_unavailable"}'
 
         # 0) Check private server-side keys (kairo_keys.json) or Local Ollama Engine (http://127.0.0.1:11434)
-        $keysFile = Join-Path $Root 'kairo_keys.json'
+        $keysFile = Join-Path $RootDir 'kairo_keys.json'
         if (Test-Path -LiteralPath $keysFile) {
           try {
             $kCfg = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
