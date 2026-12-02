@@ -2197,11 +2197,211 @@
 
     .kairo-bot-messages {
       flex: 1;
-      padding: 14px;
+      padding: 18px 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(245, 158, 11, 0.08), rgba(56, 189, 248, 0.025) 48%, transparent 78%);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 158, 11, 0.25) transparent;
+    }
+
+    @keyframes kairoHeroFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kairo-chat-hero {
+      margin: auto;
+      width: 100%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 6px 14px;
+      animation: kairoHeroFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kairo-chat-hero-orb {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      box-shadow:
+        0 10px 30px rgba(245, 158, 11, 0.18),
+        0 0 0 5px rgba(245, 158, 11, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      margin-bottom: 10px;
+    }
+
+    .kairo-bot-window.expanded .kairo-chat-hero-orb {
+      width: 58px;
+      height: 58px;
+      border-radius: 17px;
+      margin-bottom: 14px;
+    }
+
+    .kairo-chat-hero-orb::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #22c55e;
+      border: 2.5px solid #0b1120;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+    }
+
+    .kairo-chat-hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .kairo-chat-hero-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .kairo-chat-hero-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+      margin: 0 0 7px;
+      background: linear-gradient(135deg, #ffffff 25%, #fde68a 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .kairo-bot-window.expanded .kairo-chat-hero-title {
+      font-size: 22px;
+      margin-bottom: 9px;
+    }
+
+    .kairo-chat-hero-sub {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #94a3b8;
+      max-width: 470px;
+      margin: 0 0 18px;
+    }
+
+    .kairo-bot-window.expanded .kairo-chat-hero-sub {
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+
+    .kairo-quick-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .kairo-bot-window.expanded .kairo-quick-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kairo-quick-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
+      color: #e2e8f0;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.035), rgba(15, 23, 42, 0.55));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kairo-bot-window.expanded .kairo-quick-card {
+      padding: 14px 16px;
+    }
+
+    .kairo-quick-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.48);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.1), rgba(15, 23, 42, 0.72));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(251, 191, 36, 0.12);
+    }
+
+    .kairo-quick-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.24);
+    }
+
+    .kairo-quick-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kairo-quick-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.3;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kairo-quick-desc {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kairo-quick-arrow {
+      flex-shrink: 0;
+      font-size: 14px;
+      color: #64748b;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .kairo-quick-card:hover .kairo-quick-arrow {
+      color: #fbbf24;
+      transform: translateX(3px);
     }
 
     .kairo-msg-row {
@@ -2267,28 +2467,6 @@
       line-height: 1.45;
       color: #BAE6FD;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    .kairo-msg-speak-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      background: rgba(251, 191, 36, 0.08);
-      color: #FDE68A;
-      font-size: 10.8px;
-      font-weight: 600;
-      cursor: pointer;
-      opacity: 0.86;
-      transition: opacity 0.16s ease, background 0.16s ease;
-    }
-
-    .kairo-msg-speak-btn:hover {
-      opacity: 1;
-      background: rgba(251, 191, 36, 0.2);
     }
 
     .kairo-ai-img-card {
@@ -5427,44 +5605,109 @@
         card.appendChild(foot);
         bubble.appendChild(card);
       }
+    }
 
-      const speechText = cleanTextForSpeech(cleanText || baseText);
-      if (speechText) {
-        const spBtn = document.createElement('button');
-        spBtn.type = 'button';
-        spBtn.className = 'kairo-msg-speak-btn';
-        spBtn.textContent = '🔊 ស្តាប់សំឡេង';
-        spBtn.onclick = async () => {
-          unlockKairoAudioPlayback();
-          if (spBtn.dataset.playing === '1') {
-            stopKairoVoice();
-            spBtn.dataset.playing = '0';
-            spBtn.textContent = '🔊 ស្តាប់សំឡេង';
-            return;
-          }
-          document.querySelectorAll('.kairo-msg-speak-btn[data-playing="1"]').forEach(b => {
-            b.dataset.playing = '0';
-            b.textContent = '🔊 ស្តាប់សំឡេង';
-          });
-          spBtn.dataset.playing = '1';
-          spBtn.textContent = '⏹ កំពុងនិយាយ...';
-          const lang = detectMsgLanguage(speechText);
-          const curPersona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
-          const vId = (curPersona.lang === lang) ? kairoSelectedVoiceId : pickMatchingGenderFallback(lang, curPersona.gender).id;
-          await speakKairoVoice(speechText, vId);
-          if (spBtn.dataset.playing === '1') {
-            spBtn.dataset.playing = '0';
-            spBtn.textContent = '🔊 ស្តាប់សំឡេង';
-          }
-        };
-        bubble.appendChild(document.createElement('br'));
-        bubble.appendChild(spBtn);
+    const KAIRO_CHAT_HERO_I18N = {
+      km: {
+        pill: 'XAU/USD Neural Copilot • រួចរាល់',
+        title: 'សួស្តី! ថ្ងៃនេះចង់វិភាគមាស ឬជជែកអ្វីជាមួយ KAIRO?',
+        sub: 'សួរបានគ្រប់រឿង — វិភាគ XAU/USD ដំណឹងសេដ្ឋកិច្ច គណនា Lot ឬសន្ទនាទូទៅយ៉ាងរហ័ស។',
+        cards: [
+          { icon: '📈', title: 'វិភាគទីផ្សារ XAU/USD ថ្ងៃនេះ', desc: 'មើលនិន្នាការ Key Levels & Setup សម្រាប់ Entry', prompt: 'វិភាគទីផ្សារមាស XAU/USD ថ្ងៃនេះ ជាមួយ Support/Resistance សំខាន់ៗ និងទិសដៅតម្លៃ។' },
+          { icon: '📰', title: 'ដំណឹងសេដ្ឋកិច្ច USD យប់នេះ', desc: 'ពិនិត្យព្រឹត្តិការណ៍ Red Folder ដែលប៉ះពាល់មាស', prompt: 'តើថ្ងៃនេះមានដំណឹងសេដ្ឋកិច្ច USD សំខាន់ៗអ្វីខ្លះដែលអាចប៉ះពាល់ខ្លាំងដល់ XAU/USD?' },
+          { icon: '🧮', title: 'គណនា Lot & ការពារដើមទុន', desc: 'រកទំហំ Lot ត្រឹមត្រូវ ការពារកុំឱ្យដាច់គណនី', prompt: 'ជួយគណនា Lot Size សុវត្ថិភាពសម្រាប់ដើមទុន $1,000 ហានិភ័យ 1% ជាមួយ SL 30 pips លើ XAU/USD។' },
+          { icon: '✨', title: 'សន្ទនា សួរនាំ ឬបង្កើតរូបភាព', desc: 'សរសេរកូដ បកប្រែ ឬជជែកលេងជា 95+ ភាសា', prompt: 'សួស្តី KAIRO! តើអ្នកអាចជួយការងារអ្វីខ្លះបានក្រៅពីការវិភាគ XAU/USD?' }
+        ]
+      },
+      en: {
+        pill: 'XAU/USD Neural Copilot • Ready',
+        title: 'Good to see you! What shall we explore today?',
+        sub: 'Ask anything — from live XAU/USD setups, USD news & risk sizing to coding or open conversation.',
+        cards: [
+          { icon: '📈', title: 'Live XAU/USD Gold Outlook', desc: 'Key liquidity zones, bias & precision trade plan', prompt: 'Analyze XAU/USD today with key support/resistance zones and likely price scenarios.' },
+          { icon: '📰', title: 'High-Impact USD Calendar', desc: 'Check Red-Folder catalysts moving Gold today', prompt: 'What high-impact USD economic events are scheduled today and how could they move XAU/USD?' },
+          { icon: '🧮', title: 'Smart Lot & Risk Sizing', desc: 'Calculate exact safe lot size for your account', prompt: 'Calculate exact XAU/USD lot size for a $1,000 account risking 1% with a 30-pip stop loss.' },
+          { icon: '✨', title: 'Chat, Create & Problem-Solve', desc: 'Write code, brainstorm ideas or talk naturally', prompt: 'Hey KAIRO! Beyond Gold trading, how else can we collaborate today?' }
+        ]
+      },
+      zh: {
+        pill: 'XAU/USD 智能副驾 • 已就绪',
+        title: '你好！今天想一起分析黄金行情，还是聊聊其他话题？',
+        sub: '随时提问 — 涵盖 XAU/USD 走势分析、美元财经要闻、仓位风控与日常自由对话。',
+        cards: [
+          { icon: '📈', title: '今日 XAU/USD 黄金行情', desc: '核心支撑阻力位与顺势交易思路', prompt: '请分析今天 XAU/USD 黄金走势、关键支撑阻力位及交易策略。' },
+          { icon: '📰', title: '今日美元重要财经数据', desc: '查看可能剧烈波动金价的红标事件', prompt: '今天有哪些重要的美元经济数据或事件会显著影响 XAU/USD？' },
+          { icon: '🧮', title: '安全手数与仓位风控', desc: '精准计算保护本金的合理开仓手数', prompt: '请帮我计算：$1,000 本金、单笔风险 1%、止损 30 点时 XAU/USD 应开多少手？' },
+          { icon: '✨', title: '自由对话、编程或创作', desc: '支持 95+ 种语言交流与灵感探讨', prompt: '你好 KAIRO！除了黄金交易分析，你还能在哪些方面帮到我？' }
+        ]
       }
+    };
+
+    function renderKairoChatHero(lang) {
+      const box = document.getElementById('kairoBotMessages');
+      if (!box || kairoBotHasUserMsg || box.querySelector('.kairo-msg-row')) return;
+      const h = KAIRO_CHAT_HERO_I18N[lang] || KAIRO_CHAT_HERO_I18N.km;
+
+      let hero = document.getElementById('kairoChatHero');
+      if (!hero) {
+        hero = document.createElement('div');
+        hero.id = 'kairoChatHero';
+        hero.className = 'kairo-chat-hero';
+        box.innerHTML = '';
+        box.appendChild(hero);
+      }
+
+      hero.innerHTML = `
+        <div class="kairo-chat-hero-orb" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none">
+            <defs>
+              <linearGradient id="kairoHeroKGrad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+            </defs>
+            <path d="M9.5 7.5V28.5M14.5 7.5V28.5M14.5 17.5L23.5 8.5M18 18.2L26.5 9.5M14.5 18.5L23.5 27.5M18 17.8L26.5 26.5" stroke="url(#kairoHeroKGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kairo-chat-hero-pill">
+          <span class="kairo-chat-hero-pill-dot"></span>
+          <span></span>
+        </div>
+        <h3 class="kairo-chat-hero-title"></h3>
+        <p class="kairo-chat-hero-sub"></p>
+        <div class="kairo-quick-grid"></div>
+      `;
+
+      hero.querySelector('.kairo-chat-hero-pill span:last-child').textContent = h.pill;
+      hero.querySelector('.kairo-chat-hero-title').textContent = h.title;
+      hero.querySelector('.kairo-chat-hero-sub').textContent = h.sub;
+
+      const grid = hero.querySelector('.kairo-quick-grid');
+      h.cards.forEach((c) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kairo-quick-card';
+        btn.innerHTML = `
+          <span class="kairo-quick-icon">${c.icon}</span>
+          <span class="kairo-quick-body">
+            <div class="kairo-quick-title"></div>
+            <div class="kairo-quick-desc"></div>
+          </span>
+          <span class="kairo-quick-arrow">→</span>
+        `;
+        btn.querySelector('.kairo-quick-title').textContent = c.title;
+        btn.querySelector('.kairo-quick-desc').textContent = c.desc;
+        btn.onclick = () => handleKairoConversation(c.prompt);
+        grid.appendChild(btn);
+      });
     }
 
     function appendKairoMsg(text, role = 'bot', isWelcome = false) {
       const box = document.getElementById('kairoBotMessages');
       if (!box) return null;
+      const hero = document.getElementById('kairoChatHero');
+      if (hero && (role === 'user' || !isWelcome)) hero.remove();
       const row = document.createElement('div');
       row.className = 'kairo-msg-row ' + role;
       if (isWelcome) row.setAttribute('data-welcome', '1');
@@ -5485,6 +5728,8 @@
     function appendKairoTypingBubble() {
       const box = document.getElementById('kairoBotMessages');
       if (!box) return null;
+      const hero = document.getElementById('kairoChatHero');
+      if (hero) hero.remove();
       const row = document.createElement('div');
       row.className = 'kairo-msg-row bot';
       const bubble = document.createElement('div');
@@ -5507,15 +5752,7 @@
       const meetNote = document.getElementById('kairoMeetNote');
       if (meetNote) meetNote.textContent = t.meetNote;
 
-      const box = document.getElementById('kairoBotMessages');
-      if (box) {
-        const welcomeNode = box.querySelector('[data-welcome="1"] .kairo-msg-bubble');
-        if (!box.children.length) {
-          appendKairoMsg(t.welcome, 'bot', true);
-        } else if (welcomeNode && !kairoBotHasUserMsg) {
-          welcomeNode.innerHTML = formatKairoMarkdown(t.welcome);
-        }
-      }
+      renderKairoChatHero(lang);
     }
 
     function detectMsgLanguage(text) {
