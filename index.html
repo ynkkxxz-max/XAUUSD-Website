@@ -6246,6 +6246,28 @@
         } catch (e) {}
       }
 
+      // Instant name introductions (e.g. "សួស្តី ខ្ញុំឈ្មោះតារា", "My name is...", "我叫...")
+      const introMatch = raw.match(/(?:my name is|call me|ខ្ញុំឈ្មោះ|ហៅខ្ញុំថា|我叫)\s*([^\n,.!?។]{2,24})/i);
+      if (introMatch && introMatch[1] && raw.length <= 55) {
+        const nm = introMatch[1].replace(/[!។?.\s]+$/, '').trim();
+        if (replyLang === 'km') return `សួស្តី **${nm}**! 😊 រីករាយដែលបានស្គាល់! តើថ្ងៃនេះ **${nm}** ចង់ឱ្យខ្ញុំជួយរឿងអ្វីដែរ?`;
+        if (replyLang === 'zh') return `你好 **${nm}**！😊 很高兴认识你！今天有什么我可以帮你的吗？`;
+        return `Nice to meet you, **${nm}**! 😊 How can I help you today?`;
+      }
+
+      // Instant courtesy & acknowledgments (0ms)
+      if (raw.length <= 32) {
+        if (/^(អរគុណ|សូមអរគុណ|អរគុណច្រើន|បាទ|ចាស|អូខេ|ល្អណាស់|យល់ហើយ)[!។?\s]*$/.test(raw)) {
+          return 'ដោយក្តីរីករាយ! 😊 បើមានសំណួរអ្វីផ្សេងទៀត អាចសួរខ្ញុំបានគ្រប់ពេល!';
+        }
+        if (/^(thanks|thank you|thx|ok|okay|got it|cool|great|nice)[!.\s]*$/i.test(q)) {
+          return "You're welcome! 😊 Feel free to ask anything else anytime.";
+        }
+        if (/^(谢谢|多谢|好的|收到|明白了|不错)[！!。\s]*$/.test(raw)) {
+          return '不客气！😊 随时有任何问题都可以告诉我。';
+        }
+      }
+
       // Strictly exact short greetings only (never intercept real questions!)
       if (raw.length <= 28) {
         if (/^(こんにちは|こんばんは|おはよう|もしもし)[！!。\s]*$/.test(raw)) {
@@ -6796,16 +6818,14 @@
       const quick = tryInstantFastReply(userText, targetLang, calendarData);
       if (quick) return { reply: quick, lang: targetLang };
 
-      // Clean silent auto-recovery if upstream returned 402/429/503 ("Retry after 10s" etc.)
-      if ((res.status === 402 || res.status === 429 || res.status === 503) && onStatus) {
-        const defaultWait = res.status === 503 ? 10 : Math.max(3, Math.ceil(46 - ((Date.now() - kairoLastAnonCallAt) / 1000)));
+      // Clean silent short retry ONLY if wait is <= 8s (never make user stare at 14s-45s countdown!)
+      if ((res.status === 402 || res.status === 429 || res.status === 503)) {
+        const defaultWait = res.status === 503 ? 5 : Math.max(2, Math.ceil(45 - ((Date.now() - kairoLastAnonCallAt) / 1000)));
         const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : defaultWait;
-        if (waitTotal <= 47) {
-          for (let sec = waitTotal; sec > 0; sec--) {
-            onStatus(sec, targetLang);
-            await new Promise(r => setTimeout(r, 1000));
-          }
-          onStatus(0, targetLang);
+        if (waitTotal <= 8) {
+          if (onStatus) onStatus(waitTotal, targetLang);
+          await new Promise(r => setTimeout(r, waitTotal * 1000));
+          if (onStatus) onStatus(0, targetLang);
           res = await callPollinations();
           if (res.text) return { reply: res.text, lang: targetLang };
         }
@@ -6836,15 +6856,7 @@
         },
         (secLeft, lang) => {
           if (!liveBubble) return;
-          if (secLeft > 0) {
-            liveBubble.innerHTML = lang === 'zh'
-              ? `⏳ 正在快速连接备用线路，<b>${secLeft}s</b> 后自动发送回复...`
-              : (lang === 'en'
-                ? `⏳ Connecting fastest AI route, replying automatically in <b>${secLeft}s</b>...`
-                : `⏳ កំពុងភ្ជាប់បណ្តាញ AI លឿនបំផុត៖ នឹងឆ្លើយដោយស្វ័យប្រវត្តិក្នុង <b>${secLeft}s</b>...`);
-          } else {
-            liveBubble.innerHTML = `<div class="kairo-typing-dots"><span></span><span></span><span></span></div>`;
-          }
+          liveBubble.innerHTML = `<div class="kairo-typing-dots"><span></span><span></span><span></span></div>`;
           if (box) box.scrollTop = box.scrollHeight;
         }
       );
