@@ -9,6 +9,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://text.pollinations.ai" crossorigin>
+  <link rel="preconnect" href="https://huggingface-projects-gemma-2-9b-it.hf.space" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 
   <style>
@@ -2138,83 +2140,6 @@
       color: #FDE68A;
     }
 
-    .kairo-turbo-bar {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 11px 14px;
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
-      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
-      font-size: 12px;
-      color: #E2E8F0;
-    }
-
-    .kairo-turbo-bar.open {
-      display: flex;
-    }
-
-    .kairo-turbo-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .kairo-turbo-row input {
-      flex: 1;
-      min-width: 0;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(2, 6, 23, 0.65);
-      color: #F8FAFC;
-      font-size: 11.5px;
-      outline: none;
-    }
-
-    .kairo-turbo-row input:focus {
-      border-color: #FBBF24;
-    }
-
-    .kairo-turbo-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      background: rgba(251, 191, 36, 0.16);
-      color: #FDE68A;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.16s ease;
-    }
-
-    .kairo-turbo-btn:hover {
-      background: rgba(251, 191, 36, 0.3);
-    }
-
-    .kairo-turbo-btn.puter {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.14);
-      color: #BAE6FD;
-    }
-
-    .kairo-turbo-btn.puter:hover {
-      background: rgba(56, 189, 248, 0.28);
-    }
-
-    .kairo-turbo-inline-pill {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      background: rgba(251, 191, 36, 0.14);
-      color: #FDE68A;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .kairo-bot-messages {
       flex: 1;
       padding: 14px;
@@ -3522,7 +3447,6 @@
           </div>
         </div>
         <div class="kairo-bot-controls">
-          <button type="button" class="kairo-bot-icon-btn" id="kairoTurboToggleBtn" onclick="toggleKairoTurboBar()" title="Turbo Speed (Free Key / Puter AI)" aria-label="Turbo AI Speed">⚡</button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotExpandBtn" onclick="toggleKairoBotExpand()" title="Expand / Full View" aria-label="Expand Chat">
             <svg id="kairoExpandIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -3533,21 +3457,6 @@
           </button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotSideToggle" onclick="toggleKairoBotSide()" title="Switch Left / Right">⇄</button>
           <button type="button" class="kairo-bot-icon-btn" onclick="toggleKairoBot(false)" title="Close">✕</button>
-        </div>
-      </div>
-
-      <div class="kairo-turbo-bar" id="kairoTurboBar">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong style="color:#FDE68A;">⚡ KAIRO Turbo Engine (<span id="kairoTurboStatusLabel">Free Auto</span>)</strong>
-          <button type="button" class="kairo-turbo-btn puter" onclick="connectPuterFreeAI()">🌐 1-Click Free GPT/Claude</button>
-        </div>
-        <div class="kairo-turbo-row">
-          <input type="password" id="kairoTurboKeyInput" placeholder="Optional Free API Key: Gemini (AIza...) / Groq (gsk_...) / Pollinations (pk_...)" autocomplete="off" />
-          <button type="button" class="kairo-turbo-btn" onclick="saveKairoTurboKey()">Save</button>
-          <button type="button" class="kairo-turbo-btn" onclick="clearKairoTurboKey()" title="Reset to Free Auto">Reset</button>
-        </div>
-        <div style="font-size:10.5px;color:#94A3B8;line-height:1.4;">
-          Free Auto runs <b>GPT-6 Fast</b> (IP limit ~1 msg / 45s). Connect <b>Puter</b> (no key) or paste a free <b>Gemini / Groq / Pollinations</b> key for instant <b>0.3s</b> unlimited chat!
         </div>
       </div>
 
@@ -6051,101 +5960,6 @@
     }
 
     let kairoLastAnonCallAt = 0;
-    let kairoPuterLoadPromise = null;
-
-    function getKairoTurboConfig() {
-      const provider = (localStorage.getItem('kairo_turbo_provider') || 'auto').trim();
-      const key = (localStorage.getItem('kairo_turbo_key') || '').trim();
-      return { provider, key };
-    }
-
-    function detectProviderFromKey(key) {
-      if (!key) return 'auto';
-      if (key.startsWith('AIza')) return 'gemini';
-      if (key.startsWith('gsk_')) return 'groq';
-      if (key.startsWith('sk-or-')) return 'openrouter';
-      if (key.startsWith('pk_') || key.startsWith('sk_')) return 'pollinations';
-      return 'openrouter';
-    }
-
-    function updateKairoTurboUI() {
-      const { provider, key } = getKairoTurboConfig();
-      const btn = document.getElementById('kairoTurboToggleBtn');
-      const lbl = document.getElementById('kairoTurboStatusLabel');
-      const sub = document.getElementById('kairoBotSubtitle');
-      const inp = document.getElementById('kairoTurboKeyInput');
-      if (inp && key && !inp.value) inp.value = key;
-      const names = {
-        auto: 'Free Auto',
-        puter: 'Puter AI ⚡',
-        gemini: 'Gemini Flash ⚡',
-        groq: 'Groq 70B ⚡',
-        pollinations: 'Pollinations Pro ⚡',
-        openrouter: 'OpenRouter ⚡'
-      };
-      const label = names[provider] || 'Free Auto';
-      if (lbl) lbl.textContent = label;
-      if (btn) btn.classList.toggle('active', provider !== 'auto');
-      if (sub) sub.textContent = provider !== 'auto' ? `● ${label} • Instant` : '● Online • GPT-6 Fast';
-    }
-
-    function toggleKairoTurboBar(forceState) {
-      const bar = document.getElementById('kairoTurboBar');
-      if (!bar) return;
-      const open = typeof forceState === 'boolean' ? forceState : !bar.classList.contains('open');
-      bar.classList.toggle('open', open);
-      updateKairoTurboUI();
-    }
-
-    function ensurePuterSdkLoaded() {
-      if (window.puter && window.puter.ai) return Promise.resolve(window.puter);
-      if (kairoPuterLoadPromise) return kairoPuterLoadPromise;
-      kairoPuterLoadPromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://js.puter.com/v2/';
-        s.async = true;
-        s.onload = () => resolve(window.puter);
-        s.onerror = () => { kairoPuterLoadPromise = null; reject(new Error('Puter SDK load failed')); };
-        document.head.appendChild(s);
-      });
-      return kairoPuterLoadPromise;
-    }
-
-    async function connectPuterFreeAI() {
-      const lbl = document.getElementById('kairoTurboStatusLabel');
-      if (lbl) lbl.textContent = 'Connecting Puter...';
-      try {
-        const puter = await ensurePuterSdkLoaded();
-        if (puter.auth && !puter.auth.isSignedIn()) {
-          await puter.auth.signIn();
-        }
-        localStorage.setItem('kairo_turbo_provider', 'puter');
-        updateKairoTurboUI();
-        toggleKairoTurboBar(false);
-        appendKairoMsg('⚡ បានភ្ជាប់ **Puter Free AI (GPT-4o / Claude)** ដោយជោគជ័យ! ឥឡូវនេះអ្នកអាចជជែកលឿនរន្ទះ 0 វិនាទីដោយគ្មានកម្រិត!', 'bot');
-      } catch (e) {
-        updateKairoTurboUI();
-      }
-    }
-
-    function saveKairoTurboKey() {
-      const inp = document.getElementById('kairoTurboKeyInput');
-      const key = inp ? inp.value.trim() : '';
-      if (!key) { clearKairoTurboKey(); return; }
-      const prov = detectProviderFromKey(key);
-      localStorage.setItem('kairo_turbo_provider', prov);
-      localStorage.setItem('kairo_turbo_key', key);
-      updateKairoTurboUI();
-      toggleKairoTurboBar(false);
-    }
-
-    function clearKairoTurboKey() {
-      localStorage.removeItem('kairo_turbo_provider');
-      localStorage.removeItem('kairo_turbo_key');
-      const inp = document.getElementById('kairoTurboKeyInput');
-      if (inp) inp.value = '';
-      updateKairoTurboUI();
-    }
 
     function tryInstantFastReply(topicOrText, replyLang) {
       const raw = (topicOrText || '').trim();
@@ -6211,20 +6025,21 @@
       return '';
     }
 
-    function buildKairoBotReply(topicOrText, replyLang) {
+    function buildKairoBotReply(topicOrText, replyLang, liveFacts = '') {
       const instant = tryInstantFastReply(topicOrText, replyLang);
       if (instant) return instant;
-      if (replyLang === 'km') return 'សូមអភ័យទោស បណ្តាញអ៊ីនធឺណិតឬសេវា AI កំពុងរវល់ — សូមផ្ញើសារម្តងទៀត ឬចុចប៊ូតុង ⚡ ខាងលើដើម្បីភ្ជាប់ Turbo AI (0 វិនាទី)។';
-      if (replyLang === 'zh') return '网络或 AI 接口暂时拥挤，请重试发送，或点击上方 ⚡ 连接 Turbo AI 秒速回复！';
-      return 'Connection timed out — please retry or tap ⚡ above to connect Free Turbo AI for instant replies!';
+      if (liveFacts) return liveFacts;
+      if (replyLang === 'km') return 'បណ្តាញអ៊ីនធឺណិតកំពុងមមាញឹកបន្តិច — សូមផ្ញើសារម្តងទៀត ខ្ញុំនឹងឆ្លើយតបភ្លាមៗ! ✨';
+      if (replyLang === 'zh') return '网络稍微有些繁忙，请再试发送一次，我马上为您解答！✨';
+      return 'Connection was momentarily busy — please send once more and I will answer right away! ✨';
     }
 
     async function fetchLiveKnowledgeIfNeeded(userText) {
-      if (userText.length < 4 || userText.length > 140) return '';
+      if (userText.length < 5 || userText.length > 140) return '';
       if (!/(what is|who is|news|history|meaning|define|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|什么是|是谁)/i.test(userText)) return '';
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 1800);
+      const tid = setTimeout(() => ctrl.abort(), 750);
       try {
         const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
         clearTimeout(tid);
@@ -6241,15 +6056,15 @@
       const ctx = getLiveGoldContext();
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
       const modeRule = isVoiceMode
-        ? 'Live Voice Mode: speak warmly like a real friend; short natural spoken sentences; NO markdown, NO bullets, NO emojis.'
-        : 'Format clearly with markdown/code blocks when helpful. If asked to draw/create an image, include [[IMAGE: detailed English prompt]].';
+        ? 'Voice Mode: warm, friendly spoken sentences; NO markdown, NO emojis.'
+        : 'Use concise markdown/code when helpful. Draw images with [[IMAGE: detailed English prompt]].';
 
       return [
-        'You are KAIRO Omni-AI — super-intelligent, fast, emotionally empathetic, and witty (matching ChatGPT Plus, Claude, and Gemini).',
-        'Reply fluently in the EXACT language the user used (supports 95+ languages). Show genuine empathy for feelings/stress and playful humor when appropriate. Discuss any topic freely — only discuss Gold if asked.',
+        'You are KAIRO Omni-AI — brilliant, warm, emotionally empathetic, and witty like ChatGPT Plus / Gemini.',
+        'Always reply fluently in the exact language of the user. Only mention Gold/XAUUSD if asked.',
         modeRule,
-        liveFacts ? `Web Fact:\n${liveFacts}` : '',
-        `XAU/USD Live (${nowStr} GMT+7): Spot ${ctx.spotStr} | ${ctx.session} | Signal: ${ctx.sigInfo} | Support $${ctx.s1} | Resistance $${ctx.r1}.`
+        liveFacts ? `Fact:\n${liveFacts}` : '',
+        `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo}`
       ].filter(Boolean).join('\n');
     }
 
@@ -6259,13 +6074,13 @@
       return 0;
     }
 
-    async function streamOpenAICompatChat(endpoint, headers, payload, timeoutMs, onChunk) {
+    async function streamOpenAICompatChat(endpoint, payload, timeoutMs, onChunk) {
       const controller = new AbortController();
       let timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...headers },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...payload, stream: true }),
           signal: controller.signal
         });
@@ -6289,7 +6104,7 @@
           const { value, done } = await reader.read();
           if (done) break;
           clearTimeout(timer);
-          timer = setTimeout(() => controller.abort(), 12000);
+          timer = setTimeout(() => controller.abort(), 11000);
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split('\n');
           buffer = lines.pop() || '';
@@ -6316,82 +6131,62 @@
       }
     }
 
-    async function streamGeminiChat(apiKey, systemPrompt, historyMsgs, userText, onChunk) {
-      const contents = [
-        ...historyMsgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-        { role: 'user', parts: [{ text: userText }] }
-      ];
-      const controller = new AbortController();
-      let timer = setTimeout(() => controller.abort(), 15000);
+    async function streamGradioSpaceChat(spaceBaseUrl, systemPrompt, historyMsgs, userText, onChunk) {
+      const compactHist = historyMsgs.slice(-4).map(m => `${m.role === 'assistant' ? 'Assistant' : 'User'}: ${m.content}`).join('\n');
+      const fullPrompt = `${systemPrompt}\n${compactHist ? compactHist + '\n' : ''}User: ${userText}\nAssistant:`;
+      const ctrl = new AbortController();
+      let timer = setTimeout(() => ctrl.abort(), 12000);
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
+        const postRes = await fetch(`${spaceBaseUrl}/gradio_api/call/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents
-          }),
-          signal: controller.signal
+          body: JSON.stringify({ data: [fullPrompt, 768, 0.7, 0.9, 50, 1.12] }),
+          signal: ctrl.signal
         });
-        if (!res.ok || !res.body) { clearTimeout(timer); return ''; }
-        const reader = res.body.getReader();
+        if (!postRes.ok) { clearTimeout(timer); return ''; }
+        const { event_id } = await postRes.json();
+        if (!event_id) { clearTimeout(timer); return ''; }
+
+        const sseRes = await fetch(`${spaceBaseUrl}/gradio_api/call/generate/${encodeURIComponent(event_id)}`, { signal: ctrl.signal });
+        if (!sseRes.ok || !sseRes.body) { clearTimeout(timer); return ''; }
+
+        const reader = sseRes.body.getReader();
         const decoder = new TextDecoder('utf-8');
         let buffer = '';
-        let fullText = '';
+        let curEvent = '';
+        let finalOut = '';
+
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
           clearTimeout(timer);
-          timer = setTimeout(() => controller.abort(), 10000);
+          timer = setTimeout(() => ctrl.abort(), 10000);
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split('\n');
           buffer = lines.pop() || '';
-          for (const line of lines) {
-            const t = line.trim();
-            if (!t.startsWith('data:')) continue;
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (line.startsWith('event:')) { curEvent = line.slice(6).trim(); continue; }
+            if (!line.startsWith('data:')) continue;
+            if (curEvent === 'error') { clearTimeout(timer); return ''; }
             try {
-              const j = JSON.parse(t.slice(5).trim());
-              const delta = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              if (delta) {
-                fullText += delta;
-                if (onChunk) onChunk(fullText);
+              const parsed = JSON.parse(line.slice(5).trim());
+              if (Array.isArray(parsed) && typeof parsed[0] === 'string' && parsed[0].trim()) {
+                finalOut = parsed[0].trim();
+                if (onChunk) onChunk(finalOut);
               }
             } catch (e) {}
           }
         }
         clearTimeout(timer);
-        return fullText.trim();
+        return finalOut;
       } catch (e) {
         clearTimeout(timer);
         return '';
       }
     }
 
-    async function streamPuterChat(messages, onChunk) {
-      try {
-        const puter = await ensurePuterSdkLoaded();
-        if (puter.auth && !puter.auth.isSignedIn()) return '';
-        const resp = await puter.ai.chat(messages, { model: 'gpt-4o-mini', stream: true });
-        let fullText = '';
-        if (resp && typeof resp[Symbol.asyncIterator] === 'function') {
-          for await (const part of resp) {
-            const delta = part?.text || '';
-            if (delta) {
-              fullText += delta;
-              if (onChunk) onChunk(fullText);
-            }
-          }
-          return fullText.trim();
-        }
-        const txt = resp?.message?.content || String(resp || '');
-        if (txt && onChunk) onChunk(txt);
-        return txt.trim();
-      } catch (e) {
-        return '';
-      }
-    }
-
-    async function postSingleAiRequest(endpoint, payload, timeoutMs = 18000) {
+    async function postSingleAiRequest(endpoint, payload, timeoutMs = 15000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -6419,76 +6214,76 @@
         ? preferredLang
         : detectMsgLanguage(userText);
 
-      const { provider, key } = getKairoTurboConfig();
-      const liveFacts = isVoiceMode ? '' : await fetchLiveKnowledgeIfNeeded(userText);
-      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
-      const historyMsgs = kairoChatHistory.slice(-10);
-      const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
-
-      // Tier 1: Connected Turbo AI Engine (0.3s - 0.8s, 0 IP cooldown!)
-      if (provider === 'puter') {
-        const pReply = await streamPuterChat(messages, onChunk);
-        if (pReply) return { reply: pReply, lang: targetLang };
-      } else if (key) {
-        if (provider === 'gemini') {
-          const gReply = await streamGeminiChat(key, systemPrompt, historyMsgs, userText, onChunk);
-          if (gReply) return { reply: gReply, lang: targetLang };
-        } else if (provider === 'groq') {
-          const r = await streamOpenAICompatChat('https://api.groq.com/openai/v1/chat/completions', { Authorization: `Bearer ${key}` }, { model: 'llama-3.3-70b-versatile', messages }, 14000, onChunk);
-          if (r.text) return { reply: r.text, lang: targetLang };
-        } else if (provider === 'openrouter') {
-          const r = await streamOpenAICompatChat('https://openrouter.ai/api/v1/chat/completions', { Authorization: `Bearer ${key}` }, { model: 'openrouter/free', messages }, 16000, onChunk);
-          if (r.text) return { reply: r.text, lang: targetLang };
-        } else if (provider === 'pollinations') {
-          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', { Authorization: `Bearer ${key}` }, { model: 'openai', messages }, 18000, onChunk);
-          if (r.text) return { reply: r.text, lang: targetLang };
-        }
-      }
-
-      // Instant zero-latency greeting bypass if still inside 45s anonymous Pollinations window
+      // Zero-latency instant reply if pure greeting/XAUUSD check during active Pollinations IP window
       const elapsedSec = (Date.now() - kairoLastAnonCallAt) / 1000;
       if (kairoLastAnonCallAt > 0 && elapsedSec < 45) {
         const quick = tryInstantFastReply(userText, targetLang);
         if (quick) return { reply: quick, lang: targetLang };
       }
 
-      // Tier 2: Anonymous Fast GPT-6 Luna (openai-fast, no reasoning = 3x-6x faster!)
+      const liveFacts = isVoiceMode ? '' : await fetchLiveKnowledgeIfNeeded(userText);
+      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
+      const historyMsgs = kairoChatHistory.slice(-6);
+      const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
-      const attemptStreamOrPost = async () => {
+
+      const callPollinations = async () => {
         if (!isVoiceMode) {
-          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', {}, fastPayload, 16000, onChunk);
+          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 14000, onChunk);
           if (r.text) { kairoLastAnonCallAt = Date.now(); return r; }
           if (r.status === 402 || r.status === 429) return r;
         }
         const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-        const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 18000);
+        const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 15000);
         if (r2.text) { kairoLastAnonCallAt = Date.now(); return r2; }
         if (r2.status === 402 || r2.status === 429) return r2;
-        const r3 = await postSingleAiRequest('https://text.pollinations.ai/openai', fastPayload, 16000);
+        const r3 = await postSingleAiRequest('https://text.pollinations.ai/openai', fastPayload, 14000);
         if (r3.text) { kairoLastAnonCallAt = Date.now(); return r3; }
         return r3;
       };
 
-      let res = await attemptStreamOrPost();
+      const callBackupSpaces = async () => {
+        const gemma = await streamGradioSpaceChat('https://huggingface-projects-gemma-2-9b-it.hf.space', systemPrompt, historyMsgs, userText, onChunk);
+        if (gemma) return gemma;
+        const llama = await streamGradioSpaceChat('https://huggingface-projects-llama-3-2-3b-instruct.hf.space', systemPrompt, historyMsgs, userText, onChunk);
+        if (llama) return llama;
+        return '';
+      };
 
-      // Tier 3: Smart 402 FREE_LIMIT Recovery (instant smalltalk/gold OR live auto-countdown!)
-      if (!res.text && (res.status === 402 || res.status === 429)) {
-        const quick = tryInstantFastReply(userText, targetLang);
-        if (quick) return { reply: quick, lang: targetLang };
+      // If Pollinations was just used <45s ago, go straight to ultra-fast Gemma/Llama Spaces first (1.2s) instead of hitting 402!
+      let res = { text: '', status: 0, retrySec: 0 };
+      if (kairoLastAnonCallAt > 0 && elapsedSec < 44) {
+        const backupText = await callBackupSpaces();
+        if (backupText) return { reply: backupText, lang: targetLang };
+      }
 
-        const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : Math.max(3, Math.ceil(46 - elapsedSec));
-        if (!isVoiceMode && onStatus && waitTotal <= 47) {
+      res = await callPollinations();
+      if (res.text) return { reply: res.text, lang: targetLang };
+
+      // Seamless automatic failover to Gemma-2-9B / Llama-3.2 (zero countdown wait!)
+      const backupReply = await callBackupSpaces();
+      if (backupReply) return { reply: backupReply, lang: targetLang };
+
+      // Instant greeting / factual fallback before ever waiting
+      const quick = tryInstantFastReply(userText, targetLang);
+      if (quick) return { reply: quick, lang: targetLang };
+      if (liveFacts) return { reply: liveFacts, lang: targetLang };
+
+      // Clean silent auto-recovery if both pools hit IP limit simultaneously
+      if ((res.status === 402 || res.status === 429) && !isVoiceMode && onStatus) {
+        const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : Math.max(3, Math.ceil(46 - ((Date.now() - kairoLastAnonCallAt) / 1000)));
+        if (waitTotal <= 47) {
           for (let sec = waitTotal; sec > 0; sec--) {
             onStatus(sec, targetLang);
             await new Promise(r => setTimeout(r, 1000));
           }
           onStatus(0, targetLang);
-          res = await attemptStreamOrPost();
+          res = await callPollinations();
+          if (res.text) return { reply: res.text, lang: targetLang };
         }
       }
 
-      if (res.text) return { reply: res.text, lang: targetLang };
-      return { reply: buildKairoBotReply(userText, targetLang), lang: targetLang };
+      return { reply: buildKairoBotReply(userText, targetLang, liveFacts), lang: targetLang };
     }
 
     async function handleKairoConversation(userText) {
@@ -6514,12 +6309,11 @@
         (secLeft, lang) => {
           if (!liveBubble) return;
           if (secLeft > 0) {
-            const msg = lang === 'zh'
-              ? `⏳ 免费引擎冷却中，将在 <b>${secLeft}s</b> 后自动回复...`
+            liveBubble.innerHTML = lang === 'zh'
+              ? `⏳ 正在快速连接备用线路，<b>${secLeft}s</b> 后自动发送回复...`
               : (lang === 'en'
-                ? `⏳ Free AI cooldown: auto-replying in <b>${secLeft}s</b>...`
-                : `⏳ កំពុងត្រៀមប្រព័ន្ធឥតគិតថ្លៃ៖ នឹងឆ្លើយដោយស្វ័យប្រវត្តិក្នុង <b>${secLeft}s</b>...`);
-            liveBubble.innerHTML = `${msg}<br><button type="button" class="kairo-turbo-inline-pill" onclick="toggleKairoTurboBar(true)">⚡ បើកល្បឿន 0.3s (Free Key / Puter)</button>`;
+                ? `⏳ Connecting fastest AI route, replying automatically in <b>${secLeft}s</b>...`
+                : `⏳ កំពុងភ្ជាប់បណ្តាញ AI លឿនបំផុត៖ នឹងឆ្លើយដោយស្វ័យប្រវត្តិក្នុង <b>${secLeft}s</b>...`);
           } else {
             liveBubble.innerHTML = `<div class="kairo-typing-dots"><span></span><span></span><span></span></div>`;
           }
@@ -6550,7 +6344,6 @@
     }
 
     initKairoBotSide();
-    updateKairoTurboUI();
     if (sessionStorage.getItem('kairo_teaser_dismissed') === '1') {
       const tEl = document.getElementById('kairoBotTeaser');
       if (tEl) tEl.classList.add('hidden');
