@@ -2278,8 +2278,8 @@
 
     .kairo-meet-orb {
       position: relative;
-      width: 108px;
-      height: 108px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       overflow: hidden;
       background: radial-gradient(circle at 32% 28%, #93C5FD 0%, #2563EB 55%, #0F172A 100%);
@@ -2338,26 +2338,31 @@
 
     .kairo-meet-list {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       padding-right: 2px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .kairo-voice-group-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #CBD5E1;
       padding-left: 4px;
       margin-top: 2px;
+      flex-shrink: 0;
     }
 
     .kairo-voice-card {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
       overflow: hidden;
     }
 
@@ -2365,32 +2370,41 @@
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
+      gap: 7px;
+      padding: 10px 10px;
       border: none;
       background: transparent;
       color: #F8FAFC;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
       transition: background 0.16s ease;
     }
 
-    .kairo-voice-item + .kairo-voice-item {
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    .kairo-voice-item:nth-child(even) {
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .kairo-voice-item:nth-child(n+3) {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .kairo-voice-item:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .kairo-voice-item.active {
+      background: rgba(59, 130, 246, 0.16);
     }
 
     .kairo-voice-check {
-      width: 16px;
-      font-size: 13px;
+      width: 12px;
+      font-size: 12px;
       font-weight: 800;
-      color: #FFFFFF;
+      color: #60A5FA;
       opacity: 0;
+      flex-shrink: 0;
     }
 
     .kairo-voice-item.active .kairo-voice-check {
@@ -2398,10 +2412,7 @@
     }
 
     .kairo-voice-sub {
-      margin-left: auto;
-      font-size: 11px;
-      color: #94A3B8;
-      font-weight: 500;
+      display: none;
     }
 
     .kairo-start-voice-btn {
@@ -3380,20 +3391,12 @@
             <button type="button" class="kairo-voice-item active" data-voice-id="km_sreymom" onclick="selectKairoVoice('km_sreymom')">
               <span class="kairo-voice-check">✓</span>
               <span>Sreymom</span>
-              <span class="kairo-voice-gender-tag female">Female</span>
-              <span class="kairo-voice-sub">Natural Soft</span>
+              <span class="kairo-voice-gender-tag female" style="margin-left:auto;">ស្រី</span>
             </button>
             <button type="button" class="kairo-voice-item" data-voice-id="km_piseth" onclick="selectKairoVoice('km_piseth')">
               <span class="kairo-voice-check">✓</span>
               <span>Piseth</span>
-              <span class="kairo-voice-gender-tag male">Male</span>
-              <span class="kairo-voice-sub">Deep Human</span>
-            </button>
-            <button type="button" class="kairo-voice-item" data-voice-id="km_sokha" onclick="selectKairoVoice('km_sokha')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Sokha</span>
-              <span class="kairo-voice-gender-tag male">Male</span>
-              <span class="kairo-voice-sub">Warm Calm</span>
+              <span class="kairo-voice-gender-tag male" style="margin-left:auto;">ប្រុស</span>
             </button>
           </div>
 
@@ -3402,20 +3405,12 @@
             <button type="button" class="kairo-voice-item" data-voice-id="zh_xiaoxiao" onclick="selectKairoVoice('zh_xiaoxiao')">
               <span class="kairo-voice-check">✓</span>
               <span>Xiaoxiao</span>
-              <span class="kairo-voice-gender-tag female">Female</span>
-              <span class="kairo-voice-sub">Warm Clear</span>
+              <span class="kairo-voice-gender-tag female" style="margin-left:auto;">ស្រី</span>
             </button>
             <button type="button" class="kairo-voice-item" data-voice-id="zh_yunxi" onclick="selectKairoVoice('zh_yunxi')">
               <span class="kairo-voice-check">✓</span>
               <span>Yunxi</span>
-              <span class="kairo-voice-gender-tag male">Male</span>
-              <span class="kairo-voice-sub">Natural Youth</span>
-            </button>
-            <button type="button" class="kairo-voice-item" data-voice-id="zh_yunjian" onclick="selectKairoVoice('zh_yunjian')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Yunjian</span>
-              <span class="kairo-voice-gender-tag male">Male</span>
-              <span class="kairo-voice-sub">Deep Studio</span>
+              <span class="kairo-voice-gender-tag male" style="margin-left:auto;">ប្រុស</span>
             </button>
           </div>
 
@@ -3424,20 +3419,12 @@
             <button type="button" class="kairo-voice-item" data-voice-id="en_bubble" onclick="selectKairoVoice('en_bubble')">
               <span class="kairo-voice-check">✓</span>
               <span>Bubble</span>
-              <span class="kairo-voice-gender-tag female">Female</span>
-              <span class="kairo-voice-sub">Bright Friendly</span>
+              <span class="kairo-voice-gender-tag female" style="margin-left:auto;">Female</span>
             </button>
             <button type="button" class="kairo-voice-item" data-voice-id="en_andrew" onclick="selectKairoVoice('en_andrew')">
               <span class="kairo-voice-check">✓</span>
               <span>Andrew</span>
-              <span class="kairo-voice-gender-tag male">Male</span>
-              <span class="kairo-voice-sub">Warm Natural</span>
-            </button>
-            <button type="button" class="kairo-voice-item" data-voice-id="en_ember" onclick="selectKairoVoice('en_ember')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Ember</span>
-              <span class="kairo-voice-gender-tag male">Male</span>
-              <span class="kairo-voice-sub">Studio Deep</span>
+              <span class="kairo-voice-gender-tag male" style="margin-left:auto;">Male</span>
             </button>
           </div>
         </div>
