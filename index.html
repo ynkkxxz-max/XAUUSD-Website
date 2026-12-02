@@ -3606,11 +3606,6 @@
       </div>
     </div>
 
-    <div class="kairo-bot-teaser" id="kairoBotTeaser" onclick="toggleKairoBot(true)">
-      <button type="button" class="kairo-teaser-close" onclick="dismissKairoTeaser(event)" aria-label="Dismiss">×</button>
-      <div class="kairo-teaser-body" style="padding-right:18px;"><span id="kairoTeaserText"></span><span class="kairo-type-cursor"></span></div>
-    </div>
-
     <button type="button" class="kairo-bot-launcher" id="kairoBotLauncher" onclick="toggleKairoBot()" aria-label="Open KAIRO AI Trading Assistant">
       <span class="kairo-bot-online"></span>
       <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -6894,12 +6889,6 @@
     }
 
     initKairoBotSide();
-    if (sessionStorage.getItem('kairo_teaser_dismissed') === '1') {
-      const tEl = document.getElementById('kairoBotTeaser');
-      if (tEl) tEl.classList.add('hidden');
-    } else {
-      startKairoWelcomeTypewriter();
-    }
 
     setLanguage(currentLang);
     syncPageFromHash();
