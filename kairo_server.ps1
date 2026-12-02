@@ -7,15 +7,15 @@ $ErrorActionPreference = 'Stop'
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $VoiceMap = @{
-  'km_sreymom'  = @{ Voice = 'km-KH-SreymomNeural';             Lang = 'km-KH' }
-  'km_piseth'   = @{ Voice = 'km-KH-PisethNeural';              Lang = 'km-KH' }
-  'km_sokha'    = @{ Voice = 'km-KH-PisethNeural';              Lang = 'km-KH' }
-  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';            Lang = 'zh-CN' }
-  'zh_yunxi'    = @{ Voice = 'zh-CN-YunjianNeural';             Lang = 'zh-CN' }
-  'zh_yunjian'  = @{ Voice = 'zh-CN-YunjianNeural';             Lang = 'zh-CN' }
-  'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';     Lang = 'en-US' }
-  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural';  Lang = 'en-US' }
-  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural';   Lang = 'en-US' }
+  'km_sreymom'  = @{ Voice = 'km-KH-SreymomNeural';            Lang = 'km-KH' }
+  'km_piseth'   = @{ Voice = 'km-KH-PisethNeural';             Lang = 'km-KH' }
+  'km_sokha'    = @{ Voice = 'km-KH-PisethNeural';             Lang = 'km-KH' }
+  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';           Lang = 'zh-CN' }
+  'zh_yunxi'    = @{ Voice = 'zh-CN-YunjianNeural';            Lang = 'zh-CN' }
+  'zh_yunjian'  = @{ Voice = 'zh-CN-YunjianNeural';            Lang = 'zh-CN' }
+  'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';    Lang = 'en-US' }
+  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural'; Lang = 'en-US' }
+  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural';  Lang = 'en-US' }
 }
 
 $TtsCache = @{}
@@ -45,6 +45,7 @@ function Invoke-EdgeTtsOnce {
 
   $ws = New-Object System.Net.WebSockets.ClientWebSocket
   $cts = New-Object System.Threading.CancellationTokenSource(15000)
+  $ms = New-Object System.IO.MemoryStream
   try {
     $ws.Options.SetRequestHeader('Origin', 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold')
     $uri = [Uri]"wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=$token&Sec-MS-GEC=$secMsGec&Sec-MS-GEC-Version=1-143.0.3650.75"
@@ -61,7 +62,6 @@ function Invoke-EdgeTtsOnce {
     $bSsml = [System.Text.Encoding]::UTF8.GetBytes($ssmlMsg)
     $ws.SendAsync([System.ArraySegment[byte]]::new($bSsml), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).Wait()
 
-    $ms = New-Object System.IO.MemoryStream
     $buf = New-Object byte[] 32768
     while ($ws.State -eq [System.Net.WebSockets.WebSocketState]::Open) {
       $seg = [System.ArraySegment[byte]]::new($buf)
@@ -80,6 +80,7 @@ function Invoke-EdgeTtsOnce {
     }
     return $ms.ToArray()
   } finally {
+    $ms.Dispose()
     $cts.Dispose()
     $ws.Dispose()
   }
@@ -107,7 +108,7 @@ function Invoke-KairoNeuralTts {
     try {
       $mp3 = Invoke-EdgeTtsOnce -CleanText $cleanText -Info $info
       if ($mp3 -and $mp3.Length -gt 128) {
-        if ($TtsCache.Count -gt 80) { $TtsCache.Clear() }
+        if ($TtsCache.Count -gt 120) { $TtsCache.Clear() }
         $TtsCache[$cacheKey] = $mp3
         return $mp3
       }
@@ -157,13 +158,21 @@ $listener.Start()
 
 Write-Host ""
 Write-Host "  KAIRO Local Server Running: http://localhost:$Port/" -ForegroundColor Yellow
-Write-Host "  Real Human Voices Ready (1.0x): Sreymom, Piseth, Xiaoxiao, Yunxi/Yunjian, Ava, Andrew" -ForegroundColor Green
+Write-Host "  Real Human Voices Ready (1.0x): Sreymom, Piseth, Xiaoxiao, Yunjian, Ava, Andrew" -ForegroundColor Green
 Write-Host "  Press Ctrl+C or close this window to stop." -ForegroundColor Gray
 Write-Host ""
 
 try {
   while ($listener.IsListening) {
-    $ctx = $listener.GetContext()
+    $ctx = $null
+    try {
+      $ctx = $listener.GetContext()
+    } catch {
+      if (-not $listener.IsListening) { break }
+      Start-Sleep -Milliseconds 100
+      continue
+    }
+
     $req = $ctx.Request
     $res = $ctx.Response
 
@@ -173,7 +182,7 @@ try {
     $res.Headers.Add('Cache-Control', 'no-cache, no-store, must-revalidate')
 
     try {
-      if ($req.HttpMethod -eq 'OPTIONS') {
+      if ($req.HttpMethod -eq 'OPTIONS' -or $req.Url.AbsolutePath -eq '/favicon.ico') {
         $res.StatusCode = 204
         $res.Close()
         continue
@@ -196,9 +205,13 @@ try {
         $text = if ($q.ContainsKey('text')) { $q['text'] } else { '' }
         if ($req.HttpMethod -eq 'POST' -and $req.HasEntityBody) {
           $sr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
-          $body = $sr.ReadToEnd() | ConvertFrom-Json
-          if ($body.voice) { $voiceId = [string]$body.voice }
-          if ($body.text) { $text = [string]$body.text }
+          try {
+            $body = $sr.ReadToEnd() | ConvertFrom-Json
+            if ($body.voice) { $voiceId = [string]$body.voice }
+            if ($body.text) { $text = [string]$body.text }
+          } finally {
+            $sr.Dispose()
+          }
         }
 
         $mp3 = Invoke-KairoNeuralTts -Text $text -VoiceId $voiceId

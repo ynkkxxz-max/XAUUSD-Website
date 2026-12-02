@@ -5468,33 +5468,47 @@
       return found ? { id: found[0], ...found[1] } : { id: 'km_sreymom', ...KAIRO_VOICE_PERSONAS.km_sreymom };
     }
 
-    async function speakWithLocalNeuralServer(rawText, voiceKey, token) {
-      const clean = cleanTextForSpeech(rawText);
-      if (!clean) return false;
-      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:')
-        ? location.origin
-        : 'http://localhost:8080';
-
+    async function fetchNeuralTtsBlob(baseOrigin, voiceKey, textChunk) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 14000);
       try {
         const res = await fetch(`${baseOrigin}/api/tts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ voice: voiceKey, text: clean.slice(0, 1000) }),
+          body: JSON.stringify({ voice: voiceKey, text: textChunk }),
           signal: controller.signal
         });
         clearTimeout(timeoutId);
-        if (!res.ok) return false;
+        if (!res.ok) return null;
         const blob = await res.blob();
-        if (!blob || blob.size < 128) return false;
+        return (blob && blob.size >= 128) ? blob : null;
+      } catch (e) {
+        clearTimeout(timeoutId);
+        return null;
+      }
+    }
 
-        return await new Promise((resolve) => {
+    async function speakWithLocalNeuralServer(rawText, voiceKey, token) {
+      const chunks = splitSpeechChunks(rawText, 240);
+      if (!chunks.length) return false;
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? location.origin
+        : 'http://localhost:8080';
+
+      let nextBlobPromise = fetchNeuralTtsBlob(baseOrigin, voiceKey, chunks[0]);
+      for (let i = 0; i < chunks.length; i++) {
+        if (token !== kairoSpeechToken) return true;
+        const blob = await nextBlobPromise;
+        if (!blob) return i > 0;
+        if (i + 1 < chunks.length && token === kairoSpeechToken) {
+          nextBlobPromise = fetchNeuralTtsBlob(baseOrigin, voiceKey, chunks[i + 1]);
+        }
+        const ok = await new Promise((resolve) => {
           const blobUrl = URL.createObjectURL(blob);
           const audio = new Audio(blobUrl);
           kairoActiveAudio = audio;
           applyAudioToneSettings(audio);
-          const done = (ok) => { URL.revokeObjectURL(blobUrl); resolve(ok); };
+          const done = (res) => { URL.revokeObjectURL(blobUrl); resolve(res); };
           audio.onended = () => done(true);
           audio.onerror = () => done(false);
           if (token !== kairoSpeechToken) { done(true); return; }
@@ -5503,10 +5517,9 @@
             playPromise.catch(() => done(false));
           }
         });
-      } catch (e) {
-        clearTimeout(timeoutId);
-        return false;
+        if (!ok) return i > 0;
       }
+      return true;
     }
 
     async function speakKairoVoice(rawText, personaId) {
