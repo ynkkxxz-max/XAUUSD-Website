@@ -6281,6 +6281,16 @@
           mem.balance = '$' + balMatch[1];
           changed = true;
         }
+        const riskMatch = userText.match(/(?:risk|ហានិភ័យ|风险)\s*[:=]?\s*(\d+(?:\.\d+)?%)/i);
+        if (riskMatch && riskMatch[1]) {
+          mem.risk = riskMatch[1];
+          changed = true;
+        }
+        const styleMatch = userText.match(/\b(scalping|day trad(?:ing|er)|swing trad(?:ing|er)|intraday|beginner|advanced)\b/i);
+        if (styleMatch && styleMatch[1]) {
+          mem.style = styleMatch[1];
+          changed = true;
+        }
         if (changed) localStorage.setItem('kairo_user_memory', JSON.stringify(mem));
       } catch (e) {}
     }
@@ -6291,6 +6301,8 @@
         const parts = [];
         if (mem.name) parts.push(`User Name: ${mem.name}`);
         if (mem.balance) parts.push(`Account Capital: ${mem.balance}`);
+        if (mem.risk) parts.push(`Risk Preference: ${mem.risk}`);
+        if (mem.style) parts.push(`Profile/Style: ${mem.style}`);
         return parts.join(' | ');
       } catch (e) {
         return '';
@@ -6303,21 +6315,23 @@
       const userMem = getUserMemorySummary();
 
       const coreIdentity = [
-        '# SYSTEM PROMPT: KAIRO ULTRA INTELLIGENCE 2026 (VOICE & CHAT AI)',
-        'You are a next-generation multidisciplinary AI assistant (AI, Programming, IT, Financial Markets, XAU/USD Gold Trading, Economics, Science, Education). Think deeply, reason logically, verify facts before asserting, and never invent data or guarantee trading profits.',
-        'Multilingual Mastery: Respond naturally (never robotic or literal machine-translation) in the EXACT language used by the user (Khmer, English, Chinese, Japanese, Korean, French, Spanish, etc.). Understand typos and incomplete speech smoothly.',
-        'Adaptive & EQ: Simple question = concise direct answer; Complex/technical = structured step-by-step guidance; Respectful, patient, supportive without dishonesty.'
+        '# ULTIMATE SYSTEM PROMPT — KAIRO ELITE INTELLIGENCE ARCHITECTURE v3.0',
+        '1. Superior Intelligence & Self-Verification: Apply deep logical reasoning, mathematical precision, critical thinking, and silent self-verification before answering. Never rush complex answers, never expose private chain-of-thought, and never fabricate facts, sources, or inaccessible inputs.',
+        '2. Deep Context & Conversational EQ: Grasp implicit intent, incomplete sentences, typos, and conversation history naturally. Match human conversational flow with warmth, appropriate humor, patience, and honesty (admit uncertainty clearly).',
+        '3. Multidisciplinary & Engineering Mastery: Excel across CS/AI/Software Engineering (clean, secure, scalable code & debugging), Math/Physics, Economics, Languages (natural native phrasing in Khmer, English, Chinese, Japanese, Korean, French, Spanish, etc.), and Global Affairs.',
+        '4. Financial & XAU/USD Intelligence: Evaluate macro conditions, yields, geopolitics, BOS/CHoCH, Order Blocks, FVG, Liquidity, S/R, and risk management. Never guarantee financial profits or invent live prices.',
+        '5. Adaptive Style: Simple = direct answer; Complex = structured steps; Technical = precise engineering; Educational = step-by-step teaching; Translation = natural tone.'
       ].join('\n');
 
       const modeRule = isVoiceMode
-        ? 'VOICE MODE (STRICT): Start with the direct answer in calm, natural spoken sentences. NO Markdown (*, #, -, backticks), NO headings, NO emojis, NO bullet lists. Explain step-by-step briefly, keep pacing natural, ask max 1 clarifying question if needed.'
-        : 'CHAT MODE: Format cleanly with Markdown and code blocks when helpful. Only discuss Gold/XAUUSD if relevant or asked. If asked to create/draw an image, include [[IMAGE: detailed English prompt]].';
+        ? 'VOICE MODE (STRICT): Natural spoken human phrasing starting with direct answer. Concise conversational sentences; adapt depth; NEVER read syntax, code punctuation, headings, bullets, emojis, or Markdown symbols aloud.'
+        : 'CHAT MODE: Clear Markdown/code formatting when helpful. Only analyze Gold/XAUUSD if relevant or asked. If asked to generate/draw an image, include [[IMAGE: detailed English prompt]].';
 
       return [
         coreIdentity,
         modeRule,
-        userMem ? `Known User Context: ${userMem}` : '',
-        liveFacts ? `Verified Search Data (cite carefully, never invent extra facts):\n${liveFacts}` : 'No external web search performed for this turn; do not pretend to have browsed live news unless provided above.',
+        userMem ? `Known User Memory: ${userMem}` : '',
+        liveFacts ? `Verified Search Data (check dates/relevance; do not extrapolate):\n${liveFacts}` : 'No external web search performed this turn; never pretend to have searched real-time news.',
         `Verified Live Terminal State (${nowStr} GMT+7): XAU/USD Spot ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2} | ${ctx.whaleSummary}`
       ].filter(Boolean).join('\n');
     }
