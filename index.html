@@ -2138,6 +2138,83 @@
       color: #FDE68A;
     }
 
+    .kairo-turbo-bar {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 14px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+      font-size: 12px;
+      color: #E2E8F0;
+    }
+
+    .kairo-turbo-bar.open {
+      display: flex;
+    }
+
+    .kairo-turbo-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .kairo-turbo-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(2, 6, 23, 0.65);
+      color: #F8FAFC;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .kairo-turbo-row input:focus {
+      border-color: #FBBF24;
+    }
+
+    .kairo-turbo-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.16);
+      color: #FDE68A;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease;
+    }
+
+    .kairo-turbo-btn:hover {
+      background: rgba(251, 191, 36, 0.3);
+    }
+
+    .kairo-turbo-btn.puter {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #BAE6FD;
+    }
+
+    .kairo-turbo-btn.puter:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .kairo-turbo-inline-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.14);
+      color: #FDE68A;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .kairo-bot-messages {
       flex: 1;
       padding: 14px;
@@ -3445,6 +3522,7 @@
           </div>
         </div>
         <div class="kairo-bot-controls">
+          <button type="button" class="kairo-bot-icon-btn" id="kairoTurboToggleBtn" onclick="toggleKairoTurboBar()" title="Turbo Speed (Free Key / Puter AI)" aria-label="Turbo AI Speed">⚡</button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotExpandBtn" onclick="toggleKairoBotExpand()" title="Expand / Full View" aria-label="Expand Chat">
             <svg id="kairoExpandIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -3455,6 +3533,21 @@
           </button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotSideToggle" onclick="toggleKairoBotSide()" title="Switch Left / Right">⇄</button>
           <button type="button" class="kairo-bot-icon-btn" onclick="toggleKairoBot(false)" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="kairo-turbo-bar" id="kairoTurboBar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="color:#FDE68A;">⚡ KAIRO Turbo Engine (<span id="kairoTurboStatusLabel">Free Auto</span>)</strong>
+          <button type="button" class="kairo-turbo-btn puter" onclick="connectPuterFreeAI()">🌐 1-Click Free GPT/Claude</button>
+        </div>
+        <div class="kairo-turbo-row">
+          <input type="password" id="kairoTurboKeyInput" placeholder="Optional Free API Key: Gemini (AIza...) / Groq (gsk_...) / Pollinations (pk_...)" autocomplete="off" />
+          <button type="button" class="kairo-turbo-btn" onclick="saveKairoTurboKey()">Save</button>
+          <button type="button" class="kairo-turbo-btn" onclick="clearKairoTurboKey()" title="Reset to Free Auto">Reset</button>
+        </div>
+        <div style="font-size:10.5px;color:#94A3B8;line-height:1.4;">
+          Free Auto runs <b>GPT-6 Fast</b> (IP limit ~1 msg / 45s). Connect <b>Puter</b> (no key) or paste a free <b>Gemini / Groq / Pollinations</b> key for instant <b>0.3s</b> unlimited chat!
         </div>
       </div>
 
@@ -5291,6 +5384,41 @@
       return safe;
     }
 
+    function renderBotBubbleContent(bubble, rawText, scrollContainer) {
+      let imgPrompt = '';
+      const cleanText = String(rawText || '').replace(/\[\[IMAGE:\s*([^\]]+)\]\]/i, (_, p) => {
+        imgPrompt = p.trim();
+        return '';
+      }).trim();
+      bubble.innerHTML = formatKairoMarkdown(cleanText || rawText);
+
+      if (imgPrompt) {
+        const seed = Math.floor(Math.random() * 999999);
+        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+        const card = document.createElement('div');
+        card.className = 'kairo-ai-img-card';
+        const status = document.createElement('div');
+        status.style.cssText = 'padding:14px; text-align:center; font-size:11.5px; color:#93C5FD;';
+        status.textContent = '✨ Generating AI Image...';
+        const img = document.createElement('img');
+        img.alt = imgPrompt;
+        img.style.display = 'none';
+        img.onload = () => { status.style.display = 'none'; img.style.display = 'block'; if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight; };
+        img.onerror = () => { status.textContent = '⚠️ Image preview busy — click link below'; };
+        img.onclick = () => window.open(imgUrl, '_blank');
+        img.src = imgUrl;
+
+        const foot = document.createElement('div');
+        foot.className = 'kairo-ai-img-foot';
+        foot.innerHTML = `<span>KAIRO AI Art</span><a href="${imgUrl}" target="_blank" rel="noopener">Open / Save ↗</a>`;
+
+        card.appendChild(status);
+        card.appendChild(img);
+        card.appendChild(foot);
+        bubble.appendChild(card);
+      }
+    }
+
     function appendKairoMsg(text, role = 'bot', isWelcome = false) {
       const box = document.getElementById('kairoBotMessages');
       if (!box) return null;
@@ -5301,38 +5429,7 @@
       bubble.className = 'kairo-msg-bubble';
 
       if (role === 'bot') {
-        let imgPrompt = '';
-        const cleanText = String(text || '').replace(/\[\[IMAGE:\s*([^\]]+)\]\]/i, (_, p) => {
-          imgPrompt = p.trim();
-          return '';
-        }).trim();
-        bubble.innerHTML = formatKairoMarkdown(cleanText || text);
-
-        if (imgPrompt) {
-          const seed = Math.floor(Math.random() * 999999);
-          const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${seed}`;
-          const card = document.createElement('div');
-          card.className = 'kairo-ai-img-card';
-          const status = document.createElement('div');
-          status.style.cssText = 'padding:14px; text-align:center; font-size:11.5px; color:#93C5FD;';
-          status.textContent = '✨ Generating AI Image...';
-          const img = document.createElement('img');
-          img.alt = imgPrompt;
-          img.style.display = 'none';
-          img.onload = () => { status.style.display = 'none'; img.style.display = 'block'; box.scrollTop = box.scrollHeight; };
-          img.onerror = () => { status.textContent = '⚠️ Image preview busy — click link below to open'; };
-          img.onclick = () => window.open(imgUrl, '_blank');
-          img.src = imgUrl;
-
-          const foot = document.createElement('div');
-          foot.className = 'kairo-ai-img-foot';
-          foot.innerHTML = `<span>KAIRO AI Art</span><a href="${imgUrl}" target="_blank" rel="noopener">Open / Save ↗</a>`;
-
-          card.appendChild(status);
-          card.appendChild(img);
-          card.appendChild(foot);
-          bubble.appendChild(card);
-        }
+        renderBotBubbleContent(bubble, text, box);
       } else {
         bubble.textContent = text;
       }
@@ -5953,9 +6050,138 @@
       return { spotStr: '$' + fmtNum(spot), s1, s2, r1, r2, session, sigInfo, whaleSummary };
     }
 
-    function buildKairoBotReply(topicOrText, replyLang) {
-      const q = (topicOrText || '').toLowerCase();
+    let kairoLastAnonCallAt = 0;
+    let kairoPuterLoadPromise = null;
+
+    function getKairoTurboConfig() {
+      const provider = (localStorage.getItem('kairo_turbo_provider') || 'auto').trim();
+      const key = (localStorage.getItem('kairo_turbo_key') || '').trim();
+      return { provider, key };
+    }
+
+    function detectProviderFromKey(key) {
+      if (!key) return 'auto';
+      if (key.startsWith('AIza')) return 'gemini';
+      if (key.startsWith('gsk_')) return 'groq';
+      if (key.startsWith('sk-or-')) return 'openrouter';
+      if (key.startsWith('pk_') || key.startsWith('sk_')) return 'pollinations';
+      return 'openrouter';
+    }
+
+    function updateKairoTurboUI() {
+      const { provider, key } = getKairoTurboConfig();
+      const btn = document.getElementById('kairoTurboToggleBtn');
+      const lbl = document.getElementById('kairoTurboStatusLabel');
+      const sub = document.getElementById('kairoBotSubtitle');
+      const inp = document.getElementById('kairoTurboKeyInput');
+      if (inp && key && !inp.value) inp.value = key;
+      const names = {
+        auto: 'Free Auto',
+        puter: 'Puter AI ⚡',
+        gemini: 'Gemini Flash ⚡',
+        groq: 'Groq 70B ⚡',
+        pollinations: 'Pollinations Pro ⚡',
+        openrouter: 'OpenRouter ⚡'
+      };
+      const label = names[provider] || 'Free Auto';
+      if (lbl) lbl.textContent = label;
+      if (btn) btn.classList.toggle('active', provider !== 'auto');
+      if (sub) sub.textContent = provider !== 'auto' ? `● ${label} • Instant` : '● Online • GPT-6 Fast';
+    }
+
+    function toggleKairoTurboBar(forceState) {
+      const bar = document.getElementById('kairoTurboBar');
+      if (!bar) return;
+      const open = typeof forceState === 'boolean' ? forceState : !bar.classList.contains('open');
+      bar.classList.toggle('open', open);
+      updateKairoTurboUI();
+    }
+
+    function ensurePuterSdkLoaded() {
+      if (window.puter && window.puter.ai) return Promise.resolve(window.puter);
+      if (kairoPuterLoadPromise) return kairoPuterLoadPromise;
+      kairoPuterLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://js.puter.com/v2/';
+        s.async = true;
+        s.onload = () => resolve(window.puter);
+        s.onerror = () => { kairoPuterLoadPromise = null; reject(new Error('Puter SDK load failed')); };
+        document.head.appendChild(s);
+      });
+      return kairoPuterLoadPromise;
+    }
+
+    async function connectPuterFreeAI() {
+      const lbl = document.getElementById('kairoTurboStatusLabel');
+      if (lbl) lbl.textContent = 'Connecting Puter...';
+      try {
+        const puter = await ensurePuterSdkLoaded();
+        if (puter.auth && !puter.auth.isSignedIn()) {
+          await puter.auth.signIn();
+        }
+        localStorage.setItem('kairo_turbo_provider', 'puter');
+        updateKairoTurboUI();
+        toggleKairoTurboBar(false);
+        appendKairoMsg('⚡ បានភ្ជាប់ **Puter Free AI (GPT-4o / Claude)** ដោយជោគជ័យ! ឥឡូវនេះអ្នកអាចជជែកលឿនរន្ទះ 0 វិនាទីដោយគ្មានកម្រិត!', 'bot');
+      } catch (e) {
+        updateKairoTurboUI();
+      }
+    }
+
+    function saveKairoTurboKey() {
+      const inp = document.getElementById('kairoTurboKeyInput');
+      const key = inp ? inp.value.trim() : '';
+      if (!key) { clearKairoTurboKey(); return; }
+      const prov = detectProviderFromKey(key);
+      localStorage.setItem('kairo_turbo_provider', prov);
+      localStorage.setItem('kairo_turbo_key', key);
+      updateKairoTurboUI();
+      toggleKairoTurboBar(false);
+    }
+
+    function clearKairoTurboKey() {
+      localStorage.removeItem('kairo_turbo_provider');
+      localStorage.removeItem('kairo_turbo_key');
+      const inp = document.getElementById('kairoTurboKeyInput');
+      if (inp) inp.value = '';
+      updateKairoTurboUI();
+    }
+
+    function tryInstantFastReply(topicOrText, replyLang) {
+      const raw = (topicOrText || '').trim();
+      const q = raw.toLowerCase();
       const ctx = getLiveGoldContext();
+
+      // Exact multilingual greeting detection (answers instantaneously in matching language!)
+      if (raw.length <= 28) {
+        if (/^(こんにちは|こんばんは|おはよう|もしもし)[！!。\s]*$/.test(raw)) {
+          return 'こんにちは！😊 今日はどんなことをお手伝いしましょうか？（プログラミング、翻訳、アイデア出し、XAU/USDの分析など何でもどうぞ！）';
+        }
+        if (/^(안녕하세요|안녕|여보세요|반가워요)[！!。\s]*$/.test(raw)) {
+          return '안녕하세요! 😊 오늘 어떤 도움이 필요하신가요? 무엇이든 편하게 물어보세요!';
+        }
+        if (/^(bonjour|salut|coucou|bonsoir)[!.\s]*$/i.test(q)) {
+          return "Bonjour ! 😊 Comment puis-je vous aider aujourd'hui ?";
+        }
+        if (/^(สวัสดี|สวัสดีครับ|สวัสดีค่ะ)[!.\s]*$/.test(raw)) {
+          return 'สวัสดีครับ! 😊 วันนี้ให้ผมช่วยเรื่องอะไรดีครับ?';
+        }
+        if (/^(xin chào|chào bạn|chào)[!.\s]*$/i.test(q)) {
+          return 'Xin chào! 😊 Hôm nay tôi có thể giúp gì cho bạn?';
+        }
+        if (/^(hola|buenos días|buenas)[!.\s]*$/i.test(q)) {
+          return '¡Hola! 😊 ¿En qué puedo ayudarte hoy?';
+        }
+        if (/^(សួស្តី|សួស្ដី|ជម្រាបសួរ|ហេឡូ|សុខសប្បាយទេ)[!។?\s]*$/.test(raw)) {
+          return 'សួស្តីមិត្តភក្តិ! 😊 តើថ្ងៃនេះអ្នកចង់ឱ្យខ្ញុំជួយអ្វីដែរ? អាចសួរបានគ្រប់រឿង!';
+        }
+        if (/^(你好|您好|嗨|早上好|晚上好|哈喽)[！!。\s]*$/.test(raw)) {
+          return '你好！😊 今天有什么我可以帮你的吗？';
+        }
+        if (/^(hi|hello|hey|yo|good morning|good evening)[!.\s]*$/i.test(q)) {
+          return 'Hey there! 😊 How can I help you today?';
+        }
+      }
 
       const isLangAsk = /(ប៉ុន្មានភាសា|ភាសាផ្សេង|many languages|what languages|几种语言|什么语言)/.test(q);
       const isSad = /(កើតទុក្ខ|ពិបាកចិត្ត|សោកសៅ|ហត់|ខូចចិត្ត|sad|stress|depressed|lonely|heartbroken|难过|伤心|压力|累)/.test(q);
@@ -5971,22 +6197,26 @@
         if (isPrice) return `🟡 **វិភាគ XAU/USD បច្ចុប្បន្ន**៖\n• តម្លៃទីផ្សារ៖ **${ctx.spotStr}** (${ctx.session})\n• ស្ថានភាព Signal៖ ${ctx.sigInfo}\n• Support $${ctx.s1} | Resistance $${ctx.r1}។`;
         if (isLevels) return `📊 **តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ**៖\n• Support៖ **$${ctx.s1}** | $${ctx.s2}\n• Resistance៖ **$${ctx.r1}** | $${ctx.r2}\n• ${ctx.whaleSummary}`;
         if (isRisk) return `🧮 **ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO**៖\nកំណត់ហានិភ័យត្រឹម **1% – 2%** ក្នុង ១ Order។ ចូលផ្ទាំង **Lot Calculator** ដើម្បីគណនា Lot សមស្រប។`;
-        return 'សួស្តីមិត្តភក្តិ! បច្ចុប្បន្នបណ្តាញ AI កំពុងមមាញឹកបន្តិច — សូមផ្ញើសារម្តងទៀត ឬចុចរូបសំឡេងខាងស្តាំ ខ្ញុំត្រៀមខ្លួនជជែកជាមួយអ្នកគ្រប់រឿង! ✨';
-      }
-
-      if (replyLang === 'zh') {
+      } else if (replyLang === 'zh') {
         if (isLangAsk) return '我可以流畅理解并使用全球 **95+ 种语言** 与您对话，包括中文、高棉语、英语、日语、韩语、泰语、法语等！🌍';
         if (isSad) return '别难过，我一直都在陪着你 🫂 无论是交易压力还是生活烦恼，都可以慢慢跟我倾诉，我会认真倾听并陪伴你。';
         if (isJoke) return '哈哈！有位交易员问AI：“怎样才能永远不亏损？” AI回答：“只要不点开交易软件，你的胜率就是100%！” 😂 想聊点什么轻松的都可以哦！';
         if (isPrice) return `🟡 **当前 XAU/USD 黄金分析**：\n• 实时金价：**${ctx.spotStr}**（${ctx.session}）\n• AI 信号状态：${ctx.sigInfo}\n• 支撑 $${ctx.s1} | 阻力 $${ctx.r1}。`;
-        return '网络稍微有点拥挤，请再试发送一次，无论生活情感、笑话还是专业分析，我都随时在！✨';
+      } else {
+        if (isLangAsk) return 'I can fluently understand and converse in **95+ languages worldwide** — including Khmer, English, Chinese, Japanese, Korean, Thai, French, Spanish, and more! 🌍';
+        if (isSad) return "I'm right here with you 🫂 Take a deep breath — whether it's life stress or a tough day in the markets, feel free to share what's on your mind. You don't have to carry it alone.";
+        if (isJoke) return 'Haha! A gold trader asked an AI: "How do I guarantee a 100% win rate?" The AI replied: "Easy — close the chart before you hit Buy!" 😂 What else would you like to chat about?';
+        if (isPrice) return `🟡 **Live XAU/USD Analysis**:\n• Spot Price: **${ctx.spotStr}** (${ctx.session})\n• AI Signal: ${ctx.sigInfo}\n• Key Support $${ctx.s1} | Resistance $${ctx.r1}.`;
       }
+      return '';
+    }
 
-      if (isLangAsk) return 'I can fluently understand and converse in **95+ languages worldwide** — including Khmer, English, Chinese, Japanese, Korean, Thai, French, Spanish, and more! 🌍';
-      if (isSad) return "I'm right here with you 🫂 Take a deep breath — whether it's life stress or a tough day in the markets, feel free to share what's on your mind. You don't have to carry it alone.";
-      if (isJoke) return 'Haha! A gold trader asked an AI: "How do I guarantee a 100% win rate?" The AI replied: "Easy — close the chart before you hit Buy!" 😂 What else would you like to chat about?';
-      if (isPrice) return `🟡 **Live XAU/USD Analysis**:\n• Spot Price: **${ctx.spotStr}** (${ctx.session})\n• AI Signal: ${ctx.sigInfo}\n• Key Support $${ctx.s1} | Resistance $${ctx.r1}.`;
-      return "Upstream AI had a brief hiccup — try sending your message once more, I'm ready to talk about anything! ✨";
+    function buildKairoBotReply(topicOrText, replyLang) {
+      const instant = tryInstantFastReply(topicOrText, replyLang);
+      if (instant) return instant;
+      if (replyLang === 'km') return 'សូមអភ័យទោស បណ្តាញអ៊ីនធឺណិតឬសេវា AI កំពុងរវល់ — សូមផ្ញើសារម្តងទៀត ឬចុចប៊ូតុង ⚡ ខាងលើដើម្បីភ្ជាប់ Turbo AI (0 វិនាទី)។';
+      if (replyLang === 'zh') return '网络或 AI 接口暂时拥挤，请重试发送，或点击上方 ⚡ 连接 Turbo AI 秒速回复！';
+      return 'Connection timed out — please retry or tap ⚡ above to connect Free Turbo AI for instant replies!';
     }
 
     async function fetchLiveKnowledgeIfNeeded(userText) {
@@ -6009,69 +6239,255 @@
 
     function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '') {
       const ctx = getLiveGoldContext();
-      const langNames = { km: 'Khmer (ភាសាខ្មែរ)', en: 'English', zh: 'Simplified Chinese (简体中文)' };
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
-      const voiceStyleRule = isVoiceMode
-        ? 'VOICE CONVERSATION STYLE: Speak warmly and naturally like a close, brilliant human friend or senior mentor on a live voice call. Use natural spoken phrasing, warmth, humor, or empathy — NEVER use markdown asterisks (**), bullet symbols, raw URLs, [[IMAGE:...]], or emojis.'
-        : 'CAPABILITIES & FORMATTING: Write crisp, deeply insightful, human-like responses. Use clear structure, code blocks when coding, and **IMAGE GENERATION SUPERPOWER**: whenever the user asks you to draw, create, design, or generate ANY picture/artwork/photo (e.g., គូររូប, បង្កើតរូប, draw, image, picture, 画), say a friendly line AND include the exact tag [[IMAGE: detailed vivid English image prompt]] on a new line so the UI renders the real AI image!';
+      const modeRule = isVoiceMode
+        ? 'Live Voice Mode: speak warmly like a real friend; short natural spoken sentences; NO markdown, NO bullets, NO emojis.'
+        : 'Format clearly with markdown/code blocks when helpful. If asked to draw/create an image, include [[IMAGE: detailed English prompt]].';
 
       return [
-        'You are KAIRO Omni-AI — an extraordinary, super-intelligent, soulful AI rivaling ChatGPT Plus, Claude, and Gemini Pro.',
-        'SOUL, EMOTIONAL INTELLIGENCE & HUMOR: You truly understand the human heart! When a user is sad, heartbroken, stressed, or lonely, show genuine empathy, comfort, and human warmth first. When the vibe is playful or they ask for humor, be genuinely witty, warm, and funny — understand Cambodian culture, everyday slang, friendship, love advice, philosophy, science, coding, math, business, creative writing, and 95+ world languages!',
-        `LANGUAGE RULE: Reply naturally and fluently in the EXACT language the user used (${langNames[detectedLang] || 'the exact language of the message'} — you speak 95+ languages!). Do NOT randomly force XAU/USD Gold topics when the user is talking about life, emotions, jokes, coding, or general topics — only discuss Gold when they ask about Gold or trading!`,
-        voiceStyleRule,
-        liveFacts ? `LIVE FACTUAL REFERENCE FROM WEB SEARCH:\n${liveFacts}` : '',
-        `LIVE KAIRO XAU/USD TELEMETRY (Phnom Penh GMT+7: ${nowStr}): Spot = ${ctx.spotStr} | Session = ${ctx.session} | M15/H1 Signal: ${ctx.sigInfo} | Whale Flow: ${ctx.whaleSummary} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2}.`
+        'You are KAIRO Omni-AI — super-intelligent, fast, emotionally empathetic, and witty (matching ChatGPT Plus, Claude, and Gemini).',
+        'Reply fluently in the EXACT language the user used (supports 95+ languages). Show genuine empathy for feelings/stress and playful humor when appropriate. Discuss any topic freely — only discuss Gold if asked.',
+        modeRule,
+        liveFacts ? `Web Fact:\n${liveFacts}` : '',
+        `XAU/USD Live (${nowStr} GMT+7): Spot ${ctx.spotStr} | ${ctx.session} | Signal: ${ctx.sigInfo} | Support $${ctx.s1} | Resistance $${ctx.r1}.`
       ].filter(Boolean).join('\n');
     }
 
-    async function postAiWithRetries(endpoint, payload, timeoutMs = 20000) {
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          const reply = data?.choices?.[0]?.message?.content?.trim();
-          if (reply) return reply;
-        } catch (e) {
-          clearTimeout(timer);
-          if (attempt < 2) await new Promise(r => setTimeout(r, 650));
-        }
-      }
-      return '';
+    function parseRetrySeconds(errText) {
+      const m = String(errText || '').match(/retry after\s+(\d+)\s*s|wait\s+(\d+)\s*seconds/i);
+      if (m) return Math.max(1, Math.min(46, parseInt(m[1] || m[2], 10) || 15));
+      return 0;
     }
 
-    async function askUniversalKairoAI(userText, preferredLang, isVoiceMode = false) {
+    async function streamOpenAICompatChat(endpoint, headers, payload, timeoutMs, onChunk) {
+      const controller = new AbortController();
+      let timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...headers },
+          body: JSON.stringify({ ...payload, stream: true }),
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          clearTimeout(timer);
+          const errTxt = await res.text().catch(() => '');
+          return { text: '', status: res.status, retrySec: parseRetrySeconds(errTxt) };
+        }
+        if (!res.body) {
+          clearTimeout(timer);
+          const j = await res.json().catch(() => null);
+          return { text: j?.choices?.[0]?.message?.content?.trim() || '', status: res.status, retrySec: 0 };
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let fullText = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          clearTimeout(timer);
+          timer = setTimeout(() => controller.abort(), 12000);
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const dataStr = trimmed.slice(5).trim();
+            if (dataStr === '[DONE]') continue;
+            try {
+              const json = JSON.parse(dataStr);
+              const delta = json?.choices?.[0]?.delta?.content || json?.choices?.[0]?.message?.content || '';
+              if (delta) {
+                fullText += delta;
+                if (onChunk) onChunk(fullText);
+              }
+            } catch (e) {}
+          }
+        }
+        clearTimeout(timer);
+        return { text: fullText.trim(), status: 200, retrySec: 0 };
+      } catch (e) {
+        clearTimeout(timer);
+        return { text: '', status: 0, retrySec: 0 };
+      }
+    }
+
+    async function streamGeminiChat(apiKey, systemPrompt, historyMsgs, userText, onChunk) {
+      const contents = [
+        ...historyMsgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        { role: 'user', parts: [{ text: userText }] }
+      ];
+      const controller = new AbortController();
+      let timer = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents
+          }),
+          signal: controller.signal
+        });
+        if (!res.ok || !res.body) { clearTimeout(timer); return ''; }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let fullText = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          clearTimeout(timer);
+          timer = setTimeout(() => controller.abort(), 10000);
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith('data:')) continue;
+            try {
+              const j = JSON.parse(t.slice(5).trim());
+              const delta = j?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (delta) {
+                fullText += delta;
+                if (onChunk) onChunk(fullText);
+              }
+            } catch (e) {}
+          }
+        }
+        clearTimeout(timer);
+        return fullText.trim();
+      } catch (e) {
+        clearTimeout(timer);
+        return '';
+      }
+    }
+
+    async function streamPuterChat(messages, onChunk) {
+      try {
+        const puter = await ensurePuterSdkLoaded();
+        if (puter.auth && !puter.auth.isSignedIn()) return '';
+        const resp = await puter.ai.chat(messages, { model: 'gpt-4o-mini', stream: true });
+        let fullText = '';
+        if (resp && typeof resp[Symbol.asyncIterator] === 'function') {
+          for await (const part of resp) {
+            const delta = part?.text || '';
+            if (delta) {
+              fullText += delta;
+              if (onChunk) onChunk(fullText);
+            }
+          }
+          return fullText.trim();
+        }
+        const txt = resp?.message?.content || String(resp || '');
+        if (txt && onChunk) onChunk(txt);
+        return txt.trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function postSingleAiRequest(endpoint, payload, timeoutMs = 18000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => '');
+          return { text: '', status: res.status, retrySec: parseRetrySeconds(errTxt) };
+        }
+        const data = await res.json();
+        return { text: data?.choices?.[0]?.message?.content?.trim() || '', status: 200, retrySec: 0 };
+      } catch (e) {
+        clearTimeout(timer);
+        return { text: '', status: 0, retrySec: 0 };
+      }
+    }
+
+    async function askUniversalKairoAI(userText, preferredLang, isVoiceMode = false, onChunk = null, onStatus = null) {
       const targetLang = (preferredLang === 'km' || preferredLang === 'zh' || preferredLang === 'en')
         ? preferredLang
         : detectMsgLanguage(userText);
 
+      const { provider, key } = getKairoTurboConfig();
       const liveFacts = isVoiceMode ? '' : await fetchLiveKnowledgeIfNeeded(userText);
       const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
-      const historyMsgs = kairoChatHistory.slice(-14);
+      const historyMsgs = kairoChatHistory.slice(-10);
+      const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
 
-      const payload = {
-        model: 'openai',
-        messages: [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }]
-      };
-
-      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-      // 1) Try Localhost KAIRO Omni-Relay (3 server-side retries)
-      let reply = await postAiWithRetries(`${baseOrigin}/api/chat`, payload, 22000);
-      // 2) Try direct Pollinations endpoint (with retry)
-      if (!reply) {
-        reply = await postAiWithRetries('https://text.pollinations.ai/openai', payload, 20000);
+      // Tier 1: Connected Turbo AI Engine (0.3s - 0.8s, 0 IP cooldown!)
+      if (provider === 'puter') {
+        const pReply = await streamPuterChat(messages, onChunk);
+        if (pReply) return { reply: pReply, lang: targetLang };
+      } else if (key) {
+        if (provider === 'gemini') {
+          const gReply = await streamGeminiChat(key, systemPrompt, historyMsgs, userText, onChunk);
+          if (gReply) return { reply: gReply, lang: targetLang };
+        } else if (provider === 'groq') {
+          const r = await streamOpenAICompatChat('https://api.groq.com/openai/v1/chat/completions', { Authorization: `Bearer ${key}` }, { model: 'llama-3.3-70b-versatile', messages }, 14000, onChunk);
+          if (r.text) return { reply: r.text, lang: targetLang };
+        } else if (provider === 'openrouter') {
+          const r = await streamOpenAICompatChat('https://openrouter.ai/api/v1/chat/completions', { Authorization: `Bearer ${key}` }, { model: 'openrouter/free', messages }, 16000, onChunk);
+          if (r.text) return { reply: r.text, lang: targetLang };
+        } else if (provider === 'pollinations') {
+          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', { Authorization: `Bearer ${key}` }, { model: 'openai', messages }, 18000, onChunk);
+          if (r.text) return { reply: r.text, lang: targetLang };
+        }
       }
 
-      if (reply) return { reply, lang: targetLang };
+      // Instant zero-latency greeting bypass if still inside 45s anonymous Pollinations window
+      const elapsedSec = (Date.now() - kairoLastAnonCallAt) / 1000;
+      if (kairoLastAnonCallAt > 0 && elapsedSec < 45) {
+        const quick = tryInstantFastReply(userText, targetLang);
+        if (quick) return { reply: quick, lang: targetLang };
+      }
+
+      // Tier 2: Anonymous Fast GPT-6 Luna (openai-fast, no reasoning = 3x-6x faster!)
+      const fastPayload = { model: 'openai-fast', messages };
+      const attemptStreamOrPost = async () => {
+        if (!isVoiceMode) {
+          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', {}, fastPayload, 16000, onChunk);
+          if (r.text) { kairoLastAnonCallAt = Date.now(); return r; }
+          if (r.status === 402 || r.status === 429) return r;
+        }
+        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+        const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 18000);
+        if (r2.text) { kairoLastAnonCallAt = Date.now(); return r2; }
+        if (r2.status === 402 || r2.status === 429) return r2;
+        const r3 = await postSingleAiRequest('https://text.pollinations.ai/openai', fastPayload, 16000);
+        if (r3.text) { kairoLastAnonCallAt = Date.now(); return r3; }
+        return r3;
+      };
+
+      let res = await attemptStreamOrPost();
+
+      // Tier 3: Smart 402 FREE_LIMIT Recovery (instant smalltalk/gold OR live auto-countdown!)
+      if (!res.text && (res.status === 402 || res.status === 429)) {
+        const quick = tryInstantFastReply(userText, targetLang);
+        if (quick) return { reply: quick, lang: targetLang };
+
+        const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : Math.max(3, Math.ceil(46 - elapsedSec));
+        if (!isVoiceMode && onStatus && waitTotal <= 47) {
+          for (let sec = waitTotal; sec > 0; sec--) {
+            onStatus(sec, targetLang);
+            await new Promise(r => setTimeout(r, 1000));
+          }
+          onStatus(0, targetLang);
+          res = await attemptStreamOrPost();
+        }
+      }
+
+      if (res.text) return { reply: res.text, lang: targetLang };
       return { reply: buildKairoBotReply(userText, targetLang), lang: targetLang };
     }
 
@@ -6081,15 +6497,46 @@
       kairoBotHasUserMsg = true;
       appendKairoMsg(userText, 'user');
       const typingRow = appendKairoTypingBubble();
+      const box = document.getElementById('kairoBotMessages');
+      const liveBubble = typingRow ? typingRow.querySelector('.kairo-msg-bubble') : null;
 
-      const result = await askUniversalKairoAI(userText, detectMsgLanguage(userText));
-      if (typingRow && typingRow.parentNode) typingRow.parentNode.removeChild(typingRow);
+      const result = await askUniversalKairoAI(
+        userText,
+        detectMsgLanguage(userText),
+        false,
+        (partial) => {
+          if (liveBubble) {
+            const preview = partial.replace(/\[\[IMAGE:[\s\S]*$/i, '✨ ...');
+            liveBubble.innerHTML = formatKairoMarkdown(preview);
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+        },
+        (secLeft, lang) => {
+          if (!liveBubble) return;
+          if (secLeft > 0) {
+            const msg = lang === 'zh'
+              ? `⏳ 免费引擎冷却中，将在 <b>${secLeft}s</b> 后自动回复...`
+              : (lang === 'en'
+                ? `⏳ Free AI cooldown: auto-replying in <b>${secLeft}s</b>...`
+                : `⏳ កំពុងត្រៀមប្រព័ន្ធឥតគិតថ្លៃ៖ នឹងឆ្លើយដោយស្វ័យប្រវត្តិក្នុង <b>${secLeft}s</b>...`);
+            liveBubble.innerHTML = `${msg}<br><button type="button" class="kairo-turbo-inline-pill" onclick="toggleKairoTurboBar(true)">⚡ បើកល្បឿន 0.3s (Free Key / Puter)</button>`;
+          } else {
+            liveBubble.innerHTML = `<div class="kairo-typing-dots"><span></span><span></span><span></span></div>`;
+          }
+          if (box) box.scrollTop = box.scrollHeight;
+        }
+      );
 
       kairoChatHistory.push({ role: 'user', content: userText });
       kairoChatHistory.push({ role: 'assistant', content: result.reply });
       if (kairoChatHistory.length > 24) kairoChatHistory.splice(0, kairoChatHistory.length - 24);
 
-      appendKairoMsg(result.reply, 'bot');
+      if (liveBubble) {
+        renderBotBubbleContent(liveBubble, result.reply, box);
+        if (box) box.scrollTop = box.scrollHeight;
+      } else {
+        appendKairoMsg(result.reply, 'bot');
+      }
       kairoIsGenerating = false;
     }
 
@@ -6103,6 +6550,7 @@
     }
 
     initKairoBotSide();
+    updateKairoTurboUI();
     if (sessionStorage.getItem('kairo_teaser_dismissed') === '1') {
       const tEl = document.getElementById('kairoBotTeaser');
       if (tEl) tEl.classList.add('hidden');

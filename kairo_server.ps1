@@ -236,16 +236,33 @@ try {
         }
         $aiOk = $false
         $aiBytes = [byte[]]@()
-        for ($attempt = 1; $attempt -le 3; $attempt++) {
+        $aiErrStatus = 502
+        $aiErrBody = '{"error":"upstream_unavailable"}'
+        for ($attempt = 1; $attempt -le 2; $attempt++) {
           try {
-            $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 22 -UseBasicParsing -ErrorAction Stop
+            $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 18 -UseBasicParsing -ErrorAction Stop
             if ($resp.StatusCode -eq 200 -and $resp.Content) {
               $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($resp.Content)
               $aiOk = $true
               break
             }
           } catch {
-            if ($attempt -lt 3) { Start-Sleep -Milliseconds (450 * $attempt) }
+            $code = 0
+            $bodyTxt = ''
+            if ($_.Exception.Response) {
+              $code = [int]$_.Exception.Response.StatusCode
+              try {
+                $esr = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
+                $bodyTxt = $esr.ReadToEnd()
+                $esr.Dispose()
+              } catch {}
+            }
+            if ($code -eq 402 -or $code -eq 429 -or $code -eq 400) {
+              $aiErrStatus = $code
+              if ($bodyTxt) { $aiErrBody = $bodyTxt }
+              break
+            }
+            if ($attempt -lt 2) { Start-Sleep -Milliseconds 600 }
           }
         }
         if ($aiOk) {
@@ -254,8 +271,10 @@ try {
           $res.ContentLength64 = $aiBytes.Length
           $res.OutputStream.Write($aiBytes, 0, $aiBytes.Length)
         } else {
-          $res.StatusCode = 502
-          $errBytes = [System.Text.Encoding]::UTF8.GetBytes('{"error":"upstream_unavailable"}')
+          $res.StatusCode = $aiErrStatus
+          $res.ContentType = 'application/json; charset=utf-8'
+          $errBytes = [System.Text.Encoding]::UTF8.GetBytes($aiErrBody)
+          $res.ContentLength64 = $errBytes.Length
           $res.OutputStream.Write($errBytes, 0, $errBytes.Length)
         }
         $res.Close()
