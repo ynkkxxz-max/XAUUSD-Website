@@ -19,6 +19,7 @@ $VoiceMap = @{
 }
 
 $TtsCache = @{}
+$SearchCache = @{}
 
 function Get-SecMsGecToken {
   $token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
@@ -191,7 +192,7 @@ try {
       $path = $req.Url.AbsolutePath
 
       if ($path -eq '/api/health') {
-        $payload = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true,"engine":"kairo-omni-ai-v3"}')
+        $payload = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true,"engine":"kairo-omni-ai-v5"}')
         $res.ContentType = 'application/json; charset=utf-8'
         $res.ContentLength64 = $payload.Length
         $res.OutputStream.Write($payload, 0, $payload.Length)
@@ -304,32 +305,114 @@ try {
         $q = Parse-QueryString $req.Url.Query
         $query = if ($q.ContainsKey('q')) { $q['q'].Trim() } else { '' }
         $snippets = New-Object System.Collections.Generic.List[string]
+        $resolvedTopic = $query
+
         if ($query) {
-          $cleanQ = ($query -replace '^(តើ|អ្វីទៅជា|នរណាជា|ប្រាប់ពី|what is|who is|define|explain)\s*', '' -replace '\s*(គឺជាអ្វី|ជាអ្វី|ជានរណា|ដូចម្តេច)\s*[?？។]*$', '').Trim('?', '？', '។', ' ')
+          $ckey = $query.ToLowerInvariant()
+          if ($SearchCache.ContainsKey($ckey)) {
+            $cachedBytes = [System.Text.Encoding]::UTF8.GetBytes($SearchCache[$ckey])
+            $res.ContentType = 'application/json; charset=utf-8'
+            $res.ContentLength64 = $cachedBytes.Length
+            $res.OutputStream.Write($cachedBytes, 0, $cachedBytes.Length)
+            $res.Close()
+            continue
+          }
+
+          # Strip conversational request wrappers across Khmer, English, and Chinese to isolate the core subject
+          $cleanQ = $query
+          $cleanQ = $cleanQ -replace '(?i)^(please\s+|can you\s+|could you\s+|help me\s+)?(write an essay (about|on)|write about|explain in detail|explain|summarize|tell me about|what do you know about|what is|who is|who was|history of|biography of|define|describe)\s+', ''
+          $cleanQ = $cleanQ -replace '^(សូមអ្នក|សូមជួយ|សូម|ជួយ|តើអ្នកអាច)?\s*(សរសេរ|រៀបរាប់|ពន្យល់|ប្រាប់|បកស្រាយ|សង្ខេប)\s*', ''
+          $cleanQ = $cleanQ -replace '^(សំណេរបែបពន្យល់|សំណេរអត្ថាធិប្បាយ|សំណេរ|អត្ថបទ|ប្រវត្តិសង្ខេប|ប្រវត្តិ|ជីវប្រវត្តិ|អំពី|ពី)\s*', ''
+          $cleanQ = $cleanQ -replace '^(តើ|អ្វីទៅជា|នរណាជា|ប្រាប់ពី)\s*', ''
+          $cleanQ = $cleanQ -replace '^(请帮我|请你|请|帮我)?(写一篇关于|写一下|详细解释|解释一下|介绍一下|什么是|谁是|关于)\s*', ''
+          $cleanQ = $cleanQ -replace '\s*(ដោយផ្អែកលើការពិត|ឱ្យបានច្បាស់|ឱ្យបានលម្អិត|គឺជាអ្វី|ជាអ្វី|ជានរណា|ដូចម្តេច|មានន័យដូចម្តេច|的作文|是什么|是谁)\s*[?？។.\s]*$', ''
+          $cleanQ = $cleanQ.Trim('?', '？', '។', '.', ' ', '"', "'", '«', '»')
           if (-not $cleanQ) { $cleanQ = $query }
+          $resolvedTopic = $cleanQ
+
+          $variants = New-Object System.Collections.Generic.List[string]
+          $variants.Add($cleanQ)
+          if ($cleanQ -match '^រឿង\s*(.+)$' -and $Matches[1].Trim().Length -ge 3) {
+            $variants.Add($Matches[1].Trim())
+          }
+
           $hasAscii = ($cleanQ -match '[A-Za-z]{2,}')
           $hasKhmer = ($cleanQ -match '[\u1780-\u17FF]')
           $hasChinese = ($cleanQ -match '[\u4E00-\u9FFF]')
           $wikiLangs = if ($hasAscii) { @('en') } elseif ($hasKhmer) { @('km', 'en') } elseif ($hasChinese) { @('zh', 'en') } else { @('en') }
-          $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/3.0 (https://localhost)' }
-          foreach ($wl in $wikiLangs) {
+          $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/5.0 (https://localhost)' }
+          $enBridgeTitles = New-Object System.Collections.Generic.List[string]
+
+          foreach ($vQuery in $variants) {
+            foreach ($wl in $wikiLangs) {
+              try {
+                $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($vQuery) + "&gsrlimit=2&prop=extracts|langlinks&exchars=1500&explaintext=1&lllang=en&format=json"
+                $wRes = Invoke-RestMethod -Uri $wUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
+                if ($wRes.query -and $wRes.query.pages) {
+                  foreach ($prop in $wRes.query.pages.PSObject.Properties) {
+                    $pg = $prop.Value
+                    $ext = [string]$pg.extract
+                    if ($ext -and $ext.Trim().Length -gt 40) {
+                      $t = [string]$pg.title
+                      $trimExt = $ext.Trim()
+                      if ($trimExt.Length -gt 1100) { $trimExt = $trimExt.Substring(0, 1100) + '...' }
+                      $snippets.Add("[${wl}.wiki: $t] $trimExt")
+                    }
+                    if ($wl -ne 'en' -and $pg.langlinks) {
+                      foreach ($ll in $pg.langlinks) {
+                        $enT = [string]$ll.'*'
+                        if ($enT -and -not $enBridgeTitles.Contains($enT)) { $enBridgeTitles.Add($enT) }
+                      }
+                    }
+                  }
+                }
+                if ($snippets.Count -ge 2 -or $enBridgeTitles.Count -gt 0) { break }
+              } catch {}
+            }
+            if ($snippets.Count -ge 2 -or $enBridgeTitles.Count -gt 0) { break }
+          }
+
+          # Bridge localized Wikipedia subjects into full peer-reviewed English Wikipedia knowledge
+          if ($enBridgeTitles.Count -gt 0) {
             try {
-              $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($cleanQ) + "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&format=json"
-              $wRes = Invoke-RestMethod -Uri $wUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
-              if ($wRes.query -and $wRes.query.pages) {
-                foreach ($prop in $wRes.query.pages.PSObject.Properties) {
-                  $ext = [string]$prop.Value.extract
-                  if ($ext -and $ext.Trim()) {
-                    $snippets.Add($ext.Trim())
-                    break
+              $joinedTitles = ($enBridgeTitles | Select-Object -First 2 | ForEach-Object { [System.Uri]::EscapeDataString($_) }) -join '|'
+              $enBridgeUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=$joinedTitles&prop=extracts&exchars=1600&explaintext=1&format=json"
+              $enRes = Invoke-RestMethod -Uri $enBridgeUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
+              if ($enRes.query -and $enRes.query.pages) {
+                foreach ($prop in $enRes.query.pages.PSObject.Properties) {
+                  $pg = $prop.Value
+                  $ext = [string]$pg.extract
+                  if ($ext -and $ext.Trim().Length -gt 40) {
+                    $trimExt = $ext.Trim()
+                    if ($trimExt.Length -gt 1400) { $trimExt = $trimExt.Substring(0, 1400) + '...' }
+                    $snippets.Add("[en.wiki: $($pg.title)] $trimExt")
                   }
                 }
               }
-              if ($snippets.Count -gt 0) { break }
+            } catch {}
+          }
+
+          # DuckDuckGo Instant Answer JSON fallback for entities, science, concepts, tech, and quick world facts
+          if ($snippets.Count -eq 0) {
+            try {
+              $ddgUrl = "https://api.duckduckgo.com/?q=" + [System.Uri]::EscapeDataString($cleanQ) + "&format=json&no_html=1&skip_disambig=1"
+              $ddg = Invoke-RestMethod -Uri $ddgUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
+              if ($ddg.AbstractText) {
+                $snippets.Add("[DDG: $($ddg.Heading)] $($ddg.AbstractText)")
+              } elseif ($ddg.RelatedTopics -and $ddg.RelatedTopics.Count -gt 0 -and $ddg.RelatedTopics[0].Text) {
+                $snippets.Add("[DDG] $($ddg.RelatedTopics[0].Text)")
+              }
             } catch {}
           }
         }
-        $outJson = (@{ ok = ($snippets.Count -gt 0); summary = ($snippets -join "`n") } | ConvertTo-Json -Compress)
+
+        $joinedSummary = ($snippets -join "`n`n")
+        if ($joinedSummary.Length -gt 2600) { $joinedSummary = $joinedSummary.Substring(0, 2600) }
+        $outJson = (@{ ok = ($snippets.Count -gt 0); topic = $resolvedTopic; summary = $joinedSummary } | ConvertTo-Json -Compress)
+        if ($query -and $snippets.Count -gt 0) {
+          if ($SearchCache.Count -gt 150) { $SearchCache.Clear() }
+          $SearchCache[$query.ToLowerInvariant()] = $outJson
+        }
         $outBytes = [System.Text.Encoding]::UTF8.GetBytes($outJson)
         $res.ContentType = 'application/json; charset=utf-8'
         $res.ContentLength64 = $outBytes.Length
@@ -388,7 +471,7 @@ try {
         if (-not $aiOk) {
           for ($attempt = 1; $attempt -le 2; $attempt++) {
             try {
-              $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 18 -UseBasicParsing -ErrorAction Stop
+              $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 26 -UseBasicParsing -ErrorAction Stop
               if ($resp.StatusCode -eq 200 -and $resp.Content) {
                 $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($resp.Content)
                 $aiOk = $true

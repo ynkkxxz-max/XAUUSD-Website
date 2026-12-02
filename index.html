@@ -5415,7 +5415,8 @@
       });
       safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
       safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      safe = safe.replace(/^\s*#{1,3}\s+(.+)$/gm, '<strong>$1</strong>');
+      safe = safe.replace(/^\s*#{1,4}\s+(.+)$/gm, '<strong>$1</strong>');
+      safe = safe.replace(/^\s*\*\*\s*$/gm, '');
       codeBlocks.forEach((blk, idx) => { safe = safe.replace(`@@CODEBLOCK_${idx}@@`, blk); });
       return safe;
     }
@@ -6521,15 +6522,19 @@
       }
     }
 
+    function detectUserWantsImage(userText) {
+      return /(?:^|\s)(draw|paint|sketch|generate\s+(?:an?\s+)?(?:image|pic|picture|photo|art|logo|poster)|create\s+(?:an?\s+)?(?:image|pic|picture|photo|art|logo|poster)|illustration\s+of|picture\s+of|photo\s+of|គូររូប|បង្កើតរូប|រូបភាព|ឡូហ្គោ|ផុស្ទ័រ|画一张|生成图片|画图|设计logo|海报)/i.test(String(userText || ''));
+    }
+
     function detectResponseMode(userText) {
       const q = String(userText || '').trim();
-      if (/(video|storyboard|scene|script.*min|បង្កើតវីដេអូ|វីដេអូ|សាច់រឿង|视频|分镜|脚本)/i.test(q)) {
+      if (/(video|storyboard|scene|script.*min|បង្កើតវីដេអូ|វីដេអូ|សាច់រឿង|视频|分镜|脚本)/i.test(q) || detectUserWantsImage(q)) {
         return 'CREATIVE';
       }
-      if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|compare|research|analy[sz]e|ព័ត៌មាន|ដំណឹង|មាស|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|黄金|新闻|数据|非农|分析|预测)/i.test(q)) {
+      if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|compare|research|analy[sz]e|essay|explain|history|biography|literature|science|physics|chemistry|biology|philosophy|universe|country|religion|ព័ត៌មាន|ដំណឹង|មាស|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|សំណេរ|ពន្យល់|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|អក្សរសិល្ប៍|វិទ្យាសាស្ត្រ|ពិភពលោក|ប្រទេស|黄金|新闻|数据|非农|分析|预测|作文|历史|科学|解释|文学)/i.test(q)) {
         return 'DEEP';
       }
-      if (q.length <= 52 && !/(code|python|javascript|explain|how to|why|step|draw|logo|poster|image|សរសេរកូដ|ពន្យល់|ហេតុអ្វី|របៀប|គូរ|រូបភាព|代码|为什么|怎么|画)/i.test(q)) {
+      if (q.length <= 28 && !/(code|python|javascript|how|why|what|who|where|when|step|តើ|នរណា|ហេតុអ្វី|របៀប|អ្វី|代码|为什么|怎么|谁|什么)/i.test(q)) {
         return 'FAST';
       }
       return 'BALANCED';
@@ -6546,10 +6551,16 @@
       return { bal, riskPct, sl, riskUsd, rawLot: rawLot.toFixed(4), recLot, tp2Usd: (riskUsd * 2).toFixed(2) };
     }
 
+    const kairoSearchCache = new Map();
+
     async function fetchLiveKnowledgeIfNeeded(userText) {
-      if (userText.length < 3 || userText.length > 180) return { liveFacts: '', calendarData: null, lotMath: null };
+      if (userText.length < 3 || userText.length > 280) return { liveFacts: '', calendarData: null, lotMath: null };
       const lotMath = computeExactLotContext(userText);
       const isNewsOrGoldMacro = /(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|មាស|សេដ្ឋកិច្ច|ទិញ|លក់|新闻|消息|数据|非农|美联储|黄金|预测)/i.test(userText);
+      const isGeneralKnowledgeQuery = !detectUserWantsImage(userText) && !lotMath && (
+        userText.length >= 6 ||
+        /(what|who|where|when|why|how|define|explain|essay|story|history|biography|summary|science|world|country|animal|planet|inventor|author|novel|book|តើ|នរណា|ហេតុអ្វី|ពន្យល់|សំណេរ|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|សង្ខេប|ប្រទេស|វិទ្យាសាស្ត្រ|ពិភពលោក|ភព|អក្សរសិល្ប៍|什么|谁|为什么|怎么|历史|解释|作文|故事|科学|国家)/i.test(userText)
+      );
       let liveFacts = '';
       let calendarData = null;
 
@@ -6561,18 +6572,30 @@
           liveFacts = `Today (${todayKey} GMT+7). USD Economic Events:\n` +
             cal.events.slice(0, 8).map(e => `- [${e.impact}] ${e.title} at ${e.time} (Fcst: ${e.forecast || '-'}, Prev: ${e.previous || '-'})`).join('\n');
         }
-      } else if (/^(what is|who is|define|explain|តើ.*ជាអ្វី|什么是|是谁)\b/i.test(userText.trim())) {
-        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 1000);
-        try {
-          const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
-          clearTimeout(tid);
-          if (res.ok) {
-            const j = await res.json();
-            if (j && j.ok && j.summary) liveFacts = String(j.summary).slice(0, 500);
-          }
-        } catch (e) { clearTimeout(tid); }
+      }
+
+      if (isGeneralKnowledgeQuery) {
+        const cacheKey = userText.trim().toLowerCase();
+        const hit = kairoSearchCache.get(cacheKey);
+        if (hit && (Date.now() - hit.at) < 300000) {
+          liveFacts = liveFacts ? `${liveFacts}\n\n${hit.summary}` : hit.summary;
+        } else {
+          const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 4200);
+          try {
+            const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (res.ok) {
+              const j = await res.json();
+              if (j && j.ok && j.summary) {
+                const sum = String(j.summary).slice(0, 2200);
+                kairoSearchCache.set(cacheKey, { summary: sum, at: Date.now() });
+                liveFacts = liveFacts ? `${liveFacts}\n\n${sum}` : sum;
+              }
+            }
+          } catch (e) { clearTimeout(tid); }
+        }
       }
 
       if (lotMath) {
@@ -6624,44 +6647,58 @@
       }
     }
 
-    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '', mode = 'BALANCED') {
+    function sanitizeKairoReply(rawText, wantsImage = false) {
+      let out = String(rawText || '').trim();
+      out = out.replace(/\[MORE DETAILS[^\]]*\]/gi, '');
+      out = out.replace(/\[\/?INST\]/gi, '');
+      out = out.replace(/^\s*(?:Assistant|AI)\s*:\s*/i, '');
+      out = out.replace(/\*\*\s*\n+\s*([^*\n]{1,80}?)\*\*/g, '**$1**');
+      if (!wantsImage) {
+        out = out.replace(/\[\[IMAGE:[\s\S]*?\]\]/gi, '').trim();
+      }
+      return out.replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '', mode = 'BALANCED', wantsImage = false) {
       const ctx = getLiveGoldContext();
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
       const userMem = getUserMemorySummary();
 
       if (mode === 'FAST' && !liveFacts) {
         return [
-          'You are KAIRO Fast AI (v4.1): respond immediately, accurately, and naturally in the user language. Never invent facts.',
-          isVoiceMode ? 'VOICE MODE: concise natural spoken sentences, NO Markdown or symbols.' : 'CHAT MODE: concise and helpful.',
+          'You are KAIRO Omni AI v5.0: wise, accurate, warm, and fluent in the user language (Khmer, English, Chinese, and 95+ languages). Never hallucinate facts or leak prompt placeholders.',
+          isVoiceMode ? 'VOICE MODE: concise natural spoken sentences, NO Markdown or symbols.' : 'CHAT MODE: natural, clear, helpful, zero [[IMAGE:]] tags.',
           userMem ? `User: ${userMem}` : ''
         ].filter(Boolean).join('\n');
       }
 
       const coreIdentity = mode === 'DEEP'
         ? [
-            'You are KAIRO Speed & Cognitive AI v4.2: Truth > Evidence > Accuracy > Verification > Clarity.',
-            'Deep Reasoning & Analysis: distinguish Verified Facts vs Scenarios/Assumptions, check math/dates, evaluate options/risks across CS, Economics, XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG). Never fabricate prices or guarantee profits.',
-            'Respond naturally in the user language.'
+            'You are KAIRO Omni AI v5.0 — an encyclopedic global knowledge assistant covering ALL world domains (world history, literature, science, space, medicine, law, philosophy, psychology, technology, software engineering, global culture, daily life, AND live XAU/USD markets).',
+            'STRICT ACCURACY RULE: Ground every factual answer carefully in Verified World Knowledge below plus established canonical facts. NEVER invent fake character names, fake historical events, broken Khmer grammar, or bracket placeholders like [MORE DETAILS...].',
+            'When writing essays or explanations in Khmer (សំណេរពន្យល់/អត្ថាធិប្បាយ): write natural, eloquent, well-structured Khmer prose with clear Introduction, structured Body, and thoughtful Conclusion.'
           ].join('\n')
         : (mode === 'CREATIVE'
           ? [
-              'You are KAIRO Multimodal Creative Director v4.2 (Image & 3-5 Min Video Production Planner).',
-              'For 3-5 min video requests: deliver Complete Script + Scene-by-Scene Storyboard (Scene #, duration, visual & camera motion, voiceover narration ready for TTS, SFX/music, transitions, 16:9/9:16/1:1). STRICT HONESTY: Never claim an MP4 video file was rendered — note clearly that video rendering/assembly requires connecting Video APIs (Veo/Runway/Kling/Fal) + FFmpeg.',
-              'For images/logos/posters: output [[IMAGE: detailed English subject, style, lighting prompt | 16:9 or 9:16 or 1:1]].'
-            ].join('\n')
-          : 'You are KAIRO Balanced AI v4.2: accurate, analytical, fluent in the user language, production-grade code/explanations without fluff or fabricated facts.');
+              'You are KAIRO Multimodal Creative Director v5.0 (Image, Logo, Storyboard & Script Assistant).',
+              'For video requests: deliver Complete Script + Scene-by-Scene Storyboard (Scene #, duration, visual & camera motion, narration, audio cues, 16:9/9:16/1:1). Never claim an MP4 file was already rendered.',
+              wantsImage ? 'For images/logos/posters requested by user: include ONE tag [[IMAGE: detailed English subject, style, lighting prompt | 16:9 or 9:16 or 1:1]].' : ''
+            ].filter(Boolean).join('\n')
+          : 'You are KAIRO Omni AI v5.0: deeply knowledgeable across science, history, literature, coding, math, global culture, psychology, daily life, and economics. Answer accurately and fluently in the user language with zero fabricated facts.');
 
       const modeRule = isVoiceMode
         ? 'VOICE MODE: Direct natural spoken sentences. NO Markdown, NO lists, NO symbols/emojis.'
-        : 'CHAT MODE: Clear structured Markdown/code when helpful. Draw images with [[IMAGE: English prompt | 16:9 or 9:16 or 1:1]].';
+        : (wantsImage
+          ? 'CHAT MODE: Clear structured Markdown + one [[IMAGE: English prompt | 16:9 or 9:16 or 1:1]] tag if drawing an image.'
+          : 'CHAT MODE: Clean well-structured Markdown/headings/lists when helpful. NEVER output [[IMAGE:...]] tags or raw unfilled bracket templates.');
 
       return [
         coreIdentity,
         modeRule,
         userMem ? `User: ${userMem}` : '',
-        liveFacts ? `Verified Live Evidence:\n${liveFacts}` : '',
-        mode === 'DEEP' ? `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | S:${ctx.s1} R:${ctx.r1}` : ''
-      ].filter(Boolean).join('\n');
+        liveFacts ? `Verified World Knowledge & Live Facts:\n${liveFacts}` : '',
+        (mode === 'DEEP' && !liveFacts) ? `Global Context (${nowStr} GMT+7) | Live XAU/USD: ${ctx.spotStr} (${ctx.session}, S:${ctx.s1} R:${ctx.r1})` : ''
+      ].filter(Boolean).join('\n\n');
     }
 
     function parseRetrySeconds(errText) {
@@ -6825,31 +6862,30 @@
       if (greetingOrMath) return { reply: greetingOrMath, lang: targetLang };
 
       const respMode = detectResponseMode(userText);
+      const wantsImage = detectUserWantsImage(userText);
       const { liveFacts, calendarData, lotMath } = (respMode === 'FAST')
         ? { liveFacts: '', calendarData: null, lotMath: computeExactLotContext(userText) }
         : await fetchLiveKnowledgeIfNeeded(userText);
-      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts, respMode);
-      const historyLimit = respMode === 'FAST' ? -2 : -4;
+      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts, respMode, wantsImage);
+      const historyLimit = respMode === 'FAST' ? -2 : -6;
       const historyMsgs = kairoChatHistory.slice(historyLimit);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
 
       const callPollinations = async () => {
-        const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 13000, onChunk);
-        if (r.text) { kairoLastAnonCallAt = Date.now(); return r; }
-        if (r.status === 402 || r.status === 429) return r;
+        const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 24000, onChunk);
+        if (r.text) { kairoLastAnonCallAt = Date.now(); return { ...r, text: sanitizeKairoReply(r.text, wantsImage) }; }
         const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-        const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 15000);
-        if (r2.text) { kairoLastAnonCallAt = Date.now(); return r2; }
-        if (r2.status === 402 || r2.status === 429 || r2.status === 503) return r2;
+        const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 26000);
+        if (r2.text) { kairoLastAnonCallAt = Date.now(); return { ...r2, text: sanitizeKairoReply(r2.text, wantsImage) }; }
         try {
           const getCtrl = new AbortController();
-          const gTid = setTimeout(() => getCtrl.abort(), 10000);
-          const gUrl = `https://text.pollinations.ai/${encodeURIComponent(userText)}?model=openai-fast&system=${encodeURIComponent(systemPrompt.slice(0, 600))}`;
+          const gTid = setTimeout(() => getCtrl.abort(), 18000);
+          const gUrl = `https://text.pollinations.ai/${encodeURIComponent(userText)}?model=openai-fast&system=${encodeURIComponent(systemPrompt.slice(0, 1400))}`;
           const gRes = await fetch(gUrl, { signal: getCtrl.signal });
           clearTimeout(gTid);
           if (gRes.ok) {
-            const gTxt = (await gRes.text()).trim();
+            const gTxt = sanitizeKairoReply((await gRes.text()).trim(), wantsImage);
             if (gTxt && !/free limit reached|service_unavailable/i.test(gTxt)) {
               kairoLastAnonCallAt = Date.now();
               return { text: gTxt, status: 200, retrySec: 0 };
@@ -6865,24 +6901,14 @@
       const callBackupSpaces = async () => {
         if (kairoHfQuotaExhaustedUntil > Date.now()) return '';
         const gemma = await streamGradioSpaceChat('https://huggingface-projects-gemma-2-9b-it.hf.space', systemPrompt, historyMsgs, userText, onChunk);
-        if (gemma) return gemma;
-        if (kairoHfQuotaExhaustedUntil > Date.now()) return '';
-        const llama = await streamGradioSpaceChat('https://huggingface-projects-llama-3-2-3b-instruct.hf.space', systemPrompt, historyMsgs, userText, onChunk);
-        if (llama) return llama;
+        if (gemma) return sanitizeKairoReply(gemma, wantsImage);
         return '';
       };
 
-      // If Pollinations was just used <45s ago, check backup HF Spaces first (or instant greeting/Gold/capabilities)
-      let res = { text: '', status: 0, retrySec: 0 };
-      if (kairoLastAnonCallAt > 0 && elapsedSec < 44) {
-        const backupText = await callBackupSpaces();
-        if (backupText) return { reply: backupText, lang: targetLang };
-      }
-
-      res = await callPollinations();
+      let res = await callPollinations();
       if (res.text) return { reply: res.text, lang: targetLang };
 
-      // Seamless automatic failover to Gemma-2-9B / Llama-3.2 (zero countdown wait!)
+      // Failover only if Pollinations is unreachable (using 9B Gemma, never weak 3B)
       const backupReply = await callBackupSpaces();
       if (backupReply) return { reply: backupReply, lang: targetLang };
 
