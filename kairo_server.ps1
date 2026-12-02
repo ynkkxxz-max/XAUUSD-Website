@@ -206,35 +206,26 @@ try {
         if ($query) {
           $cleanQ = ($query -replace '^(តើ|អ្វីទៅជា|នរណាជា|ប្រាប់ពី|what is|who is|define|explain)\s*', '' -replace '\s*(គឺជាអ្វី|ជាអ្វី|ជានរណា|ដូចម្តេច)\s*[?？។]*$', '').Trim('?', '？', '។', ' ')
           if (-not $cleanQ) { $cleanQ = $query }
+          $hasAscii = ($cleanQ -match '[A-Za-z]{2,}')
           $hasKhmer = ($cleanQ -match '[\u1780-\u17FF]')
           $hasChinese = ($cleanQ -match '[\u4E00-\u9FFF]')
-          if (-not $hasKhmer -and -not $hasChinese) {
+          $wikiLangs = if ($hasAscii) { @('en') } elseif ($hasKhmer) { @('km', 'en') } elseif ($hasChinese) { @('zh', 'en') } else { @('en') }
+          $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/3.0 (https://localhost)' }
+          foreach ($wl in $wikiLangs) {
             try {
-              $ddgUrl = 'https://api.duckduckgo.com/?q=' + [System.Uri]::EscapeDataString($cleanQ) + '&format=json&no_html=1&skip_disambig=1'
-              $ddg = Invoke-RestMethod -Uri $ddgUrl -TimeoutSec 2 -ErrorAction Stop
-              if ($ddg.AbstractText) { $snippets.Add([string]$ddg.AbstractText) }
-              elseif ($ddg.Answer) { $snippets.Add([string]$ddg.Answer) }
-            } catch {}
-          }
-          if ($snippets.Count -eq 0) {
-            $wikiLangs = if ($hasKhmer) { @('km', 'en') } elseif ($hasChinese) { @('zh', 'en') } else { @('en') }
-            $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/3.0 (https://localhost)' }
-            foreach ($wl in $wikiLangs) {
-              try {
-                $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($cleanQ) + "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&format=json"
-                $wRes = Invoke-RestMethod -Uri $wUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
-                if ($wRes.query -and $wRes.query.pages) {
-                  foreach ($prop in $wRes.query.pages.PSObject.Properties) {
-                    $ext = [string]$prop.Value.extract
-                    if ($ext -and $ext.Trim()) {
-                      $snippets.Add($ext.Trim())
-                      break
-                    }
+              $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($cleanQ) + "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&format=json"
+              $wRes = Invoke-RestMethod -Uri $wUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
+              if ($wRes.query -and $wRes.query.pages) {
+                foreach ($prop in $wRes.query.pages.PSObject.Properties) {
+                  $ext = [string]$prop.Value.extract
+                  if ($ext -and $ext.Trim()) {
+                    $snippets.Add($ext.Trim())
+                    break
                   }
                 }
-                if ($snippets.Count -gt 0) { break }
-              } catch {}
-            }
+              }
+              if ($snippets.Count -gt 0) { break }
+            } catch {}
           }
         }
         $outJson = (@{ ok = ($snippets.Count -gt 0); summary = ($snippets -join "`n") } | ConvertTo-Json -Compress)
