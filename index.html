@@ -5967,10 +5967,9 @@
     let kairoLastAnonCallAt = 0;
     let kairoHfQuotaExhaustedUntil = Number(sessionStorage.getItem('kairo_hf_exhausted_until') || 0);
 
-    function tryInstantFastReply(topicOrText, replyLang) {
+    function tryInstantGreetingOrMath(topicOrText, replyLang) {
       const raw = (topicOrText || '').trim();
       const q = raw.toLowerCase();
-      const ctx = getLiveGoldContext();
 
       // Instant math evaluation (e.g. "2500 * 0.02" or "(3620 - 3605) * 10")
       if (/^[0-9+\-*/().\s]{3,40}$/.test(raw) && /[+\-*/]/.test(raw)) {
@@ -5985,7 +5984,7 @@
         } catch (e) {}
       }
 
-      // Exact multilingual greeting detection (answers instantaneously in matching language!)
+      // Strictly exact short greetings only (never intercept real questions!)
       if (raw.length <= 28) {
         if (/^(こんにちは|こんばんは|おはよう|もしもし)[！!。\s]*$/.test(raw)) {
           return 'こんにちは！😊 今日はどんなことをお手伝いしましょうか？（プログラミング、翻訳、アイデア出し、XAU/USDの分析など何でもどうぞ！）';
@@ -6015,15 +6014,25 @@
           return 'Hey there! 😊 How can I help you today? Ask me anything about XAU/USD, coding, writing, math, or daily life!';
         }
       }
+      return '';
+    }
+
+    function tryInstantFastReply(topicOrText, replyLang) {
+      const greetingOrMath = tryInstantGreetingOrMath(topicOrText, replyLang);
+      if (greetingOrMath) return greetingOrMath;
+
+      const raw = (topicOrText || '').trim();
+      const q = raw.toLowerCase();
+      const ctx = getLiveGoldContext();
 
       const isCapabilities = /(ជួយ.*អ្វី|ជួ.*ធ្វើអ្វី|ធ្វើអ្វីខ្លះ|ធ្វើអីខ្លះ|សមត្ថភាព|អាចធ្វើអ្វី|what can you do|who are you|your features|how can you help|你能做什么|你会什么|你是谁)/i.test(q);
       const isLangAsk = /(ប៉ុន្មានភាសា|ភាសាផ្សេង|many languages|what languages|几种语言|什么语言)/.test(q);
       const isSad = /(កើតទុក្ខ|ពិបាកចិត្ត|សោកសៅ|ហត់|ខូចចិត្ត|sad|stress|depressed|lonely|heartbroken|难过|伤心|压力|累)/.test(q);
       const isJoke = /(លេងសើច|កំប្លែង|សើច|joke|funny|humor|笑话|搞笑)/.test(q);
-      const isTradingEdu = /(smc|liquidity|order block|fvg|rsi|pip|leverage|psychology|ចិត្តសាស្ត្រ|យុទ្ធសាស្ត្រ|របៀបត្រេដ|how to trade|how to win)/i.test(q);
-      const isPrice = /(price|តម្លៃ|មាស|gold|xau|trend|និន្នាការ|ទិញ|លក់|buy|sell|signal|វិភាគ|金价|价格|趋势|黄金)/.test(q);
+      const isTradingEdu = /(smc|liquidity|order block|fvg|rsi|pip|leverage|psychology|avoid los|lose money|how to trade|how to win|避免亏损|不亏|如何交易|怎么交易|交易.*黄金|交易方法|止损|风控|仓位管理|心态|កុំឱ្យខាត|ខាតលុយ|របៀបត្រេដ|ចិត្តសាស្ត្រ|យុទ្ធសាស្ត្រ)/i.test(q);
+      const isRisk = /(lot|risk|calc|គណនា|ហានិភ័យ|手数|风险|计算)/.test(q);
       const isLevels = /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段)/.test(q);
-      const isRisk = /(lot|risk|calc|sl|tp|គណនា|ហានិភ័យ|手数|风险|仓位|止损)/.test(q);
+      const isPrice = /(price|តម្លៃ|signal|ទិញឬលក់|金价|现价|实时价格|价格多少|最新行情|买还是卖|信号)/i.test(q);
 
       if (replyLang === 'km') {
         if (isCapabilities) {
@@ -6040,10 +6049,10 @@
         if (isLangAsk) return 'ខ្ញុំអាចយល់ និងសន្ទនាបានជាង **95+ ភាសានៅលើពិភពលោក** ទាំងខ្មែរ អង់គ្លេស ចិន ថៃ វៀតណាម ជប៉ុន កូរ៉េ បារាំង អេស្ប៉ាញ និងភាសាជាច្រើនទៀត! អ្នកចង់សាកនិយាយភាសាណាជាមួយខ្ញុំឥឡូវនេះ? 🌍';
         if (isSad) return 'ខ្ញុំនៅទីនេះក្បែរអ្នកជានិច្ច 🫂 មិនថាអ្នកកំពុងជួបរឿងពិបាកចិត្ត ឬស្ត្រេសរឿងអ្វីនោះទេ សូមសម្រាកដកដង្ហើមវែងៗមួយភ្លែតសិន។ អ្នកចង់និយាយរៀបរាប់ប្រាប់ខ្ញុំពីរឿងនោះទេ? ខ្ញុំរីករាយស្តាប់ និងជួយអ្នកដោយអស់ពីចិត្ត។';
         if (isJoke) return 'ហាហា! ថ្ងៃមួយ Trader ម្នាក់សួរ AI ថា៖ «បងប្រើ Indicator អ្វីទើបឈ្នះ 100%?» AI ឆ្លើយថា៖ «ងាយណាស់! បើក Chart ហើយបិទភ្នែក… យ៉ាងហោចណាស់ពេលលក់មិនឃើញ SL លោត!» 😂 តើអ្នកចង់ស្តាប់រឿងកំប្លែង ឬជជែករឿងអ្វីបន្ត?';
-        if (isTradingEdu) return `📚 **យុទ្ធសាស្ត្រ Smart Money & វិន័យជួញដូរ XAU/USD**៖\n• **Liquidity Sweep**: ទីផ្សារច្រើនបោកបញ្ឆោតបុកផុត High/Low ចាស់ ដើម្បីប្រមូល Stop Loss មុននឹងបង្វែរទិសដៅ។\n• **FVG & Order Block**: រង់ចាំតម្លៃត្រឡប់មកប៉ះតំបន់ Imbalance ក្នុង London/NY Session (${ctx.session})។\n• **Risk Rule**: កំណត់ SL ច្បាស់លាស់ជានិច្ច ហើយប្រថុយត្រឹម **1% – 2%** នៃទុនសរុប។`;
-        if (isPrice) return `🟡 **វិភាគ XAU/USD ពេញលេញបច្ចុប្បន្ន**៖\n• **តម្លៃទីផ្សារ Live**: **${ctx.spotStr}** (${ctx.session})\n• **ស្ថានភាព Signal**: ${ctx.sigInfo}\n• **Support**: **$${ctx.s1}** | $${ctx.s2}\n• **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Big Institutions**: ${ctx.whaleSummary}\n💡 *ដំបូន្មាន*: រង់ចាំការបិទទៀន M15 បញ្ជាក់ និងប្រើ Lot Calculator ត្រឹម 1%–2% Risk!`;
-        if (isLevels) return `📊 **តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ (${ctx.session})**៖\n• **Support**: **$${ctx.s1}** | $${ctx.s2}\n• **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Big Institutions**: ${ctx.whaleSummary}`;
+        if (isTradingEdu) return `📚 **វិធីជួញដូរមាស XAU/USD កុំឱ្យខាតបង់ធ្ងន់ធ្ងរ**៖\n1. **កំណត់ហានិភ័យ 1%–2% ក្នុង ១ Order**: ប្រើ Stop Loss ជានិច្ច ហើយកុំ Over-lot ទោះជឿជាក់ 99% ក៏ដោយ។\n2. **រង់ចាំ Liquidity Sweep & Order Block**: កុំដេញទៀនធំៗ (FOMO) — រង់ចាំតម្លៃត្រឡប់ចូលតំបន់ S/R និងបិទទៀន M15/H1 បញ្ជាក់ក្នុង London/NY Session (${ctx.session})។\n3. **ទទួលយក RR យ៉ាងតិច 1:2**: ខាត ១ ឈ្នះ ២ ទើបគណនីរីកចម្រើនរយៈពេលវែង និងកុំ Revenge Trade ពេលខាត។`;
         if (isRisk) return `🧮 **ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO**៖\n• កំណត់ហានិភ័យត្រឹម **1% – 2%** ក្នុង ១ Order។\n• រូបមន្តគណនា៖ \`Lot = (Balance × Risk%) / (SL Dollars × 100)\`។\n• ឧទាហរណ៍៖ ទុន **\$1,000** ហានិភ័យ **1%** (\$10) ជាមួយ SL **\$10** -> ត្រូវចូល **0.01 Lot**។`;
+        if (isLevels) return `📊 **តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ (${ctx.session})**៖\n• **Support**: **$${ctx.s1}** | $${ctx.s2}\n• **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Big Institutions**: ${ctx.whaleSummary}`;
+        if (isPrice) return `🟡 **វិភាគ XAU/USD ពេញលេញបច្ចុប្បន្ន**៖\n• **តម្លៃទីផ្សារ Live**: **${ctx.spotStr}** (${ctx.session})\n• **ស្ថានភាព Signal**: ${ctx.sigInfo}\n• **Support**: **$${ctx.s1}** | $${ctx.s2}\n• **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Big Institutions**: ${ctx.whaleSummary}\n💡 *ដំបូន្មាន*: រង់ចាំការបិទទៀន M15 បញ្ជាក់ និងប្រើ Lot Calculator ត្រឹម 1%–2% Risk!`;
       } else if (replyLang === 'zh') {
         if (isCapabilities) {
           return `🤖 **我是 KAIRO Pro AI** — 您的全能智能助手：\n• 🟡 **XAU/USD 黄金实时分析**：实时报价 (${ctx.spotStr})、AI 买卖信号、支撑阻力位与机构大单动向。\n• 🧮 **仓位与风险计算**：精准计算手数、止损止盈与 1%–2% 风控规则。\n• 💻 **编程、翻译与百科**：支持 95+ 语言对话、代码编写、知识解答。\n• 🎙️ **真人感语音通话 (1.0x)**：支持中文 (晓晓/云健)、高棉语、英语实时语音。\n请问今天有什么我可以帮您的？✨`;
@@ -6051,6 +6060,17 @@
         if (isLangAsk) return '我可以流畅理解并使用全球 **95+ 种语言** 与您对话，包括中文、高棉语、英语、日语、韩语、泰语、法语等！🌍';
         if (isSad) return '别难过，我一直都在陪着你 🫂 无论是交易压力还是生活烦恼，都可以慢慢跟我倾诉，我会认真倾听并陪伴你。';
         if (isJoke) return '哈哈！有位交易员问AI：“怎样才能永远不亏损？” AI回答：“只要不点开交易软件，你的胜率就是100%！” 😂 想聊点什么轻松的都可以哦！';
+        if (isTradingEdu) {
+          return [
+            '🛡️ **交易黄金 (XAU/USD) 避免亏损的核心法则**：',
+            '1. **严格风控 (单笔 ≤ 1%–2%)**：每笔单子必须带止损 (SL)，绝对不要重仓梭哈或扛单不设止损。',
+            `2. **只做高胜率时段与位置**：黄金波动最规范的时段是 **London / NY 重叠盘**（当前：${ctx.session}），等待扫完流动性 (Liquidity Sweep) 且 M15/H1 收线确认再入场，不要追涨杀跌。`,
+            '3. **保持至少 1:2 的盈亏比 (RR)**：用好网站里的 **Lot Calculator** 算好手数；连续止损 2 单立即休息，切忌情绪化“报复性加仓”。',
+            '4. **避开重大新闻踩雷**：CPI、非农 (NFP) 或美联储利率公布前后 15 分钟点差极大，稳健做法是等方向走出来再跟随机构订单流。'
+          ].join('\n');
+        }
+        if (isRisk) return '🧮 **黄金仓位管理法则**：单笔风险控制在总资金的 **1%–2%**。公式：`手数 = (资金 × 风险%) ÷ (止损美元距离 × 100)`，可直接使用下方 **Lot Calculator** 自动计算。';
+        if (isLevels) return `📊 **今日 XAU/USD 关键位 (${ctx.session})**：\n• **支撑位**：$${ctx.s1} | $${ctx.s2}\n• **阻力位**：$${ctx.r1} | $${ctx.r2}\n• **机构资金**：${ctx.whaleSummary}`;
         if (isPrice) return `🟡 **当前 XAU/USD 黄金全面分析**：\n• 实时金价：**${ctx.spotStr}**（${ctx.session}）\n• AI 信号：${ctx.sigInfo}\n• 支撑：$${ctx.s1} / $${ctx.s2} | 阻力：$${ctx.r1} / $${ctx.r2}\n• 机构资金：${ctx.whaleSummary}`;
       } else {
         if (isCapabilities) {
@@ -6067,6 +6087,7 @@
         if (isLangAsk) return 'I can fluently understand and converse in **95+ languages worldwide** — including Khmer, English, Chinese, Japanese, Korean, Thai, French, Spanish, and more! 🌍';
         if (isSad) return "I'm right here with you 🫂 Take a deep breath — whether it's life stress or a tough day in the markets, feel free to share what's on your mind. You don't have to carry it alone.";
         if (isJoke) return 'Haha! A gold trader asked an AI: "How do I guarantee a 100% win rate?" The AI replied: "Easy — close the chart before you hit Buy!" 😂 What else would you like to chat about?';
+        if (isTradingEdu) return `🛡️ **How to Trade Gold (XAU/USD) & Avoid Big Losses**:\n1. **Strict 1%–2% Risk Per Trade**: Always place a hard Stop Loss and size correctly with the Lot Calculator — never revenge-trade.\n2. **Trade Clean Sessions (${ctx.session})**: Wait for a Liquidity Sweep + M15/H1 candle confirmation at key Support/Resistance instead of chasing spikes.\n3. **Minimum 1:2 Risk-to-Reward**: Let winners pay for small controlled losses, and step away during high-spread news spikes (CPI / NFP).`;
         if (isPrice) return `🟡 **Comprehensive XAU/USD Analysis**:\n• **Live Spot**: **${ctx.spotStr}** (${ctx.session})\n• **Signal**: ${ctx.sigInfo}\n• **Support**: **$${ctx.s1}** | $${ctx.s2} • **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Institutions**: ${ctx.whaleSummary}`;
       }
       return '';
@@ -6273,12 +6294,10 @@
         ? preferredLang
         : detectMsgLanguage(userText);
 
-      // Zero-latency instant reply if pure greeting/XAUUSD check during active Pollinations IP window
+      // Zero-latency bypass ONLY for pure greetings & math calculations (never hijack real questions!)
       const elapsedSec = (Date.now() - kairoLastAnonCallAt) / 1000;
-      if (kairoLastAnonCallAt > 0 && elapsedSec < 45) {
-        const quick = tryInstantFastReply(userText, targetLang);
-        if (quick) return { reply: quick, lang: targetLang };
-      }
+      const greetingOrMath = tryInstantGreetingOrMath(userText, targetLang);
+      if (greetingOrMath) return { reply: greetingOrMath, lang: targetLang };
 
       const liveFacts = isVoiceMode ? '' : await fetchLiveKnowledgeIfNeeded(userText);
       const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
