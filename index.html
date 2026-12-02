@@ -6302,36 +6302,51 @@
       }
     }
 
+    function computeExactLotContext(userText) {
+      const m = String(userText || '').match(/(?:balance|capital|account|ទុន|ដើមទុន|លុយ|资金|本金)[^\d$]{0,12}\$?(\d+(?:\.\d+)?)[\s\S]{0,45}?(?:risk|ហានិភ័យ|风险)[^\d]{0,8}(\d+(?:\.\d+)?)\s*%[\s\S]{0,45}?(?:sl|stop\s*loss|止损)[^\d$]{0,10}\$?(\d+(?:\.\d+)?)/i);
+      if (!m) return null;
+      const bal = parseFloat(m[1]), riskPct = parseFloat(m[2]), sl = parseFloat(m[3]);
+      if (!(bal > 0 && riskPct > 0 && riskPct <= 25 && sl > 0)) return null;
+      const riskUsd = +(bal * (riskPct / 100)).toFixed(2);
+      const rawLot = riskUsd / (sl * 100);
+      const recLot = Math.max(0.01, Math.floor(rawLot * 100) / 100).toFixed(2);
+      return { bal, riskPct, sl, riskUsd, rawLot: rawLot.toFixed(4), recLot, tp2Usd: (riskUsd * 2).toFixed(2) };
+    }
+
     async function fetchLiveKnowledgeIfNeeded(userText) {
-      if (userText.length < 3 || userText.length > 160) return { liveFacts: '', calendarData: null };
-      const isNewsQuery = /(news|calendar|event|fomc|fed|cpi|pce|nfp|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|新闻|消息|数据|非农|美联储)/i.test(userText);
-      if (isNewsQuery) {
+      if (userText.length < 3 || userText.length > 180) return { liveFacts: '', calendarData: null, lotMath: null };
+      const lotMath = computeExactLotContext(userText);
+      const isNewsOrGoldMacro = /(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|មាស|សេដ្ឋកិច្ច|ទិញ|លក់|新闻|消息|数据|非农|美联储|黄金|预测)/i.test(userText);
+      let liveFacts = '';
+      let calendarData = null;
+
+      if (isNewsOrGoldMacro) {
         const cal = await fetchUsdGoldCalendar();
+        calendarData = cal;
         if (cal && cal.ok && Array.isArray(cal.events) && cal.events.length) {
           const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Phnom_Penh' });
-          const summary = `Today (${todayKey} GMT+7). USD Economic Events this week:\n` +
-            cal.events.slice(0, 8).map(e => `- [${e.impact}] ${e.title} at ${e.time} (Forecast: ${e.forecast || '-'}, Prev: ${e.previous || '-'})`).join('\n');
-          return { liveFacts: summary, calendarData: cal };
+          liveFacts = `Today (${todayKey} GMT+7). USD Economic Events:\n` +
+            cal.events.slice(0, 8).map(e => `- [${e.impact}] ${e.title} at ${e.time} (Fcst: ${e.forecast || '-'}, Prev: ${e.previous || '-'})`).join('\n');
         }
-        return { liveFacts: '', calendarData: cal };
+      } else if (/^(what is|who is|define|explain|តើ.*ជាអ្វី|什么是|是谁)\b/i.test(userText.trim())) {
+        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 1000);
+        try {
+          const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
+          clearTimeout(tid);
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.ok && j.summary) liveFacts = String(j.summary).slice(0, 500);
+          }
+        } catch (e) { clearTimeout(tid); }
       }
 
-      if (!/^(what is|who is|define|explain|តើ.*ជាអ្វី|什么是|是谁)\b/i.test(userText.trim())) {
-        return { liveFacts: '', calendarData: null };
+      if (lotMath) {
+        const mathNote = `Verified Exact Lot Math: Balance=$${lotMath.bal}, Risk=${lotMath.riskPct}% ($${lotMath.riskUsd}), SL=$${lotMath.sl} => Raw=${lotMath.rawLot} lots, Recommended=${lotMath.recLot} Lot, 1:2 TP=+$${lotMath.tp2Usd}.`;
+        liveFacts = liveFacts ? `${mathNote}\n${liveFacts}` : mathNote;
       }
-      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 1000);
-      try {
-        const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
-        clearTimeout(tid);
-        if (!res.ok) return { liveFacts: '', calendarData: null };
-        const j = await res.json();
-        return { liveFacts: (j && j.ok && j.summary) ? String(j.summary).slice(0, 500) : '', calendarData: null };
-      } catch (e) {
-        clearTimeout(tid);
-        return { liveFacts: '', calendarData: null };
-      }
+      return { liveFacts, calendarData, lotMath };
     }
 
     function extractAndSaveUserMemory(userText) {
@@ -6382,9 +6397,9 @@
       const userMem = getUserMemorySummary();
 
       const coreIdentity = [
-        'You are KAIRO Research & Analysis AI (Master v1.0): prioritize Truth > Evidence > Accuracy > Clarity.',
-        'Reason carefully (silent self-verification), distinguish Verified Facts vs Assumptions/Uncertainty, never fabricate data, dates, news, or trading profits. Deliver production-grade code/analysis across CS, Math, Economics, XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG, Risk).',
-        'Reply naturally in the user language (Khmer, English, Chinese, etc.) matching question complexity.'
+        'You are KAIRO Cognitive Architecture v4.0: Truth > Evidence > Accuracy > Verification > Clarity.',
+        'Deep Reasoning: Grasp real user intent, challenge hidden assumptions, weigh competing hypotheses cleanly without exposing raw scratchpad, guard against bias, admit knowledge gaps honestly, and self-check math/facts before answering.',
+        'Domain Mastery: CS/Programming, Economics, Science, Decision Analysis (options/trade-offs/risks), Natural Multilingual Communication, and XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG). Separate Verified Facts from Scenarios/Predictions; never fabricate prices or guarantee profits.'
       ].join('\n');
 
       const modeRule = isVoiceMode
@@ -6395,7 +6410,7 @@
         coreIdentity,
         modeRule,
         userMem ? `User: ${userMem}` : '',
-        liveFacts ? `Verified Live Feed:\n${liveFacts}` : '',
+        liveFacts ? `Verified Live Evidence:\n${liveFacts}` : '',
         `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | S:${ctx.s1} R:${ctx.r1}`
       ].filter(Boolean).join('\n');
     }
@@ -6560,7 +6575,7 @@
       const greetingOrMath = tryInstantGreetingOrMath(userText, targetLang);
       if (greetingOrMath) return { reply: greetingOrMath, lang: targetLang };
 
-      const { liveFacts, calendarData } = await fetchLiveKnowledgeIfNeeded(userText);
+      const { liveFacts, calendarData, lotMath } = await fetchLiveKnowledgeIfNeeded(userText);
       const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
       const historyMsgs = kairoChatHistory.slice(-4);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
@@ -6617,6 +6632,14 @@
       // Seamless automatic failover to Gemma-2-9B / Llama-3.2 (zero countdown wait!)
       const backupReply = await callBackupSpaces();
       if (backupReply) return { reply: backupReply, lang: targetLang };
+
+      // Deterministic instant math check if AI unavailable
+      if (lotMath && !res.text) {
+        const mTxt = targetLang === 'km'
+          ? `🧮 **ការគណនា Lot & ហានិភ័យត្រឹមត្រូវ XAU/USD**៖\n• ទុនគណនី៖ **$${lotMath.bal}** | ហានិភ័យ **${lotMath.riskPct}%** (**-$${lotMath.riskUsd}**) | SL៖ **$${lotMath.sl}**\n• Lot គណនាបាន៖ \`${lotMath.rawLot}\` → **ណែនាំ៖ ${lotMath.recLot} Lot**\n• គោលដៅ TP (1:2)៖ **+$${lotMath.tp2Usd}**`
+          : `🧮 **Exact XAU/USD Lot Calculation**:\n• Balance: **$${lotMath.bal}** | Risk: **${lotMath.riskPct}%** (**-$${lotMath.riskUsd}**) | SL: **$${lotMath.sl}**\n• Exact: \`${lotMath.rawLot}\` → **Recommended: ${lotMath.recLot} Lot** (1:2 TP: **+$${lotMath.tp2Usd}**)`;
+        return { reply: mTxt, lang: targetLang };
+      }
 
       // Instant deterministic match (capabilities, verified USD calendar news, SMC edu, Gold live, math, jokes, empathy)
       const quick = tryInstantFastReply(userText, targetLang, calendarData);
