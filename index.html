@@ -5829,14 +5829,36 @@
         kairoIsListening = false;
         if (micBtn) micBtn.classList.remove('active');
         setMeetOrbState('');
-        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+        const err = ev ? ev.error : '';
+        if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture' || err === 'network') {
           recBlocked = true;
+          const isFile = location.protocol === 'file:';
           if (transEl) {
-            transEl.textContent = persona.lang === 'km'
-              ? 'Chrome បានបិទ Mic លើ file:// — ចុចរូបក្បែរ URL ខាងលើដើម្បី Allow Mic ឬវាយសារខាងក្រោមដើម្បីស្តាប់សំឡេង AI!'
-              : (persona.lang === 'zh'
-                ? 'Chrome 默认限制 file:// 麦克风权限 — 请在地址栏左侧开启权限，或直接在下方输入听取 AI 语音！'
-                : 'Chrome blocked Mic on file:// — allow Mic in Site Settings or type below to hear AI voice!');
+            if (err === 'audio-capture') {
+              transEl.textContent = persona.lang === 'km'
+                ? 'រកមិនឃើញ Microphone ភ្ជាប់នឹងកុំព្យូទ័រទេ — សូមពិនិត្យកាស/Mic ឬវាយសារខាងក្រោមដើម្បីស្តាប់សំឡេង AI!'
+                : (persona.lang === 'zh'
+                  ? '未检测到电脑麦克风 — 请检查耳麦/麦克风，或直接在下方输入文字听取 AI 语音！'
+                  : 'No microphone detected — check your mic device or type below to hear AI voice!');
+            } else if (err === 'network') {
+              transEl.textContent = persona.lang === 'km'
+                ? 'សេវាបំប្លែងសំឡេង (Speech-to-Text) កំពុងរអាក់រអួល — សូមចុចរូប Mic ម្តងទៀត ឬវាយសារខាងក្រោម!'
+                : (persona.lang === 'zh'
+                  ? '语音识别网络暂时波动 — 请点击下方麦克风重试，或直接打字与 AI 对话！'
+                  : 'Browser speech recognition had a network hiccup — tap the mic to retry or type below!');
+            } else if (isFile) {
+              transEl.textContent = persona.lang === 'km'
+                ? 'Chrome បានបិទ Mic លើ file:// — សូមបើកតាម http://localhost:8080/ ឬវាយសារខាងក្រោមដើម្បីស្តាប់សំឡេង AI!'
+                : (persona.lang === 'zh'
+                  ? 'Chrome 默认限制 file:// 麦克风 — 请访问 http://localhost:8080/ 或直接在下方打字！'
+                  : 'Chrome blocks Mic on file:// — open http://localhost:8080/ or type below!');
+            } else {
+              transEl.textContent = persona.lang === 'km'
+                ? 'សូមចុចរូប ⓘ ក្បែរ localhost:8080 ខាងលើ រួចបើក Microphone → Allow (និងពិនិត្យ Windows Mic) ឬវាយសារខាងក្រោម!'
+                : (persona.lang === 'zh'
+                  ? '请点击地址栏左侧 ⓘ 图标将麦克风 (Microphone) 设为允许 (Allow)，或直接在下方输入听取 AI 语音！'
+                  : 'Click the ⓘ icon next to localhost:8080 above and set Microphone → Allow, or type below to talk!');
+            }
           }
         }
       };
@@ -5904,6 +5926,35 @@
       handleLiveVoiceTurn(txt);
     }
 
+    async function ensureMicAccessAndListen() {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && location.protocol !== 'file:') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (err) {
+          const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
+          const transEl = document.getElementById('kairoCallTranscript');
+          if (transEl) {
+            if (err && err.name === 'NotFoundError') {
+              transEl.textContent = persona.lang === 'km'
+                ? 'រកមិនឃើញ Microphone ភ្ជាប់នឹងកុំព្យូទ័រទេ — សូមដោតកាស/Mic ឬវាយសារខាងក្រោមដើម្បីស្តាប់សំឡេង AI!'
+                : (persona.lang === 'zh'
+                  ? '未检测到电脑麦克风设备 — 请连接麦克风，或直接在下方打字听取 AI 语音！'
+                  : 'No microphone hardware found — plug in a mic or type below to hear AI voice!');
+            } else {
+              transEl.textContent = persona.lang === 'km'
+                ? 'សូមចុចរូប ⓘ ក្បែរ localhost:8080 ខាងលើ រួចបើក Microphone → Allow (និងពិនិត្យ Windows Mic) ឬវាយសារខាងក្រោម!'
+                : (persona.lang === 'zh'
+                  ? '请点击地址栏左侧 ⓘ 将麦克风设为“允许 (Allow)”，或直接在下方打字与 AI 对话！'
+                  : 'Click the ⓘ icon next to localhost:8080 and set Microphone → Allow, or type below!');
+            }
+          }
+          return;
+        }
+      }
+      startCallListening();
+    }
+
     function startKairoLiveVoice() {
       stopKairoVoice();
       const overlay = document.getElementById('kairoMeetOverlay');
@@ -5920,7 +5971,7 @@
           ? 'ឬវាយនៅទីនេះដើម្បីស្តាប់សំឡេង AI...'
           : (persona.lang === 'zh' ? '或在此输入文字，AI 立即用真人感语音回复...' : 'Or type here to hear AI speak...');
       }
-      startCallListening();
+      ensureMicAccessAndListen();
     }
 
     function toggleKairoCallMic() {
@@ -5933,7 +5984,7 @@
         if (transEl) transEl.textContent = dict.micPaused;
       } else {
         stopKairoVoice();
-        startCallListening();
+        ensureMicAccessAndListen();
       }
     }
 
