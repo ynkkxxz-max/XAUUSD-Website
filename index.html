@@ -5295,11 +5295,12 @@
 
     function renderBotBubbleContent(bubble, rawText, scrollContainer) {
       let imgPrompt = '';
-      const cleanText = String(rawText || '').replace(/\[\[IMAGE:\s*([^\]]+)\]\]/i, (_, p) => {
-        imgPrompt = p.trim();
+      const cleanText = String(rawText || '').replace(/\[\[IMAGE:\s*([^\]]+)\]\]/gi, (_, p) => {
+        if (!imgPrompt) imgPrompt = p.trim();
         return '';
       }).trim();
-      bubble.innerHTML = formatKairoMarkdown(cleanText || rawText);
+      const baseText = cleanText || (imgPrompt ? '🎨 **KAIRO AI Image**' : rawText);
+      bubble.innerHTML = formatKairoMarkdown(baseText);
 
       if (imgPrompt) {
         const seed = Math.floor(Math.random() * 999999);
@@ -5312,8 +5313,12 @@
         const img = document.createElement('img');
         img.alt = imgPrompt;
         img.style.display = 'none';
-        img.onload = () => { status.style.display = 'none'; img.style.display = 'block'; if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight; };
-        img.onerror = () => { status.textContent = '⚠️ Image preview busy — click link below'; };
+        img.onload = () => {
+          status.style.display = 'none';
+          img.style.display = 'block';
+          if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        };
+        img.onerror = () => { status.textContent = '⚠️ សេវាបង្កើតរូបភាពសាធារណៈកំពុងពេញ — សូមជ្រើសរើសគម្រោង AI ផ្ទាល់ខ្លួនខាងក្រោម ឬសាកម្តងទៀត។'; };
         img.onclick = () => window.open(imgUrl, '_blank');
         img.src = imgUrl;
 
