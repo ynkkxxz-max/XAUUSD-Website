@@ -3610,10 +3610,8 @@
       <button type="button" class="kairo-teaser-close" onclick="dismissKairoTeaser(event)" aria-label="Dismiss">×</button>
       <div class="kairo-teaser-top">
         <span class="kairo-teaser-badge" id="kairoTeaserLangBadge">🇰🇭 ខ្មែរ</span>
-        <span>KAIRO AI • 3 Languages</span>
       </div>
       <div class="kairo-teaser-body"><span id="kairoTeaserText"></span><span class="kairo-type-cursor"></span></div>
-      <div class="kairo-teaser-hint" id="kairoTeaserHint">💬 ចុចដើម្បីជជែកជាមួយ AI (គ្រប់ភាសា)...</div>
     </div>
 
     <button type="button" class="kairo-bot-launcher" id="kairoBotLauncher" onclick="toggleKairoBot()" aria-label="Open KAIRO AI Trading Assistant">
@@ -5437,8 +5435,6 @@
       const t = KAIRO_BOT_I18N[lang] || KAIRO_BOT_I18N.km;
       const sub = document.getElementById('kairoBotSubtitle');
       if (sub) sub.textContent = t.subtitle;
-      const hintEl = document.getElementById('kairoTeaserHint');
-      if (hintEl) hintEl.textContent = t.hint;
       const inp = document.getElementById('kairoBotInput');
       if (inp) inp.placeholder = t.placeholder;
       const startBtn = document.getElementById('kairoStartVoiceBtn');
