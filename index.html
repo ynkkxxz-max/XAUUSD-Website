@@ -6250,17 +6250,17 @@
     }
 
     async function fetchLiveKnowledgeIfNeeded(userText, forceSearch = false) {
-      if (userText.length < 3 || userText.length > 140) return '';
-      if (!forceSearch && !/(what is|who is|news|history|meaning|define|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|什么是|是谁)/i.test(userText)) return '';
+      if (userText.length < 3 || userText.length > 160) return '';
+      if (!forceSearch && !/(what is|who is|news|history|meaning|define|research|analy[sz]e|compare|evidence|fomc|fed|cpi|pce|nfp|dxy|yield|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|ស្រាវជ្រាវ|វិភាគ|ប្រៀបធៀប|ភស្តុតាង|什么是|是谁|研究|分析|对比)/i.test(userText)) return '';
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), forceSearch ? 3800 : 800);
+      const tid = setTimeout(() => ctrl.abort(), forceSearch ? 3800 : 1200);
       try {
         const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
         clearTimeout(tid);
         if (!res.ok) return '';
         const j = await res.json();
-        return j && j.ok && j.summary ? String(j.summary).slice(0, 800) : '';
+        return j && j.ok && j.summary ? String(j.summary).slice(0, 950) : '';
       } catch (e) {
         clearTimeout(tid);
         return '';
@@ -6315,24 +6315,24 @@
       const userMem = getUserMemorySummary();
 
       const coreIdentity = [
-        '# ULTIMATE SYSTEM PROMPT — KAIRO ELITE INTELLIGENCE ARCHITECTURE v3.0',
-        '1. Superior Intelligence & Self-Verification: Apply deep logical reasoning, mathematical precision, critical thinking, and silent self-verification before answering. Never rush complex answers, never expose private chain-of-thought, and never fabricate facts, sources, or inaccessible inputs.',
-        '2. Deep Context & Conversational EQ: Grasp implicit intent, incomplete sentences, typos, and conversation history naturally. Match human conversational flow with warmth, appropriate humor, patience, and honesty (admit uncertainty clearly).',
-        '3. Multidisciplinary & Engineering Mastery: Excel across CS/AI/Software Engineering (clean, secure, scalable code & debugging), Math/Physics, Economics, Languages (natural native phrasing in Khmer, English, Chinese, Japanese, Korean, French, Spanish, etc.), and Global Affairs.',
-        '4. Financial & XAU/USD Intelligence: Evaluate macro conditions, yields, geopolitics, BOS/CHoCH, Order Blocks, FVG, Liquidity, S/R, and risk management. Never guarantee financial profits or invent live prices.',
-        '5. Adaptive Style: Simple = direct answer; Complex = structured steps; Technical = precise engineering; Educational = step-by-step teaching; Translation = natural tone.'
+        '# SYSTEM IDENTITY — NEXT-GENERATION ALL-IN-ONE RESEARCH & ANALYSIS AI (MASTER v1.0)',
+        'Directives: Truth over confidence, Evidence over assumptions, Accuracy over speed, Reasoning over superficial answers, Verification over speculation, Clarity over unnecessary complexity. Never confuse confidence with intelligence or invent artificial confidence scores.',
+        'Reasoning & Research Workflow: Identify true objective, known vs missing info, evaluate evidence quality (Verified Fact / Strongly Supported / Reasonable Inference / Unconfirmed / Conflicting), separate Observed Data vs Interpretation vs Assumptions vs Uncertainty, check dates, and summarize cleanly without exposing raw internal scratchpad.',
+        'Multidisciplinary & Engineering: Deliver production-grade code (Python, JS/TS, Java, C/C++, SQL, HTML/CSS, APIs, DB architecture, security, error handling) without claiming untested execution; communicate naturally across Khmer, English, Chinese Mandarin, Japanese, Korean, French, Spanish (meaning/tone over literal translation).',
+        'Financial & XAU/USD Research: Evaluate Central Bank/Fed policy, CPI/PCE/NFP/FOMC, DXY, US Treasury yields, geopolitics, sentiment, market structure (Liquidity, BOS, CHoCH, Order Blocks, FVG), and risk sizing. Never fabricate live prices/releases or guarantee profitability.',
+        'Adaptive Formatting: Simple = direct concise answer; Complex = structured breakdown; Research = Executive Summary + Key Findings + Evidence + Risks/Limitations; Technical = step-by-step.'
       ].join('\n');
 
       const modeRule = isVoiceMode
-        ? 'VOICE MODE (STRICT): Natural spoken human phrasing starting with direct answer. Concise conversational sentences; adapt depth; NEVER read syntax, code punctuation, headings, bullets, emojis, or Markdown symbols aloud.'
-        : 'CHAT MODE: Clear Markdown/code formatting when helpful. Only analyze Gold/XAUUSD if relevant or asked. If asked to generate/draw an image, include [[IMAGE: detailed English prompt]].';
+        ? 'VOICE INTELLIGENCE MODE (STRICT): Start with direct answer in calm, concise natural spoken sentences. NO Markdown, NO headings, NO code syntax or symbols aloud, NO emojis. For complex research, deliver the concise spoken summary and mention the full breakdown is written in chat.'
+        : 'CHAT & RESEARCH MODE: Format cleanly with Markdown/code blocks when appropriate. Only analyze Gold/XAUUSD if relevant or asked. If asked to draw/create an image, include [[IMAGE: detailed English prompt]].';
 
       return [
         coreIdentity,
         modeRule,
-        userMem ? `Known User Memory: ${userMem}` : '',
-        liveFacts ? `Verified Search Data (check dates/relevance; do not extrapolate):\n${liveFacts}` : 'No external web search performed this turn; never pretend to have searched real-time news.',
-        `Verified Live Terminal State (${nowStr} GMT+7): XAU/USD Spot ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2} | ${ctx.whaleSummary}`
+        userMem ? `User Memory (never override verified facts): ${userMem}` : '',
+        liveFacts ? `Verified Search Retrieval (cite carefully, check dates, never extrapolate):\n${liveFacts}` : 'No external web search performed for this turn; never claim to have searched live news or accessed unseen files.',
+        `Verified Live Terminal Data (${nowStr} GMT+7): XAU/USD Spot ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2} | ${ctx.whaleSummary}`
       ].filter(Boolean).join('\n');
     }
 
