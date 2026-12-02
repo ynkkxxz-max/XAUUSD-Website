@@ -2269,6 +2269,7 @@
     }
 
     .kairo-meet-orb-wrap {
+      position: relative;
       display: grid;
       place-items: center;
       margin: 4px 0 12px;
@@ -2277,59 +2278,62 @@
 
     .kairo-meet-orb {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
-      background:
-        radial-gradient(circle at 68% 72%, rgba(255, 255, 255, 0.94) 0%, rgba(219, 234, 254, 0.85) 28%, rgba(96, 165, 250, 0.65) 55%, rgba(37, 99, 235, 0.96) 100%),
-        radial-gradient(circle at 26% 24%, #60A5FA 0%, #1D4ED8 100%);
+      overflow: hidden;
+      background: radial-gradient(circle at 32% 28%, #93C5FD 0%, #2563EB 55%, #0F172A 100%);
       box-shadow:
-        0 0 34px rgba(59, 130, 246, 0.42),
-        inset -10px -12px 24px rgba(255, 255, 255, 0.35),
-        inset 12px 14px 26px rgba(29, 78, 216, 0.55);
-      animation: kairoOrbBreathe 4.2s ease-in-out infinite;
-      transition: width 0.28s ease, height 0.28s ease, box-shadow 0.28s ease;
+        0 0 38px rgba(59, 130, 246, 0.45),
+        0 0 0 1px rgba(147, 197, 253, 0.25),
+        inset 0 0 24px rgba(255, 255, 255, 0.22);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    #kairoMeetOrbCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
     }
 
     .kairo-meet-overlay.in-call .kairo-meet-orb {
-      width: 148px;
-      height: 148px;
-      margin-top: 22px;
+      width: 158px;
+      height: 158px;
+      margin-top: 14px;
     }
 
     .kairo-meet-orb.listening {
-      box-shadow: 0 0 46px rgba(56, 189, 248, 0.68), 0 0 0 10px rgba(56, 189, 248, 0.14);
-      animation: kairoOrbListen 1.5s ease-in-out infinite;
+      box-shadow: 0 0 54px rgba(56, 189, 248, 0.72), 0 0 0 12px rgba(56, 189, 248, 0.12);
     }
 
     .kairo-meet-orb.thinking {
-      box-shadow: 0 0 46px rgba(251, 191, 36, 0.55), 0 0 0 8px rgba(251, 191, 36, 0.14);
-      animation: kairoOrbSpin 1.8s linear infinite;
+      box-shadow: 0 0 52px rgba(251, 191, 36, 0.62), 0 0 0 10px rgba(251, 191, 36, 0.12);
     }
 
     .kairo-meet-orb.speaking {
-      box-shadow: 0 0 54px rgba(96, 165, 250, 0.8), 0 0 0 12px rgba(96, 165, 250, 0.2);
-      animation: kairoOrbSpeak 0.95s ease-in-out infinite alternate;
+      box-shadow: 0 0 60px rgba(96, 165, 250, 0.85), 0 0 0 14px rgba(96, 165, 250, 0.16);
     }
 
-    @keyframes kairoOrbBreathe {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
+    .kairo-voice-gender-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
-    @keyframes kairoOrbListen {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+    .kairo-voice-gender-tag.female {
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.32);
+      color: #F9A8D4;
     }
 
-    @keyframes kairoOrbSpin {
-      0% { transform: rotate(0deg) scale(1.02); }
-      100% { transform: rotate(360deg) scale(1.02); }
-    }
-
-    @keyframes kairoOrbSpeak {
-      0% { transform: scale(0.98); }
-      100% { transform: scale(1.1); }
+    .kairo-voice-gender-tag.male {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #7DD3FC;
     }
 
     .kairo-meet-list {
@@ -2472,42 +2476,87 @@
     .kairo-call-actions {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     .kairo-call-btn {
-      width: 50px;
-      height: 50px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.08);
-      color: #F8FAFC;
-      font-size: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.07);
+      color: #E2E8F0;
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: transform 0.16s ease, background 0.16s ease;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .kairo-call-btn:hover {
-      transform: scale(1.06);
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .kairo-call-btn.active {
-      background: rgba(56, 189, 248, 0.25);
-      border-color: #38BDF8;
-      color: #E0F2FE;
-    }
-
-    .kairo-call-btn.end {
-      background: #EF4444;
-      border-color: #EF4444;
+      transform: translateY(-1px) scale(1.05);
+      background: rgba(255, 255, 255, 0.14);
       color: #FFFFFF;
     }
 
+    .kairo-call-btn.active {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(37, 99, 235, 0.34));
+      border-color: rgba(56, 189, 248, 0.72);
+      color: #E0F2FE;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .kairo-call-btn.end {
+      background: linear-gradient(145deg, #F43F5E, #DC2626);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+    }
+
     .kairo-call-btn.end:hover {
-      background: #DC2626;
+      background: linear-gradient(145deg, #E11D48, #B91C1C);
+      box-shadow: 0 6px 22px rgba(239, 68, 68, 0.6);
+    }
+
+    .kairo-call-quick-form {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      margin-bottom: 6px;
+    }
+
+    .kairo-call-quick-form input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #F8FAFC;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .kairo-call-quick-form button {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #60A5FA, #2563EB);
+      color: #FFFFFF;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
     @keyframes kairoBotRing {
@@ -3310,29 +3359,41 @@
         </button>
       </form>
 
-      <!-- ChatGPT-Style Meet Voice Overlay (Khmer / Chinese / English) -->
+      <!-- ChatGPT-Style Meet Voice Overlay (Modern Liquid Orb + 3-Language Male & Female Voices) -->
       <div class="kairo-meet-overlay" id="kairoMeetOverlay">
         <div class="kairo-meet-top">
           <h4 id="kairoMeetHeading">Meet Voice</h4>
-          <button type="button" class="kairo-meet-close" onclick="closeKairoMeetVoice()" aria-label="Close Voice">✕</button>
+          <button type="button" class="kairo-meet-close" onclick="closeKairoMeetVoice()" aria-label="Close Voice">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
         </div>
 
         <div class="kairo-meet-orb-wrap">
-          <div class="kairo-meet-orb" id="kairoMeetOrb"></div>
+          <div class="kairo-meet-orb" id="kairoMeetOrb">
+            <canvas id="kairoMeetOrbCanvas"></canvas>
+          </div>
         </div>
 
         <div class="kairo-meet-list" id="kairoMeetList">
           <div class="kairo-voice-group-label">🇰🇭 ខ្មែរ (Khmer)</div>
           <div class="kairo-voice-card">
-            <button type="button" class="kairo-voice-item active" data-voice-id="km_bopha" onclick="selectKairoVoice('km_bopha')">
+            <button type="button" class="kairo-voice-item active" data-voice-id="km_sreymom" onclick="selectKairoVoice('km_sreymom')">
               <span class="kairo-voice-check">✓</span>
-              <span>Bopha</span>
+              <span>Sreymom</span>
+              <span class="kairo-voice-gender-tag female">Female</span>
               <span class="kairo-voice-sub">Natural Soft</span>
+            </button>
+            <button type="button" class="kairo-voice-item" data-voice-id="km_piseth" onclick="selectKairoVoice('km_piseth')">
+              <span class="kairo-voice-check">✓</span>
+              <span>Piseth</span>
+              <span class="kairo-voice-gender-tag male">Male</span>
+              <span class="kairo-voice-sub">Deep Human</span>
             </button>
             <button type="button" class="kairo-voice-item" data-voice-id="km_sokha" onclick="selectKairoVoice('km_sokha')">
               <span class="kairo-voice-check">✓</span>
               <span>Sokha</span>
-              <span class="kairo-voice-sub">Clear Calm</span>
+              <span class="kairo-voice-gender-tag male">Male</span>
+              <span class="kairo-voice-sub">Warm Calm</span>
             </button>
           </div>
 
@@ -3341,44 +3402,91 @@
             <button type="button" class="kairo-voice-item" data-voice-id="zh_xiaoxiao" onclick="selectKairoVoice('zh_xiaoxiao')">
               <span class="kairo-voice-check">✓</span>
               <span>Xiaoxiao</span>
+              <span class="kairo-voice-gender-tag female">Female</span>
               <span class="kairo-voice-sub">Warm Clear</span>
             </button>
             <button type="button" class="kairo-voice-item" data-voice-id="zh_yunxi" onclick="selectKairoVoice('zh_yunxi')">
               <span class="kairo-voice-check">✓</span>
               <span>Yunxi</span>
-              <span class="kairo-voice-sub">Studio Deep</span>
+              <span class="kairo-voice-gender-tag male">Male</span>
+              <span class="kairo-voice-sub">Natural Youth</span>
+            </button>
+            <button type="button" class="kairo-voice-item" data-voice-id="zh_yunjian" onclick="selectKairoVoice('zh_yunjian')">
+              <span class="kairo-voice-check">✓</span>
+              <span>Yunjian</span>
+              <span class="kairo-voice-gender-tag male">Male</span>
+              <span class="kairo-voice-sub">Deep Studio</span>
             </button>
           </div>
 
-          <div class="kairo-voice-group-label">🇺🇸 American English</div>
+          <div class="kairo-voice-group-label">🇺🇸 English</div>
           <div class="kairo-voice-card">
             <button type="button" class="kairo-voice-item" data-voice-id="en_bubble" onclick="selectKairoVoice('en_bubble')">
               <span class="kairo-voice-check">✓</span>
               <span>Bubble</span>
+              <span class="kairo-voice-gender-tag female">Female</span>
               <span class="kairo-voice-sub">Bright Friendly</span>
+            </button>
+            <button type="button" class="kairo-voice-item" data-voice-id="en_andrew" onclick="selectKairoVoice('en_andrew')">
+              <span class="kairo-voice-check">✓</span>
+              <span>Andrew</span>
+              <span class="kairo-voice-gender-tag male">Male</span>
+              <span class="kairo-voice-sub">Warm Natural</span>
             </button>
             <button type="button" class="kairo-voice-item" data-voice-id="en_ember" onclick="selectKairoVoice('en_ember')">
               <span class="kairo-voice-check">✓</span>
               <span>Ember</span>
-              <span class="kairo-voice-sub">Warm Natural</span>
+              <span class="kairo-voice-gender-tag male">Male</span>
+              <span class="kairo-voice-sub">Studio Deep</span>
             </button>
           </div>
         </div>
 
         <div id="kairoMeetSetupFooter">
           <button type="button" class="kairo-start-voice-btn" id="kairoStartVoiceBtn" onclick="startKairoLiveVoice()">Start Voice</button>
-          <div class="kairo-meet-note" id="kairoMeetNote">Speak freely in Khmer, Chinese, or English.</div>
+          <div class="kairo-meet-note" id="kairoMeetNote">និយាយបានទាំង ៣ ភាសា៖ ខ្មែរ • ចិន • អង់គ្លេស</div>
         </div>
 
         <div class="kairo-meet-call-body">
           <div class="kairo-call-status">
-            <span class="kairo-call-badge" id="kairoCallBadge">🇰🇭 Khmer • Bopha</span>
+            <span class="kairo-call-badge" id="kairoCallBadge">🇰🇭 ខ្មែរ • Sreymom</span>
             <div class="kairo-call-transcript" id="kairoCallTranscript">Listening...</div>
           </div>
-          <div class="kairo-call-actions">
-            <button type="button" class="kairo-call-btn active" id="kairoCallMicBtn" onclick="toggleKairoCallMic()" title="Tap to Speak / Pause">🎙️</button>
-            <button type="button" class="kairo-call-btn" onclick="backToMeetVoicePicker()" title="Change Voice">🎚️</button>
-            <button type="button" class="kairo-call-btn end" onclick="closeKairoMeetVoice()" title="End Voice">✕</button>
+
+          <div style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <form class="kairo-call-quick-form" onsubmit="sendKairoCallText(); return false;">
+              <input type="text" id="kairoCallQuickInput" autocomplete="off" placeholder="ឬវាយនៅទីនេះដើម្បីស្តាប់សំឡេង AI..." />
+              <button type="submit" aria-label="Speak Reply">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </form>
+
+            <div class="kairo-call-actions">
+              <button type="button" class="kairo-call-btn active" id="kairoCallMicBtn" onclick="toggleKairoCallMic()" title="Microphone" aria-label="Microphone">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                  <path d="M5 10a7 7 0 0 0 14 0"></path>
+                  <line x1="12" y1="17" x2="12" y2="21"></line>
+                  <line x1="8" y1="21" x2="16" y2="21"></line>
+                </svg>
+              </button>
+              <button type="button" class="kairo-call-btn" onclick="backToMeetVoicePicker()" title="Voice Characters" aria-label="Voice Characters">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                  <line x1="4" y1="6" x2="20" y2="6"></line>
+                  <circle cx="9" cy="6" r="2.2" fill="currentColor"></circle>
+                  <line x1="4" y1="12" x2="20" y2="12"></line>
+                  <circle cx="15" cy="12" r="2.2" fill="currentColor"></circle>
+                  <line x1="4" y1="18" x2="20" y2="18"></line>
+                  <circle cx="10" cy="18" r="2.2" fill="currentColor"></circle>
+                </svg>
+              </button>
+              <button type="button" class="kairo-call-btn end" onclick="closeKairoMeetVoice()" title="End Voice" aria-label="End Voice">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -4935,12 +5043,15 @@
     ];
 
     const KAIRO_VOICE_PERSONAS = {
-      km_bopha: { lang: 'km', locale: 'km-KH', badge: '🇰🇭 ខ្មែរ • Bopha', pitch: 1.08, rate: 0.96, sample: 'សួស្តី! ខ្ញុំគឺ Bopha ត្រៀមជួយអ្នកវិភាគមាស' },
-      km_sokha: { lang: 'km', locale: 'km-KH', badge: '🇰🇭 ខ្មែរ • Sokha', pitch: 0.88, rate: 0.94, sample: 'សួស្តី! ខ្ញុំគឺ Sokha ត្រៀមជជែកជាមួយអ្នក' },
-      zh_xiaoxiao: { lang: 'zh', locale: 'zh-CN', badge: '🇨🇳 中文 • Xiaoxiao', voiceHint: /xiaoxiao|yaoyao|huihui|tingting|google.*普通话/i, pitch: 1.06, rate: 1.0, sample: '你好！我是晓晓，随时为你服务。' },
-      zh_yunxi: { lang: 'zh', locale: 'zh-CN', badge: '🇨🇳 中文 • Yunxi', voiceHint: /yunxi|yunyang|kangkang|male/i, pitch: 0.88, rate: 0.98, sample: '你好！我是云希，很高兴与你交流。' },
-      en_bubble: { lang: 'en', locale: 'en-US', badge: '🇺🇸 English • Bubble', voiceHint: /aria|jenny|samantha|zira|google us english/i, pitch: 1.08, rate: 1.02, sample: "Hi! I'm Bubble, ready whenever you are." },
-      en_ember: { lang: 'en', locale: 'en-US', badge: '🇺🇸 English • Ember', voiceHint: /guy|andrew|david|mark|daniel/i, pitch: 0.88, rate: 0.98, sample: "Hello! I'm Ember. Let's talk Gold or anything." }
+      km_sreymom: { lang: 'km', gender: 'female', locale: 'km-KH', badge: '🇰🇭 ខ្មែរ • Sreymom (Female)', voiceHint: /sreymom/i, pitch: 1.04, rate: 0.96, audioRate: 0.98, preservesPitch: true, sample: 'សួស្តី! ខ្ញុំគឺ ស្រីមុំ ត្រៀមជួយអ្នកវិភាគទីផ្សារមាស' },
+      km_piseth: { lang: 'km', gender: 'male', locale: 'km-KH', badge: '🇰🇭 ខ្មែរ • Piseth (Male)', voiceHint: /piseth/i, pitch: 0.96, rate: 0.96, audioRate: 0.87, preservesPitch: false, sample: 'សួស្តី! ខ្ញុំគឺ ពិសិដ្ឋ ត្រៀមជជែកជាមួយអ្នកគ្រប់ពេល' },
+      km_sokha: { lang: 'km', gender: 'male', locale: 'km-KH', badge: '🇰🇭 ខ្មែរ • Sokha (Male)', voiceHint: /piseth/i, pitch: 0.90, rate: 0.94, audioRate: 0.84, preservesPitch: false, sample: 'សួស្តី! ខ្ញុំគឺ សុខា សូមសួរខ្ញុំអំពីអ្វីក៏បាន' },
+      zh_xiaoxiao: { lang: 'zh', gender: 'female', locale: 'zh-CN', badge: '🇨🇳 中文 • Xiaoxiao (女)', voiceHint: /xiaoxiao|xiaoyi|google.*普通话/i, pitch: 1.04, rate: 1.0, audioRate: 0.99, preservesPitch: true, sample: '你好！我是晓晓，很高兴和你语音聊天。' },
+      zh_yunxi: { lang: 'zh', gender: 'male', locale: 'zh-CN', badge: '🇨🇳 中文 • Yunxi (男)', voiceHint: /yunxi|yunyang/i, pitch: 0.96, rate: 0.98, audioRate: 0.88, preservesPitch: false, sample: '你好！我是云希，随时为你分析黄金行情。' },
+      zh_yunjian: { lang: 'zh', gender: 'male', locale: 'zh-CN', badge: '🇨🇳 中文 • Yunjian (男)', voiceHint: /yunjian|yunyang/i, pitch: 0.90, rate: 0.96, audioRate: 0.84, preservesPitch: false, sample: '你好！我是云健，请问今天想聊什么？' },
+      en_bubble: { lang: 'en', gender: 'female', locale: 'en-US', badge: '🇺🇸 English • Bubble (Female)', voiceHint: /aria|jenny|ava|emma|google us english/i, pitch: 1.05, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: "Hi there! I'm Bubble, ready whenever you are." },
+      en_andrew: { lang: 'en', gender: 'male', locale: 'en-US', badge: '🇺🇸 English • Andrew (Male)', voiceHint: /andrew|brian|christopher/i, pitch: 0.96, rate: 0.98, audioRate: 0.88, preservesPitch: false, sample: "Hey! I'm Andrew. Let's analyze XAU/USD or chat about anything." },
+      en_ember: { lang: 'en', gender: 'male', locale: 'en-US', badge: '🇺🇸 English • Ember (Male)', voiceHint: /guy|steffan|eric|davis/i, pitch: 0.90, rate: 0.96, audioRate: 0.84, preservesPitch: false, sample: "Hello! I'm Ember. Good to hear from you." }
     };
 
     let kairoBotHasUserMsg = false;
@@ -4948,8 +5059,11 @@
     const kairoChatHistory = [];
     let kairoTypeTimer = null;
 
-    let kairoSelectedVoiceId = localStorage.getItem('kairo_voice_persona') || 'km_bopha';
+    let kairoSelectedVoiceId = localStorage.getItem('kairo_voice_persona') || 'km_sreymom';
+    if (!KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId]) kairoSelectedVoiceId = 'km_sreymom';
     let kairoMeetInCall = false;
+    let kairoOrbMode = 'idle';
+    let kairoOrbRaf = null;
     let kairoSpeechRec = null;
     let kairoIsListening = false;
     let kairoActiveAudio = null;
@@ -5122,7 +5236,98 @@
     // =========================================================
     // 7A. MEET VOICE OVERLAY & 3-LANGUAGE LIVE VOICE ENGINE
     // =========================================================
+    function startMeetOrbCanvas() {
+      const canvas = document.getElementById('kairoMeetOrbCanvas');
+      if (!canvas || kairoOrbRaf) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let t = 0;
+      function draw() {
+        const overlay = document.getElementById('kairoMeetOverlay');
+        if (!overlay || !overlay.classList.contains('open')) {
+          kairoOrbRaf = null;
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const size = Math.max(80, Math.round(rect.width || 110));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== size * dpr) {
+          canvas.width = size * dpr;
+          canvas.height = size * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const speed = kairoOrbMode === 'speaking' ? 0.075 : (kairoOrbMode === 'thinking' ? 0.065 : (kairoOrbMode === 'listening' ? 0.045 : 0.022));
+        t += speed;
+        const cx = size / 2;
+        const cy = size / 2;
+
+        // Soft sky-blue & KAIRO cobalt aura sphere
+        const bg = ctx.createRadialGradient(cx * 0.65, cy * 0.55, size * 0.08, cx, cy, size * 0.56);
+        if (kairoOrbMode === 'thinking') {
+          bg.addColorStop(0, '#FEF3C7');
+          bg.addColorStop(0.42, '#60A5FA');
+          bg.addColorStop(0.78, '#D97706');
+          bg.addColorStop(1, '#0F172A');
+        } else {
+          bg.addColorStop(0, '#FFFFFF');
+          bg.addColorStop(0.28, '#BAE6FD');
+          bg.addColorStop(0.62, '#3B82F6');
+          bg.addColorStop(1, '#0F2557');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, size, size);
+
+        // Swirling organic liquid blobs inside orb
+        const blobs = 4;
+        for (let i = 0; i < blobs; i++) {
+          const ang = t * (i % 2 === 0 ? 1 : -1.2) + i * 1.57;
+          const dist = size * (kairoOrbMode === 'speaking' ? 0.22 : 0.16);
+          const bx = cx + Math.cos(ang) * dist;
+          const by = cy + Math.sin(ang * 1.15) * dist;
+          const br = size * (0.28 + Math.sin(t * 2 + i) * 0.06);
+          const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+          if (i % 2 === 0) {
+            g.addColorStop(0, 'rgba(255, 255, 255, 0.58)');
+            g.addColorStop(1, 'rgba(191, 219, 254, 0)');
+          } else {
+            g.addColorStop(0, kairoOrbMode === 'listening' ? 'rgba(56, 189, 248, 0.65)' : 'rgba(96, 165, 250, 0.55)');
+            g.addColorStop(1, 'rgba(37, 99, 235, 0)');
+          }
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Dynamic voice wave bars overlay when listening or speaking
+        if (kairoOrbMode === 'speaking' || kairoOrbMode === 'listening') {
+          const bars = 7;
+          const barW = 3.2;
+          const gap = 5.2;
+          const totalW = bars * barW + (bars - 1) * gap;
+          const startX = cx - totalW / 2;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          for (let b = 0; b < bars; b++) {
+            const amp = kairoOrbMode === 'speaking' ? 0.24 : 0.15;
+            const norm = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + b * 0.85));
+            const h = Math.max(6, size * amp * norm);
+            const x = startX + b * (barW + gap);
+            const y = cy - h / 2;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(x, y, barW, h, 3) : ctx.rect(x, y, barW, h);
+            ctx.fill();
+          }
+        }
+
+        kairoOrbRaf = requestAnimationFrame(draw);
+      }
+      kairoOrbRaf = requestAnimationFrame(draw);
+    }
+
     function setMeetOrbState(state) {
+      kairoOrbMode = state || 'idle';
       const orb = document.getElementById('kairoMeetOrb');
       if (!orb) return;
       orb.classList.remove('listening', 'thinking', 'speaking');
@@ -5154,13 +5359,13 @@
     function cleanTextForSpeech(text) {
       return String(text || '')
         .replace(/https?:\/\/\S+/g, '')
-        .replace(/[*_`#>~|]/g, ' ')
+        .replace(/[*_`#>~|•]/g, ' ')
         .replace(/[\u{1F300}-\u{1FAFF}]/gu, ' ')
         .replace(/\s+/g, ' ')
         .trim();
     }
 
-    function splitSpeechChunks(text, maxLen = 145) {
+    function splitSpeechChunks(text, maxLen = 135) {
       const cleaned = cleanTextForSpeech(text);
       if (!cleaned) return [];
       const rawSentences = cleaned.split(/(?<=[.!?។。！？\n])\s*/);
@@ -5178,7 +5383,7 @@
             let rem = s;
             while (rem.length > maxLen) {
               let cut = rem.lastIndexOf(' ', maxLen);
-              if (cut < 40) cut = maxLen;
+              if (cut < 35) cut = maxLen;
               chunks.push(rem.slice(0, cut).trim());
               rem = rem.slice(cut).trim();
             }
@@ -5190,17 +5395,21 @@
       return chunks;
     }
 
+    // Strictly select ONLY authentic Neural / Online / Google voices (skip robotic SAPI voices)
     function findBestLocalVoice(langCode, voiceHint) {
       if (typeof window.speechSynthesis === 'undefined') return null;
       const voices = window.speechSynthesis.getVoices() || [];
       const prefix = langCode === 'km' ? 'km' : (langCode === 'zh' ? 'zh' : 'en');
-      const matching = voices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
-      if (!matching.length) return null;
+      const neuralVoices = voices.filter(v =>
+        (v.lang || '').toLowerCase().startsWith(prefix) &&
+        /online|natural|neural|google|siri|enhanced/i.test(v.name)
+      );
+      if (!neuralVoices.length) return null;
       if (voiceHint) {
-        const hinted = matching.find(v => voiceHint.test(v.name));
-        if (hinted) return hinted;
+        const exact = neuralVoices.find(v => voiceHint.test(v.name));
+        if (exact) return exact;
       }
-      return matching.find(v => /google|natural|xiaoxiao|yunxi|aria|samantha/i.test(v.name)) || matching[0];
+      return neuralVoices[0];
     }
 
     function speakWithWebSpeech(text, persona, token) {
@@ -5213,8 +5422,9 @@
           const utter = new SpeechSynthesisUtterance(cleanTextForSpeech(text));
           utter.voice = voice;
           utter.lang = persona.locale;
-          utter.rate = persona.rate || 1.0;
-          utter.pitch = persona.pitch || 1.0;
+          // Neural Edge/Google voices sound most human near 1.0 pitch/rate
+          utter.rate = /online|natural/i.test(voice.name) ? 1.0 : (persona.rate || 1.0);
+          utter.pitch = /online|natural/i.test(voice.name) ? 1.0 : (persona.pitch || 1.0);
           utter.onend = () => resolve(true);
           utter.onerror = () => resolve(false);
           if (token !== kairoSpeechToken) { resolve(true); return; }
@@ -5225,16 +5435,21 @@
       });
     }
 
-    async function speakWithNeuralAudioChunks(text, langCode, token) {
-      const tl = langCode === 'km' ? 'km' : (langCode === 'zh' ? 'zh-CN' : 'en');
-      const chunks = splitSpeechChunks(text, 145);
+    async function speakWithNeuralAudioChunks(text, persona, token) {
+      const tl = persona.lang === 'km' ? 'km' : (persona.lang === 'zh' ? 'zh-CN' : 'en');
+      const chunks = splitSpeechChunks(text, 135);
       if (!chunks.length) return false;
 
-      for (const chunk of chunks) {
+      for (let i = 0; i < chunks.length; i++) {
         if (token !== kairoSpeechToken) return true;
         const ok = await new Promise((resolve) => {
-          const audio = new Audio(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunk)}`);
+          const audio = new Audio(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(chunks[i])}`);
           kairoActiveAudio = audio;
+          if ('preservesPitch' in audio) audio.preservesPitch = persona.preservesPitch !== false;
+          if ('mozPreservesPitch' in audio) audio.mozPreservesPitch = persona.preservesPitch !== false;
+          if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = persona.preservesPitch !== false;
+          audio.playbackRate = persona.audioRate || 1.0;
+
           audio.onended = () => resolve(true);
           audio.onerror = () => resolve(false);
           const playPromise = audio.play();
@@ -5243,40 +5458,37 @@
           }
         });
         if (!ok) return false;
+        if (i < chunks.length - 1 && token === kairoSpeechToken) {
+          await new Promise(r => setTimeout(r, 140));
+        }
       }
       return true;
+    }
+
+    function pickMatchingGenderFallback(detectedLang, preferredGender) {
+      const candidates = Object.values(KAIRO_VOICE_PERSONAS).filter(p => p.lang === detectedLang);
+      return candidates.find(p => p.gender === preferredGender) || candidates[0] || KAIRO_VOICE_PERSONAS.km_sreymom;
     }
 
     async function speakKairoVoice(rawText, personaId) {
       stopKairoVoice();
       const token = kairoSpeechToken;
       const detected = detectMsgLanguage(rawText);
-      const basePersona = KAIRO_VOICE_PERSONAS[personaId] || KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_bopha;
+      const basePersona = KAIRO_VOICE_PERSONAS[personaId] || KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
       const persona = (detected === basePersona.lang)
         ? basePersona
-        : (detected === 'km' ? KAIRO_VOICE_PERSONAS.km_bopha : (detected === 'zh' ? KAIRO_VOICE_PERSONAS.zh_xiaoxiao : KAIRO_VOICE_PERSONAS.en_bubble));
+        : pickMatchingGenderFallback(detected, basePersona.gender);
 
       setMeetOrbState('speaking');
       let played = false;
-      const localVoice = findBestLocalVoice(persona.lang, persona.voiceHint);
+      const neuralVoice = findBestLocalVoice(persona.lang, persona.voiceHint);
 
-      if (persona.lang === 'km') {
-        if (localVoice && /google|natural/i.test(localVoice.name)) {
-          played = await speakWithWebSpeech(rawText, persona, token);
-        }
-        if (!played && token === kairoSpeechToken) {
-          played = await speakWithNeuralAudioChunks(rawText, 'km', token);
-        }
-        if (!played && token === kairoSpeechToken && localVoice) {
-          played = await speakWithWebSpeech(rawText, persona, token);
-        }
-      } else {
-        if (localVoice) {
-          played = await speakWithWebSpeech(rawText, persona, token);
-        }
-        if (!played && token === kairoSpeechToken) {
-          await speakWithNeuralAudioChunks(rawText, persona.lang, token);
-        }
+      // Prefer true Edge/Google Neural human voice first if available cleanly on exact gender, else Google Neural MP3 tuned naturally
+      if (neuralVoice && (persona.lang !== 'km' || /piseth|sreymom/i.test(neuralVoice.name))) {
+        played = await speakWithWebSpeech(rawText, persona, token);
+      }
+      if (!played && token === kairoSpeechToken) {
+        played = await speakWithNeuralAudioChunks(rawText, persona, token);
       }
 
       if (token === kairoSpeechToken) setMeetOrbState('');
@@ -5306,12 +5518,14 @@
       const overlay = document.getElementById('kairoMeetOverlay');
       if (!overlay) return;
       if (!localStorage.getItem('kairo_voice_persona')) {
-        kairoSelectedVoiceId = currentLang === 'zh' ? 'zh_xiaoxiao' : (currentLang === 'en' ? 'en_bubble' : 'km_bopha');
+        kairoSelectedVoiceId = currentLang === 'zh' ? 'zh_xiaoxiao' : (currentLang === 'en' ? 'en_bubble' : 'km_sreymom');
       }
       refreshVoicePickerUI();
       overlay.classList.remove('in-call');
       overlay.classList.add('open');
       kairoMeetInCall = false;
+      setMeetOrbState('');
+      startMeetOrbCanvas();
     }
 
     function backToMeetVoicePicker() {
@@ -5336,7 +5550,7 @@
     function startCallListening() {
       if (!kairoMeetInCall || kairoIsGenerating) return;
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_bopha;
+      const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
       const dict = KAIRO_BOT_I18N[persona.lang] || KAIRO_BOT_I18N.km;
       const transEl = document.getElementById('kairoCallTranscript');
       const micBtn = document.getElementById('kairoCallMicBtn');
@@ -5356,6 +5570,7 @@
       rec.maxAlternatives = 1;
 
       let finalTranscript = '';
+      let recBlocked = false;
 
       rec.onstart = () => {
         kairoIsListening = true;
@@ -5378,10 +5593,15 @@
         kairoIsListening = false;
         if (micBtn) micBtn.classList.remove('active');
         setMeetOrbState('');
-        if (ev && ev.error === 'not-allowed' && transEl) {
-          transEl.textContent = persona.lang === 'km'
-            ? 'សូមអនុញ្ញាត Microphone នៅលើ Browser!'
-            : (persona.lang === 'zh' ? '请在浏览器中允许使用麦克风权限！' : 'Please allow Microphone permission in your browser!');
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+          recBlocked = true;
+          if (transEl) {
+            transEl.textContent = persona.lang === 'km'
+              ? 'Chrome បានបិទ Mic លើ file:// — ចុចរូបក្បែរ URL ខាងលើដើម្បី Allow Mic ឬវាយសារខាងក្រោមដើម្បីស្តាប់សំឡេង AI!'
+              : (persona.lang === 'zh'
+                ? 'Chrome 默认限制 file:// 麦克风权限 — 请在地址栏左侧开启权限，或直接在下方输入听取 AI 语音！'
+                : 'Chrome blocked Mic on file:// — allow Mic in Site Settings or type below to hear AI voice!');
+          }
         }
       };
 
@@ -5395,7 +5615,7 @@
         }
         if (spoken && !kairoIsGenerating) {
           handleLiveVoiceTurn(spoken);
-        } else {
+        } else if (!recBlocked) {
           setMeetOrbState('');
           if (transEl) transEl.textContent = dict.micPaused;
         }
@@ -5410,7 +5630,7 @@
 
     async function handleLiveVoiceTurn(spokenText) {
       if (kairoIsGenerating || !kairoMeetInCall) return;
-      const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_bopha;
+      const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
       const dict = KAIRO_BOT_I18N[persona.lang] || KAIRO_BOT_I18N.km;
       const transEl = document.getElementById('kairoCallTranscript');
 
@@ -5420,7 +5640,7 @@
       if (transEl) transEl.textContent = `"${spokenText}"\n\n${dict.thinking}`;
 
       appendKairoMsg(spokenText, 'user');
-      const result = await askUniversalKairoAI(spokenText, persona.lang);
+      const result = await askUniversalKairoAI(spokenText, persona.lang, true);
 
       kairoChatHistory.push({ role: 'user', content: spokenText });
       kairoChatHistory.push({ role: 'assistant', content: result.reply });
@@ -5437,15 +5657,33 @@
       }
     }
 
+    function sendKairoCallText() {
+      const inp = document.getElementById('kairoCallQuickInput');
+      if (!inp || kairoIsGenerating) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      stopSpeechRecognition();
+      stopKairoVoice();
+      handleLiveVoiceTurn(txt);
+    }
+
     function startKairoLiveVoice() {
       stopKairoVoice();
       const overlay = document.getElementById('kairoMeetOverlay');
       if (!overlay) return;
       kairoMeetInCall = true;
       overlay.classList.add('in-call');
-      const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_bopha;
+      startMeetOrbCanvas();
+      const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
       const badge = document.getElementById('kairoCallBadge');
       if (badge) badge.textContent = persona.badge;
+      const quickInp = document.getElementById('kairoCallQuickInput');
+      if (quickInp) {
+        quickInp.placeholder = persona.lang === 'km'
+          ? 'ឬវាយនៅទីនេះដើម្បីស្តាប់សំឡេង AI...'
+          : (persona.lang === 'zh' ? '或在此输入文字，AI 立即用真人感语音回复...' : 'Or type here to hear AI speak...');
+      }
       startCallListening();
     }
 
@@ -5453,7 +5691,7 @@
       if (kairoIsListening) {
         stopSpeechRecognition();
         setMeetOrbState('');
-        const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_bopha;
+        const persona = KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
         const dict = KAIRO_BOT_I18N[persona.lang] || KAIRO_BOT_I18N.km;
         const transEl = document.getElementById('kairoCallTranscript');
         if (transEl) transEl.textContent = dict.micPaused;
@@ -5522,24 +5760,28 @@
       return `Got it! XAU/USD is currently at **${ctx.spotStr}** (${ctx.session}). Ask me anything at all!`;
     }
 
-    function buildProSystemPrompt(detectedLang) {
+    function buildProSystemPrompt(detectedLang, isVoiceMode = false) {
       const ctx = getLiveGoldContext();
       const langNames = { km: 'Khmer (ភាសាខ្មែរ)', en: 'English', zh: 'Simplified Chinese (简体中文)' };
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
+      const voiceStyleRule = isVoiceMode
+        ? 'VOICE CONVERSATION STYLE: Speak warmly and naturally like a real human friend or senior analyst on a live voice call. Use short, smooth, conversational sentences with gentle pauses — NEVER use markdown asterisks (**), bullet lists, raw URLs, or emojis.'
+        : 'READABILITY STYLE: Keep replies clear, structured, and helpful.';
       return [
         'You are KAIRO Pro AI — an elite, Gemini Pro & ChatGPT Plus-caliber AI assistant inside the KAIRO (AI Gold Trading Intelligence) platform.',
-        `CRITICAL LANGUAGE RULE: Respond fluently and naturally in the EXACT language the user wrote or spoke in (${langNames[detectedLang] || 'Khmer/English/Chinese'} or ANY other world language they use). Use natural phrasing suitable for both clean chat and spoken voice conversation.`,
+        `CRITICAL LANGUAGE RULE: Respond fluently and naturally in the EXACT language the user wrote or spoke in (${langNames[detectedLang] || 'Khmer/English/Chinese'} or ANY other world language they use). Use authentic human phrasing — polite natural Khmer ("បាទ/ចាស", everyday spoken expressions) or warm natural Mandarin.`,
+        voiceStyleRule,
         'INTELLIGENCE & DEPTH RULE: Think step-by-step like a senior analyst & polymath across ALL topics (everyday chat, coding, math, science, business, writing, translation, life advice, world knowledge, AND deep XAU/USD Gold trading analysis using structure, liquidity sweeps, EMA/RSI momentum, session timing, institutional order flow, and risk management).',
         `LIVE REAL-TIME KAIRO TELEMETRY (Phnom Penh GMT+7: ${nowStr}): Spot XAU/USD = ${ctx.spotStr} | Session = ${ctx.session} | M15/H1 Signal: ${ctx.sigInfo} | Whale Flow: ${ctx.whaleSummary} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2}.`,
         'PLATFORM INFO: Tabs are Home, Signal, Big Institutions, Information, Live Chat, Lot Calculator, AI Chart Vision. Plans: 7-Day Free Trial ($0) and Lifetime VIP ($2 forever).'
       ].join('\n');
     }
 
-    async function askUniversalKairoAI(userText, preferredLang) {
+    async function askUniversalKairoAI(userText, preferredLang, isVoiceMode = false) {
       const targetLang = (preferredLang === 'km' || preferredLang === 'zh' || preferredLang === 'en')
         ? preferredLang
         : detectMsgLanguage(userText);
-      const systemPrompt = buildProSystemPrompt(targetLang);
+      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode);
 
       const historyMsgs = kairoChatHistory.slice(-12);
       const controller = new AbortController();
