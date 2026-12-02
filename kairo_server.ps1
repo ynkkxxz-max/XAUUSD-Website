@@ -234,6 +234,72 @@ try {
         continue
       }
 
+      if ($path -eq '/api/image') {
+        $q = Parse-QueryString $req.Url.Query
+        $prompt = if ($q.ContainsKey('prompt')) { $q['prompt'].Trim() } else { '' }
+        $w = if ($q.ContainsKey('w') -and ($q['w'] -match '^\d+$')) { [Math]::Max(256, [Math]::Min(1280, [int]$q['w'])) } else { 768 }
+        $h = if ($q.ContainsKey('h') -and ($q['h'] -match '^\d+$')) { [Math]::Max(256, [Math]::Min(1280, [int]$q['h'])) } else { 768 }
+        $seed = if ($q.ContainsKey('seed') -and ($q['seed'] -match '^\d+$')) { $q['seed'] } else { (Get-Random -Maximum 999999) }
+        $imgOk = $false
+        $imgBytes = [byte[]]@()
+        $imgCt = 'image/jpeg'
+
+        if ($prompt) {
+          $keysFile = Join-Path $RootDir 'kairo_keys.json'
+          if (Test-Path -LiteralPath $keysFile) {
+            try {
+              $kCfg = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
+              if ($kCfg.hf_token) {
+                $hfBody = [System.Text.Encoding]::UTF8.GetBytes((@{ inputs = $prompt; parameters = @{ width = $w; height = $h } } | ConvertTo-Json -Compress))
+                $hfReq = [System.Net.HttpWebRequest]::Create('https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell')
+                $hfReq.Method = 'POST'
+                $hfReq.Headers.Add('Authorization', "Bearer $($kCfg.hf_token)")
+                $hfReq.ContentType = 'application/json'
+                $hfReq.Timeout = 28000
+                $s = $hfReq.GetRequestStream(); $s.Write($hfBody, 0, $hfBody.Length); $s.Close()
+                $hfResp = $hfReq.GetResponse()
+                $ms = New-Object System.IO.MemoryStream
+                $hfResp.GetResponseStream().CopyTo($ms)
+                $arr = $ms.ToArray()
+                if ($arr.Length -gt 4096) { $imgBytes = $arr; $imgCt = $hfResp.ContentType; $imgOk = $true }
+                $ms.Dispose(); $hfResp.Close()
+              }
+            } catch {}
+          }
+
+          if (-not $imgOk) {
+            try {
+              $pUrl = "https://image.pollinations.ai/prompt/" + [System.Uri]::EscapeDataString($prompt) + "?width=${w}&height=${h}&nologo=true&seed=${seed}"
+              $pReq = [System.Net.HttpWebRequest]::Create($pUrl)
+              $pReq.Timeout = 16000
+              $pResp = $pReq.GetResponse()
+              $ms2 = New-Object System.IO.MemoryStream
+              $pResp.GetResponseStream().CopyTo($ms2)
+              $arr2 = $ms2.ToArray()
+              if ($arr2.Length -gt 4096 -and ($pResp.ContentType -like 'image/*')) {
+                $imgBytes = $arr2; $imgCt = $pResp.ContentType; $imgOk = $true
+              }
+              $ms2.Dispose(); $pResp.Close()
+            } catch {}
+          }
+        }
+
+        if ($imgOk) {
+          $res.StatusCode = 200
+          $res.ContentType = $imgCt
+          $res.ContentLength64 = $imgBytes.Length
+          $res.OutputStream.Write($imgBytes, 0, $imgBytes.Length)
+        } else {
+          $res.StatusCode = 503
+          $errBytes = [System.Text.Encoding]::UTF8.GetBytes('{"error":"image_service_busy"}')
+          $res.ContentType = 'application/json; charset=utf-8'
+          $res.ContentLength64 = $errBytes.Length
+          $res.OutputStream.Write($errBytes, 0, $errBytes.Length)
+        }
+        $res.Close()
+        continue
+      }
+
       if ($path -eq '/api/search') {
         $q = Parse-QueryString $req.Url.Query
         $query = if ($q.ContainsKey('q')) { $q['q'].Trim() } else { '' }

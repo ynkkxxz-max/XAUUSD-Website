@@ -5325,22 +5325,33 @@
       bubble.innerHTML = formatKairoMarkdown(baseText);
 
       if (imgPrompt) {
+        let rawPrompt = imgPrompt;
+        let w = 768, h = 768;
+        const ratioMatch = rawPrompt.match(/\|\s*(16:9|9:16|1:1)\s*$/i);
+        if (ratioMatch) {
+          rawPrompt = rawPrompt.slice(0, ratioMatch.index).trim();
+          if (ratioMatch[1] === '16:9') { w = 1024; h = 576; }
+          else if (ratioMatch[1] === '9:16') { w = 576; h = 1024; }
+        }
         const seed = Math.floor(Math.random() * 999999);
-        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+        const imgUrl = (location.protocol === 'http:' || location.protocol === 'https:')
+          ? `${baseOrigin}/api/image?prompt=${encodeURIComponent(rawPrompt)}&w=${w}&h=${h}&seed=${seed}`
+          : `https://image.pollinations.ai/prompt/${encodeURIComponent(rawPrompt)}?width=${w}&height=${h}&nologo=true&seed=${seed}`;
         const card = document.createElement('div');
         card.className = 'kairo-ai-img-card';
         const status = document.createElement('div');
         status.style.cssText = 'padding:14px; text-align:center; font-size:11.5px; color:#93C5FD;';
         status.textContent = '✨ Generating AI Image...';
         const img = document.createElement('img');
-        img.alt = imgPrompt;
+        img.alt = rawPrompt;
         img.style.display = 'none';
         img.onload = () => {
           status.style.display = 'none';
           img.style.display = 'block';
           if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
         };
-        img.onerror = () => { status.textContent = '⚠️ សេវាបង្កើតរូបភាពសាធារណៈកំពុងពេញ — សូមជ្រើសរើសគម្រោង AI ផ្ទាល់ខ្លួនខាងក្រោម ឬសាកម្តងទៀត។'; };
+        img.onerror = () => { status.textContent = '⚠️ សេវាបង្កើតរូបភាពសាធារណៈកំពុង Busy — សូមសាកម្តងទៀតបន្តិច ឬភ្ជាប់ Token ក្នុង Server ដើម្បីគូរភ្លាមៗ។'; };
         img.onclick = () => window.open(imgUrl, '_blank');
         img.src = imgUrl;
 
@@ -6452,10 +6463,13 @@
 
     function detectResponseMode(userText) {
       const q = String(userText || '').trim();
+      if (/(video|storyboard|scene|script.*min|បង្កើតវីដេអូ|វីដេអូ|សាច់រឿង|视频|分镜|脚本)/i.test(q)) {
+        return 'CREATIVE';
+      }
       if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|compare|research|analy[sz]e|ព័ត៌មាន|ដំណឹង|មាស|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|黄金|新闻|数据|非农|分析|预测)/i.test(q)) {
         return 'DEEP';
       }
-      if (q.length <= 52 && !/(code|python|javascript|explain|how to|why|step|សរសេរកូដ|ពន្យល់|ហេតុអ្វី|របៀប|代码|为什么|怎么)/i.test(q)) {
+      if (q.length <= 52 && !/(code|python|javascript|explain|how to|why|step|draw|logo|poster|image|សរសេរកូដ|ពន្យល់|ហេតុអ្វី|របៀប|គូរ|រូបភាព|代码|为什么|怎么|画)/i.test(q)) {
         return 'FAST';
       }
       return 'BALANCED';
@@ -6565,15 +6579,21 @@
 
       const coreIdentity = mode === 'DEEP'
         ? [
-            'You are KAIRO Speed & Cognitive AI v4.1: Truth > Evidence > Accuracy > Verification > Clarity.',
+            'You are KAIRO Speed & Cognitive AI v4.2: Truth > Evidence > Accuracy > Verification > Clarity.',
             'Deep Reasoning & Analysis: distinguish Verified Facts vs Scenarios/Assumptions, check math/dates, evaluate options/risks across CS, Economics, XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG). Never fabricate prices or guarantee profits.',
             'Respond naturally in the user language.'
           ].join('\n')
-        : 'You are KAIRO Balanced AI v4.1: accurate, analytical, fluent in the user language, production-grade code/explanations without fluff or fabricated facts.';
+        : (mode === 'CREATIVE'
+          ? [
+              'You are KAIRO Multimodal Creative Director v4.2 (Image & 3-5 Min Video Production Planner).',
+              'For 3-5 min video requests: deliver Complete Script + Scene-by-Scene Storyboard (Scene #, duration, visual & camera motion, voiceover narration ready for TTS, SFX/music, transitions, 16:9/9:16/1:1). STRICT HONESTY: Never claim an MP4 video file was rendered — note clearly that video rendering/assembly requires connecting Video APIs (Veo/Runway/Kling/Fal) + FFmpeg.',
+              'For images/logos/posters: output [[IMAGE: detailed English subject, style, lighting prompt | 16:9 or 9:16 or 1:1]].'
+            ].join('\n')
+          : 'You are KAIRO Balanced AI v4.2: accurate, analytical, fluent in the user language, production-grade code/explanations without fluff or fabricated facts.');
 
       const modeRule = isVoiceMode
         ? 'VOICE MODE: Direct natural spoken sentences. NO Markdown, NO lists, NO symbols/emojis.'
-        : 'CHAT MODE: Clear structured Markdown/code when helpful. Draw images with [[IMAGE: English prompt]].';
+        : 'CHAT MODE: Clear structured Markdown/code when helpful. Draw images with [[IMAGE: English prompt | 16:9 or 9:16 or 1:1]].';
 
       return [
         coreIdentity,
