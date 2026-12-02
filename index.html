@@ -6648,6 +6648,17 @@
       return { liveFacts: factParts.join('\n\n'), calendarData, lotMath };
     }
 
+    function syncKairoServerLearn(topic, summary, kind = 'note') {
+      try {
+        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+        fetch(`${baseOrigin}/api/learn`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, summary, kind })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
     function extractAndSaveUserMemory(userText) {
       try {
         const mem = JSON.parse(localStorage.getItem('kairo_user_memory') || '{}');
@@ -6672,7 +6683,19 @@
           mem.style = styleMatch[1];
           changed = true;
         }
-        if (changed) localStorage.setItem('kairo_user_memory', JSON.stringify(mem));
+        if (changed) {
+          localStorage.setItem('kairo_user_memory', JSON.stringify(mem));
+          const summary = [
+            mem.name ? `Name=${mem.name}` : '',
+            mem.balance ? `Capital=${mem.balance}` : '',
+            mem.risk ? `Risk=${mem.risk}` : '',
+            mem.style ? `Style=${mem.style}` : ''
+          ].filter(Boolean).join(', ');
+          if (summary) syncKairoServerLearn('User Profile', summary, 'note');
+        }
+        if (/(?:ចាំទុក|កត់ទុក|រៀនពី|remember that|remember this|keep in mind|learn that|记住|以后都)/i.test(userText) && userText.length <= 240) {
+          syncKairoServerLearn('User Instruction', userText.trim(), 'note');
+        }
       } catch (e) {}
     }
 
@@ -6927,12 +6950,19 @@
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
 
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+
+      const callLocalBrainFirst = async () => {
+        const rLocal = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 26000);
+        if (rLocal.text) {
+          return { ...rLocal, text: sanitizeKairoReply(rLocal.text, wantsImage) };
+        }
+        return rLocal;
+      };
+
       const callPollinations = async () => {
         const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 24000, onChunk);
         if (r.text) { kairoLastAnonCallAt = Date.now(); return { ...r, text: sanitizeKairoReply(r.text, wantsImage) }; }
-        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-        const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 26000);
-        if (r2.text) { kairoLastAnonCallAt = Date.now(); return { ...r2, text: sanitizeKairoReply(r2.text, wantsImage) }; }
         try {
           const getCtrl = new AbortController();
           const gTid = setTimeout(() => getCtrl.abort(), 18000);
@@ -6950,7 +6980,7 @@
             return { text: '', status: gRes.status, retrySec: parseRetrySeconds(errTxt) };
           }
         } catch (e) {}
-        return r2;
+        return r;
       };
 
       const callBackupSpaces = async () => {
@@ -6960,7 +6990,17 @@
         return '';
       };
 
-      let res = await callPollinations();
+      // 1) Try KAIRO Local Server (Gemini Pro/Flash + Persistent kairo_brain.json) first
+      let res = await callLocalBrainFirst();
+      if (res.text) {
+        if (respMode === 'DEEP' && res.text.length >= 160 && !/(តម្លៃមាស|gold price|buy|sell)/i.test(userText)) {
+          syncKairoServerLearn(userText.slice(0, 60), res.text.slice(0, 900), 'fact');
+        }
+        return { reply: res.text, lang: targetLang };
+      }
+
+      // 2) Fallback to Pollinations + Gemma 9B if local server Gemini is unavailable
+      res = await callPollinations();
       if (res.text) return { reply: res.text, lang: targetLang };
 
       // Failover only if Pollinations is unreachable (using 9B Gemma, never weak 3B)

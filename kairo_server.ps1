@@ -20,6 +20,107 @@ $VoiceMap = @{
 
 $TtsCache = @{}
 $SearchCache = @{}
+$BrainFile = Join-Path $RootDir 'kairo_brain.json'
+
+function Load-KairoBrain {
+  $brain = [ordered]@{
+    version   = 6
+    updatedAt = (Get-Date).ToString('o')
+    learnCount = 0
+    notes     = @()
+    facts     = @{}
+    world     = @{}
+  }
+  if (Test-Path -LiteralPath $BrainFile) {
+    try {
+      $loaded = Get-Content -Raw -Encoding UTF8 $BrainFile | ConvertFrom-Json
+      if ($loaded) {
+        if ($loaded.learnCount) { $brain.learnCount = [int]$loaded.learnCount }
+        if ($loaded.updatedAt) { $brain.updatedAt = [string]$loaded.updatedAt }
+        if ($loaded.notes) { $brain.notes = @($loaded.notes) }
+        if ($loaded.facts) {
+          foreach ($p in $loaded.facts.PSObject.Properties) {
+            $brain.facts[$p.Name] = $p.Value
+          }
+        }
+        if ($loaded.world) {
+          foreach ($p in $loaded.world.PSObject.Properties) {
+            $brain.world[$p.Name] = $p.Value
+          }
+        }
+      }
+    } catch {}
+  }
+  return $brain
+}
+
+$script:KairoBrain = Load-KairoBrain
+
+function Save-KairoBrain {
+  try {
+    $script:KairoBrain.updatedAt = (Get-Date).ToString('o')
+    $json = ($script:KairoBrain | ConvertTo-Json -Depth 6 -Compress)
+    [System.IO.File]::WriteAllText($BrainFile, $json, [System.Text.Encoding]::UTF8)
+  } catch {}
+}
+
+function Learn-KairoTopic {
+  param([string]$Topic, [string]$Summary, [string]$Kind = 'fact')
+  if ([string]::IsNullOrWhiteSpace($Topic) -or [string]::IsNullOrWhiteSpace($Summary)) { return }
+  $tClean = $Topic.Trim()
+  $sClean = $Summary.Trim()
+  if ($tClean.Length -lt 2 -or $sClean.Length -lt 8) { return }
+  if ($Kind -eq 'note') {
+    $entry = "$tClean`: $sClean"
+    if (-not ($script:KairoBrain.notes -contains $entry)) {
+      $list = New-Object System.Collections.Generic.List[string]
+      foreach ($n in $script:KairoBrain.notes) { $list.Add([string]$n) }
+      $list.Add($entry)
+      while ($list.Count -gt 40) { $list.RemoveAt(0) }
+      $script:KairoBrain.notes = @($list.ToArray())
+      $script:KairoBrain.learnCount = [int]$script:KairoBrain.learnCount + 1
+      Save-KairoBrain
+    }
+  } else {
+    $k = $tClean.ToLowerInvariant()
+    if ($k.Length -gt 80) { $k = $k.Substring(0, 80) }
+    if ($sClean.Length -gt 1400) { $sClean = $sClean.Substring(0, 1400) + '...' }
+    $script:KairoBrain.facts[$k] = @{
+      topic   = $tClean
+      summary = $sClean
+      learned = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+    }
+    if ($script:KairoBrain.facts.Count -gt 240) {
+      $firstKey = $script:KairoBrain.facts.Keys | Select-Object -First 1
+      if ($firstKey) { $script:KairoBrain.facts.Remove($firstKey) }
+    }
+    $script:KairoBrain.learnCount = [int]$script:KairoBrain.learnCount + 1
+    Save-KairoBrain
+  }
+}
+
+function Get-KairoBrainRecall {
+  param([string]$Query)
+  $out = New-Object System.Collections.Generic.List[string]
+  if ($script:KairoBrain.notes -and $script:KairoBrain.notes.Count -gt 0) {
+    $recentNotes = $script:KairoBrain.notes | Select-Object -Last 8
+    $out.Add("Long-Term Learned User Rules & Preferences:`n- " + ($recentNotes -join "`n- "))
+  }
+  if ($Query -and $script:KairoBrain.facts -and $script:KairoBrain.facts.Count -gt 0) {
+    $ql = $Query.ToLowerInvariant()
+    foreach ($kv in $script:KairoBrain.facts.GetEnumerator()) {
+      $k = [string]$kv.Key
+      if ($k.Length -ge 3 -and ($ql.Contains($k) -or $k.Contains($ql))) {
+        $sum = if ($kv.Value -is [hashtable] -or $kv.Value.PSObject.Properties['summary']) { [string]$kv.Value.summary } else { [string]$kv.Value }
+        if ($sum) {
+          $out.Add("Remembered Fact [$k]: $($sum.Substring(0, [Math]::Min(650, $sum.Length)))")
+          if ($out.Count -ge 4) { break }
+        }
+      }
+    }
+  }
+  return ($out -join "`n`n")
+}
 
 function Get-SecMsGecToken {
   $token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
@@ -192,10 +293,51 @@ try {
       $path = $req.Url.AbsolutePath
 
       if ($path -eq '/api/health') {
-        $payload = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true,"engine":"kairo-omni-ai-v5"}')
+        $keysFile = Join-Path $RootDir 'kairo_keys.json'
+        $hasGemini = $false
+        if (Test-Path -LiteralPath $keysFile) {
+          try {
+            $kc = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
+            if ($kc.gemini_key) { $hasGemini = $true }
+          } catch {}
+        }
+        $hp = (@{
+          ok           = $true
+          engine       = 'kairo-omni-ai-v6'
+          gemini       = $hasGemini
+          selfLearning = $true
+          brainFacts   = $script:KairoBrain.facts.Count
+          brainNotes   = $script:KairoBrain.notes.Count
+          learnCount   = $script:KairoBrain.learnCount
+        } | ConvertTo-Json -Compress)
+        $payload = [System.Text.Encoding]::UTF8.GetBytes($hp)
         $res.ContentType = 'application/json; charset=utf-8'
         $res.ContentLength64 = $payload.Length
         $res.OutputStream.Write($payload, 0, $payload.Length)
+        $res.Close()
+        continue
+      }
+
+      if ($path -eq '/api/learn') {
+        if ($req.HttpMethod -eq 'POST' -and $req.HasEntityBody) {
+          $lsr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+          try { $lBody = $lsr.ReadToEnd() | ConvertFrom-Json } finally { $lsr.Dispose() }
+          $topic = if ($lBody.topic) { [string]$lBody.topic } else { 'User Memory' }
+          $summary = if ($lBody.summary) { [string]$lBody.summary } else { '' }
+          $kind = if ($lBody.kind) { [string]$lBody.kind } else { 'note' }
+          if ($summary) { Learn-KairoTopic -Topic $topic -Summary $summary -Kind $kind }
+        }
+        $lOut = (@{
+          ok         = $true
+          learnCount = $script:KairoBrain.learnCount
+          facts      = $script:KairoBrain.facts.Count
+          notes      = $script:KairoBrain.notes
+          updatedAt  = $script:KairoBrain.updatedAt
+        } | ConvertTo-Json -Depth 4 -Compress)
+        $lBytes = [System.Text.Encoding]::UTF8.GetBytes($lOut)
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $lBytes.Length
+        $res.OutputStream.Write($lBytes, 0, $lBytes.Length)
         $res.Close()
         continue
       }
@@ -277,6 +419,10 @@ try {
             headlines = $headlines
           } | ConvertTo-Json -Depth 4 -Compress)
           $script:WorldCacheTime = [DateTime]::UtcNow
+          if ($fxMap.Count -gt 0 -or $headlines.Count -gt 0) {
+            $script:KairoBrain.world = @{ updatedAt = $bkkNow; fx = $fxMap; headlines = $headlines }
+            Save-KairoBrain
+          }
         }
         $wBytes = [System.Text.Encoding]::UTF8.GetBytes($script:WorldCacheJson)
         $res.ContentType = 'application/json; charset=utf-8'
@@ -488,6 +634,7 @@ try {
         if ($query -and $snippets.Count -gt 0) {
           if ($SearchCache.Count -gt 150) { $SearchCache.Clear() }
           $SearchCache[$query.ToLowerInvariant()] = $outJson
+          Learn-KairoTopic -Topic $resolvedTopic -Summary $joinedSummary -Kind 'fact'
         }
         $outBytes = [System.Text.Encoding]::UTF8.GetBytes($outJson)
         $res.ContentType = 'application/json; charset=utf-8'
@@ -509,12 +656,69 @@ try {
         $aiErrStatus = 502
         $aiErrBody = '{"error":"upstream_unavailable"}'
 
-        # 0) Check private server-side keys (kairo_keys.json) or Local Ollama Engine (http://127.0.0.1:11434)
+        # 0) Check private server-side keys (kairo_keys.json: Gemini / Groq) or Local Ollama Engine
         $keysFile = Join-Path $RootDir 'kairo_keys.json'
+        $parsedReq = $null
+        try { $parsedReq = ($rawBody | ConvertFrom-Json) } catch {}
+        $lastUserMsg = ''
+        if ($parsedReq -and $parsedReq.messages) {
+          foreach ($m in $parsedReq.messages) {
+            if ($m.role -eq 'user' -and $m.content) { $lastUserMsg = [string]$m.content }
+          }
+        }
+        $brainRecall = Get-KairoBrainRecall -Query $lastUserMsg
+
         if (Test-Path -LiteralPath $keysFile) {
           try {
             $kCfg = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
-            if ($kCfg.groq_key) {
+            if ($kCfg.gemini_key -and $parsedReq -and $parsedReq.messages) {
+              $sysParts = New-Object System.Collections.Generic.List[string]
+              $gemContents = New-Object System.Collections.Generic.List[object]
+              foreach ($m in $parsedReq.messages) {
+                $rName = [string]$m.role
+                $txt = [string]$m.content
+                if (-not $txt) { continue }
+                if ($rName -eq 'system') {
+                  $sysParts.Add($txt)
+                } else {
+                  $gRole = if ($rName -eq 'assistant') { 'model' } else { 'user' }
+                  $gemContents.Add(@{ role = $gRole; parts = @(@{ text = $txt }) })
+                }
+              }
+              if ($brainRecall) { $sysParts.Add($brainRecall) }
+              $gemPayload = @{
+                contents         = $gemContents
+                generationConfig = @{ temperature = 0.7; maxOutputTokens = 2048 }
+              }
+              if ($sysParts.Count -gt 0) {
+                $gemPayload['systemInstruction'] = @{ parts = @(@{ text = ($sysParts -join "`n`n") }) }
+              }
+              $gemBodyBytes = [System.Text.Encoding]::UTF8.GetBytes(($gemPayload | ConvertTo-Json -Depth 8 -Compress))
+              $modelsToTry = if ($kCfg.gemini_models) { @($kCfg.gemini_models) } else { @('gemini-flash-lite-latest', 'gemini-flash-latest', 'gemma-4-31b-it') }
+              foreach ($gm in $modelsToTry) {
+                try {
+                  $gUri = "https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent"
+                  $gemResp = Invoke-RestMethod -Uri $gUri -Method POST -Headers @{ 'x-goog-api-key' = [string]$kCfg.gemini_key } -Body $gemBodyBytes -ContentType 'application/json; charset=utf-8' -TimeoutSec 22 -ErrorAction Stop
+                  $replyTxt = ''
+                  if ($gemResp.candidates -and $gemResp.candidates.Count -gt 0 -and $gemResp.candidates[0].content.parts) {
+                    $replyTxt = (($gemResp.candidates[0].content.parts | ForEach-Object { $_.text }) -join '').Trim()
+                  }
+                  if ($replyTxt) {
+                    $oaiJson = (@{
+                      id       = 'kairo-' + ([Guid]::NewGuid().ToString('N').Substring(0, 10))
+                      object   = 'chat.completion'
+                      model    = $gm
+                      provider = 'gemini'
+                      choices  = @(@{ index = 0; message = @{ role = 'assistant'; content = $replyTxt }; finish_reason = 'stop' })
+                    } | ConvertTo-Json -Depth 6 -Compress)
+                    $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($oaiJson)
+                    $aiOk = $true
+                    break
+                  }
+                } catch {}
+              }
+            }
+            if (-not $aiOk -and $kCfg.groq_key) {
               $gBody = ($rawBody | ConvertFrom-Json)
               $gBody.model = if ($kCfg.groq_model) { [string]$kCfg.groq_model } else { 'llama-3.3-70b-versatile' }
               $gBody.stream = $false
