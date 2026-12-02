@@ -6160,7 +6160,45 @@
       return '';
     }
 
-    function tryInstantFastReply(topicOrText, replyLang) {
+    function formatUsdCalendarReport(calendarData, replyLang) {
+      const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Phnom_Penh' });
+      const events = (calendarData && Array.isArray(calendarData.events)) ? calendarData.events : [];
+      const todayEvs = events.filter(e => String(e.time || '').startsWith(todayKey));
+      const upcomingEvs = events.filter(e => String(e.time || '').slice(0, 10) >= todayKey).slice(0, 6);
+
+      if (!events.length) {
+        return replyLang === 'km'
+          ? '📅 បច្ចុប្បន្នមិនទាន់ទាញទិន្នន័យប្រតិទិន USD បានទេ — សូមប្រយ័ត្នម៉ោងបើកផ្សារ New York (`19:30–22:00 GMT+7`) ដែលតែងមានព័ត៌មាន USD ប៉ះពាល់មាសខ្លាំង។'
+          : (replyLang === 'zh'
+            ? '📅 暂时无法获取本周 USD 财经日历，建议重点关注纽约盘时段（19:30–22:00 GMT+7）可能公布的关键数据。'
+            : '📅 Live USD calendar unavailable right now — watch New York session (19:30–22:00 GMT+7) for major USD catalysts.');
+      }
+
+      const fmtLine = (e) => {
+        const icon = e.impact === 'High' ? '🔴' : '🟠';
+        const fp = (e.forecast || e.previous) ? ` (Forecast: ${e.forecast || '-'} | Prev: ${e.previous || '-'})` : '';
+        return `• ${icon} **${e.title}** — \`${e.time}\`${fp}`;
+      };
+
+      if (replyLang === 'km') {
+        const head = todayEvs.length
+          ? `📰 **ព័ត៌មានសេដ្ឋកិច្ច USD ប៉ះពាល់មាស (ថ្ងៃនេះ ${todayKey})**៖\n${todayEvs.map(fmtLine).join('\n')}`
+          : `📅 **ថ្ងៃនេះ (${todayKey}) គ្មានព័ត៌មាន USD កម្រិត High ផ្ទាល់ទេ**, ប៉ុន្តែសូមប្រុងប្រយ័ត្នព័ត៌មានធំៗបន្ទាប់ក្នុងសប្តាហ៍នេះ៖\n${upcomingEvs.map(fmtLine).join('\n')}`;
+        return `${head}\n\n💡 *ផលប៉ះពាល់ XAU/USD*: បើតួលេខជាក់ស្តែង **ទាបជាង** Forecast (USD ខ្សោយ) → មាសងាយ **ឡើង**; បើ **ខ្ពស់ជាង** Forecast (USD ខ្លាំង) → មាសងាយ **ធ្លាក់/រង្គើខ្លាំង**។`;
+      }
+      if (replyLang === 'zh') {
+        const head = todayEvs.length
+          ? `📰 **今日 (${todayKey}) 影响黄金的 USD 重点数据**：\n${todayEvs.map(fmtLine).join('\n')}`
+          : `📅 **今日 (${todayKey}) 暂无高影响 USD 数据**，请重点关注本周接下来即将发布的关键数据：\n${upcomingEvs.map(fmtLine).join('\n')}`;
+        return `${head}\n\n💡 *黄金影响参考*：若实际数据低于预期（利空美元），通常利多黄金；高于预期则容易压制金价并伴随剧烈插针。`;
+      }
+      const head = todayEvs.length
+        ? `📰 **Today's USD News Impacting Gold (${todayKey})**:\n${todayEvs.map(fmtLine).join('\n')}`
+        : `📅 **No major scheduled USD releases today (${todayKey})**, here are this week's upcoming Gold catalysts:\n${upcomingEvs.map(fmtLine).join('\n')}`;
+      return `${head}\n\n💡 *Gold Impact*: Weaker-than-forecast USD data usually supports XAU/USD upside, while stronger prints often pressure Gold with sharp volatility.`;
+    }
+
+    function tryInstantFastReply(topicOrText, replyLang, calendarData = null) {
       const greetingOrMath = tryInstantGreetingOrMath(topicOrText, replyLang);
       if (greetingOrMath) return greetingOrMath;
 
@@ -6172,10 +6210,15 @@
       const isLangAsk = /(ប៉ុន្មានភាសា|ភាសាផ្សេង|many languages|what languages|几种语言|什么语言)/.test(q);
       const isSad = /(កើតទុក្ខ|ពិបាកចិត្ត|សោកសៅ|ហត់|ខូចចិត្ត|sad|stress|depressed|lonely|heartbroken|难过|伤心|压力|累)/.test(q);
       const isJoke = /(លេងសើច|កំប្លែង|សើច|joke|funny|humor|笑话|搞笑)/.test(q);
+      const isGoldNews = /(news|calendar|event|fomc|fed|cpi|pce|nfp|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|新闻|消息|数据|非农|美联储)/i.test(q);
       const isTradingEdu = /(smc|liquidity|order block|fvg|rsi|pip|leverage|psychology|avoid los|lose money|how to trade|how to win|避免亏损|不亏|如何交易|怎么交易|交易.*黄金|交易方法|止损|风控|仓位管理|心态|កុំឱ្យខាត|មិនសូវខាត|ខាតបង់|ខាតលុយ|ត្រេត|ត្រេដ|របៀបត្រេដ|ចិត្តសាស្ត្រ|យុទ្ធសាស្ត្រ)/i.test(q);
       const isRisk = /(lot|risk|calc|គណនា|ហានិភ័យ|手数|风险|计算)/.test(q);
       const isLevels = /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段)/.test(q);
       const isPrice = /(price|តម្លៃ|signal|ទិញឬលក់|金价|现价|实时价格|价格多少|最新行情|买还是卖|信号)/i.test(q);
+
+      if (isGoldNews && calendarData && Array.isArray(calendarData.events)) {
+        return formatUsdCalendarReport(calendarData, replyLang);
+      }
 
       if (replyLang === 'km') {
         if (isCapabilities) {
@@ -6236,34 +6279,58 @@
       return '';
     }
 
-    function buildKairoBotReply(topicOrText, replyLang, liveFacts = '') {
-      const instant = tryInstantFastReply(topicOrText, replyLang);
+    function buildKairoBotReply(topicOrText, replyLang, calendarData = null) {
+      const instant = tryInstantFastReply(topicOrText, replyLang, calendarData);
       if (instant) return instant;
-      if (liveFacts) {
-        return replyLang === 'km'
-          ? `📚 **ព័ត៌មានសង្ខេបដែលរកឃើញ**៖\n${liveFacts}`
-          : `📚 **Knowledge Summary**:\n${liveFacts}`;
-      }
-      if (replyLang === 'km') return 'បណ្តាញ AI កំពុងមមាញឹកបណ្តោះអាសន្ន — សូមសាកផ្ញើសារម្តងទៀតក្នុង ២–៣ វិនាទី ឬសួរអំពី **វិភាគមាស XAU/USD**, **គណនា Lot**, ឬ **ប្រើមុខងារនិយាយផ្ទាល់** បានភ្លាមៗ! ✨';
-      if (replyLang === 'zh') return 'AI 网络暂时繁忙 — 请在几秒后重试，或立即询问 **XAU/USD 黄金分析**、**仓位计算** 或其他问题！✨';
-      return 'AI network was briefly busy — please retry in a few seconds, or ask about **live XAU/USD analysis**, **Lot risk**, or **trading strategies** anytime! ✨';
+      if (replyLang === 'km') return 'ប្រព័ន្ធ AI ឥតគិតថ្លៃកំពុងជាប់កម្រិតបណ្តោះអាសន្ន — សូមផ្ញើសារម្តងទៀតក្នុង ១០–១៥ វិនាទី ឬសួរអំពី **ព័ត៌មានសេដ្ឋកិច្ចមាស**, **វិភាគ XAU/USD**, ឬ **គណនា Lot** បានភ្លាមៗ! ✨';
+      if (replyLang === 'zh') return '免费 AI 线路暂时繁忙 — 请 10–15 秒后重试，或立即查询 **本周黄金财经日历**、**XAU/USD 行情** 与 **仓位计算**！✨';
+      return 'Free AI route is temporarily at capacity — please retry in 10–15 seconds, or ask about **today’s USD gold news**, **live XAU/USD levels**, or **Lot calculation** anytime! ✨';
     }
 
-    async function fetchLiveKnowledgeIfNeeded(userText, forceSearch = false) {
-      if (userText.length < 3 || userText.length > 160) return '';
-      if (!forceSearch && !/(what is|who is|news|history|meaning|define|research|analy[sz]e|compare|evidence|fomc|fed|cpi|pce|nfp|dxy|yield|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|ស្រាវជ្រាវ|វិភាគ|ប្រៀបធៀប|ភស្តុតាង|什么是|是谁|研究|分析|对比)/i.test(userText)) return '';
+    async function fetchUsdGoldCalendar() {
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), forceSearch ? 3800 : 1200);
+      const tid = setTimeout(() => ctrl.abort(), 1800);
+      try {
+        const res = await fetch(`${baseOrigin}/api/calendar`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        clearTimeout(tid);
+        return null;
+      }
+    }
+
+    async function fetchLiveKnowledgeIfNeeded(userText) {
+      if (userText.length < 3 || userText.length > 160) return { liveFacts: '', calendarData: null };
+      const isNewsQuery = /(news|calendar|event|fomc|fed|cpi|pce|nfp|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|新闻|消息|数据|非农|美联储)/i.test(userText);
+      if (isNewsQuery) {
+        const cal = await fetchUsdGoldCalendar();
+        if (cal && cal.ok && Array.isArray(cal.events) && cal.events.length) {
+          const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Phnom_Penh' });
+          const summary = `Today (${todayKey} GMT+7). USD Economic Events this week:\n` +
+            cal.events.slice(0, 8).map(e => `- [${e.impact}] ${e.title} at ${e.time} (Forecast: ${e.forecast || '-'}, Prev: ${e.previous || '-'})`).join('\n');
+          return { liveFacts: summary, calendarData: cal };
+        }
+        return { liveFacts: '', calendarData: cal };
+      }
+
+      if (!/^(what is|who is|define|explain|តើ.*ជាអ្វី|什么是|是谁)\b/i.test(userText.trim())) {
+        return { liveFacts: '', calendarData: null };
+      }
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 1000);
       try {
         const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
         clearTimeout(tid);
-        if (!res.ok) return '';
+        if (!res.ok) return { liveFacts: '', calendarData: null };
         const j = await res.json();
-        return j && j.ok && j.summary ? String(j.summary).slice(0, 950) : '';
+        return { liveFacts: (j && j.ok && j.summary) ? String(j.summary).slice(0, 500) : '', calendarData: null };
       } catch (e) {
         clearTimeout(tid);
-        return '';
+        return { liveFacts: '', calendarData: null };
       }
     }
 
@@ -6315,24 +6382,21 @@
       const userMem = getUserMemorySummary();
 
       const coreIdentity = [
-        '# SYSTEM IDENTITY — NEXT-GENERATION ALL-IN-ONE RESEARCH & ANALYSIS AI (MASTER v1.0)',
-        'Directives: Truth over confidence, Evidence over assumptions, Accuracy over speed, Reasoning over superficial answers, Verification over speculation, Clarity over unnecessary complexity. Never confuse confidence with intelligence or invent artificial confidence scores.',
-        'Reasoning & Research Workflow: Identify true objective, known vs missing info, evaluate evidence quality (Verified Fact / Strongly Supported / Reasonable Inference / Unconfirmed / Conflicting), separate Observed Data vs Interpretation vs Assumptions vs Uncertainty, check dates, and summarize cleanly without exposing raw internal scratchpad.',
-        'Multidisciplinary & Engineering: Deliver production-grade code (Python, JS/TS, Java, C/C++, SQL, HTML/CSS, APIs, DB architecture, security, error handling) without claiming untested execution; communicate naturally across Khmer, English, Chinese Mandarin, Japanese, Korean, French, Spanish (meaning/tone over literal translation).',
-        'Financial & XAU/USD Research: Evaluate Central Bank/Fed policy, CPI/PCE/NFP/FOMC, DXY, US Treasury yields, geopolitics, sentiment, market structure (Liquidity, BOS, CHoCH, Order Blocks, FVG), and risk sizing. Never fabricate live prices/releases or guarantee profitability.',
-        'Adaptive Formatting: Simple = direct concise answer; Complex = structured breakdown; Research = Executive Summary + Key Findings + Evidence + Risks/Limitations; Technical = step-by-step.'
+        'You are KAIRO Research & Analysis AI (Master v1.0): prioritize Truth > Evidence > Accuracy > Clarity.',
+        'Reason carefully (silent self-verification), distinguish Verified Facts vs Assumptions/Uncertainty, never fabricate data, dates, news, or trading profits. Deliver production-grade code/analysis across CS, Math, Economics, XAU/USD (Fed/CPI/NFP/DXY/Yields, Liquidity, BOS/CHoCH, OB/FVG, Risk).',
+        'Reply naturally in the user language (Khmer, English, Chinese, etc.) matching question complexity.'
       ].join('\n');
 
       const modeRule = isVoiceMode
-        ? 'VOICE INTELLIGENCE MODE (STRICT): Start with direct answer in calm, concise natural spoken sentences. NO Markdown, NO headings, NO code syntax or symbols aloud, NO emojis. For complex research, deliver the concise spoken summary and mention the full breakdown is written in chat.'
-        : 'CHAT & RESEARCH MODE: Format cleanly with Markdown/code blocks when appropriate. Only analyze Gold/XAUUSD if relevant or asked. If asked to draw/create an image, include [[IMAGE: detailed English prompt]].';
+        ? 'VOICE MODE: Direct natural spoken sentences. NO Markdown, NO lists, NO symbols/emojis.'
+        : 'CHAT MODE: Clear structured Markdown/code when helpful. Draw images with [[IMAGE: English prompt]].';
 
       return [
         coreIdentity,
         modeRule,
-        userMem ? `User Memory (never override verified facts): ${userMem}` : '',
-        liveFacts ? `Verified Search Retrieval (cite carefully, check dates, never extrapolate):\n${liveFacts}` : 'No external web search performed for this turn; never claim to have searched live news or accessed unseen files.',
-        `Verified Live Terminal Data (${nowStr} GMT+7): XAU/USD Spot ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2} | ${ctx.whaleSummary}`
+        userMem ? `User: ${userMem}` : '',
+        liveFacts ? `Verified Live Feed:\n${liveFacts}` : '',
+        `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | S:${ctx.s1} R:${ctx.r1}`
       ].filter(Boolean).join('\n');
     }
 
@@ -6496,9 +6560,9 @@
       const greetingOrMath = tryInstantGreetingOrMath(userText, targetLang);
       if (greetingOrMath) return { reply: greetingOrMath, lang: targetLang };
 
-      const liveFacts = await fetchLiveKnowledgeIfNeeded(userText);
+      const { liveFacts, calendarData } = await fetchLiveKnowledgeIfNeeded(userText);
       const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
-      const historyMsgs = kairoChatHistory.slice(-8);
+      const historyMsgs = kairoChatHistory.slice(-4);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
 
@@ -6554,12 +6618,9 @@
       const backupReply = await callBackupSpaces();
       if (backupReply) return { reply: backupReply, lang: targetLang };
 
-      // Instant comprehensive match (capabilities, SMC, Gold live, math, jokes, empathy) before waiting
-      const quick = tryInstantFastReply(userText, targetLang);
+      // Instant deterministic match (capabilities, verified USD calendar news, SMC edu, Gold live, math, jokes, empathy)
+      const quick = tryInstantFastReply(userText, targetLang, calendarData);
       if (quick) return { reply: quick, lang: targetLang };
-
-      // Try Wikipedia/DDG instant lookup for any general question if not fetched yet
-      const searchFacts = liveFacts || await fetchLiveKnowledgeIfNeeded(userText, true);
 
       // Clean silent auto-recovery if upstream returned 402/429/503 ("Retry after 10s" etc.)
       if ((res.status === 402 || res.status === 429 || res.status === 503) && onStatus) {
@@ -6576,7 +6637,7 @@
         }
       }
 
-      return { reply: buildKairoBotReply(userText, targetLang, searchFacts), lang: targetLang };
+      return { reply: buildKairoBotReply(userText, targetLang, calendarData), lang: targetLang };
     }
 
     async function handleKairoConversation(userText) {

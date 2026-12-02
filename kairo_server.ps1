@@ -199,6 +199,41 @@ try {
         continue
       }
 
+      if ($path -eq '/api/calendar') {
+        if (-not $script:CalCacheTime -or (([DateTime]::UtcNow - $script:CalCacheTime).TotalMinutes -ge 5) -or -not $script:CalCacheJson) {
+          $calEvents = New-Object System.Collections.Generic.List[object]
+          try {
+            $ff = Invoke-RestMethod -Uri 'https://nfs.faireconomy.media/ff_calendar_thisweek.json' -TimeoutSec 5 -ErrorAction Stop
+            $bkkTz = [TimeZoneInfo]::FindSystemTimeZoneById('SE Asia Standard Time')
+            foreach ($ev in $ff) {
+              if ($ev.country -eq 'USD' -and ($ev.impact -eq 'High' -or $ev.impact -eq 'Medium')) {
+                $localStr = [string]$ev.date
+                try {
+                  $dto = [DateTimeOffset]::Parse([string]$ev.date)
+                  $bkkDt = [TimeZoneInfo]::ConvertTime($dto, $bkkTz)
+                  $localStr = $bkkDt.ToString('yyyy-MM-dd HH:mm') + ' GMT+7'
+                } catch {}
+                $calEvents.Add(@{
+                  title    = [string]$ev.title
+                  impact   = [string]$ev.impact
+                  time     = $localStr
+                  forecast = [string]$ev.forecast
+                  previous = [string]$ev.previous
+                })
+              }
+            }
+          } catch {}
+          $script:CalCacheJson = (@{ ok = ($calEvents.Count -gt 0); events = $calEvents } | ConvertTo-Json -Depth 4 -Compress)
+          $script:CalCacheTime = [DateTime]::UtcNow
+        }
+        $calBytes = [System.Text.Encoding]::UTF8.GetBytes($script:CalCacheJson)
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $calBytes.Length
+        $res.OutputStream.Write($calBytes, 0, $calBytes.Length)
+        $res.Close()
+        continue
+      }
+
       if ($path -eq '/api/search') {
         $q = Parse-QueryString $req.Url.Query
         $query = if ($q.ContainsKey('q')) { $q['q'].Trim() } else { '' }
