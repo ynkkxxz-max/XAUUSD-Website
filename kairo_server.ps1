@@ -235,6 +235,57 @@ try {
         continue
       }
 
+      if ($path -eq '/api/world') {
+        if (-not $script:WorldCacheTime -or (([DateTime]::UtcNow - $script:WorldCacheTime).TotalMinutes -ge 2) -or -not $script:WorldCacheJson) {
+          $fxMap = @{}
+          $headlines = New-Object System.Collections.Generic.List[string]
+          try {
+            $fx = Invoke-RestMethod -Uri 'https://open.er-api.com/v6/latest/USD' -TimeoutSec 3 -ErrorAction Stop
+            if ($fx -and $fx.rates) {
+              foreach ($c in @('KHR','THB','CNY','EUR','JPY','GBP','VND','AUD','SGD')) {
+                if ($fx.rates.$c) { $fxMap[$c] = [Math]::Round([double]$fx.rates.$c, 4) }
+              }
+            }
+          } catch {}
+          foreach ($rssUrl in @(
+            'https://feeds.bbci.co.uk/news/world/rss.xml',
+            'https://news.google.com/rss/search?q=world+economy+OR+gold+price+when:2d&hl=en-US&gl=US&ceid=US:en'
+          )) {
+            try {
+              $xmlStr = (Invoke-WebRequest -Uri $rssUrl -TimeoutSec 4 -UseBasicParsing -ErrorAction Stop).Content
+              [xml]$doc = $xmlStr
+              $nodes = $doc.SelectNodes('//item')
+              $count = 0
+              foreach ($n in $nodes) {
+                $tNode = $n.SelectSingleNode('title')
+                if ($tNode -and $tNode.InnerText) {
+                  $ttl = $tNode.InnerText.Trim()
+                  if ($ttl -and -not $headlines.Contains($ttl)) {
+                    $headlines.Add($ttl)
+                    $count++
+                    if ($count -ge 4) { break }
+                  }
+                }
+              }
+            } catch {}
+          }
+          $bkkNow = [TimeZoneInfo]::ConvertTime([DateTimeOffset]::UtcNow, [TimeZoneInfo]::FindSystemTimeZoneById('SE Asia Standard Time')).ToString('yyyy-MM-dd HH:mm') + ' GMT+7'
+          $script:WorldCacheJson = (@{
+            ok        = ($fxMap.Count -gt 0 -or $headlines.Count -gt 0)
+            updatedAt = $bkkNow
+            fx        = $fxMap
+            headlines = $headlines
+          } | ConvertTo-Json -Depth 4 -Compress)
+          $script:WorldCacheTime = [DateTime]::UtcNow
+        }
+        $wBytes = [System.Text.Encoding]::UTF8.GetBytes($script:WorldCacheJson)
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $wBytes.Length
+        $res.OutputStream.Write($wBytes, 0, $wBytes.Length)
+        $res.Close()
+        continue
+      }
+
       if ($path -eq '/api/image') {
         $q = Parse-QueryString $req.Url.Query
         $prompt = if ($q.ContainsKey('prompt')) { $q['prompt'].Trim() } else { '' }
@@ -388,6 +439,31 @@ try {
                     $snippets.Add("[en.wiki: $($pg.title)] $trimExt")
                   }
                 }
+              }
+            } catch {}
+          }
+
+          # Live Google News RSS headlines when query involves current world news, markets, prices, or empty wiki hits
+          $wantsNews = ($query -match '(?i)(news|today|latest|current|price|world|global|president|war|economy|rate|sport|ព័ត៌មាន|ដំណឹង|ថ្ងៃនេះ|ឥឡូវ|ថ្មីៗ|ពិភពលោក|អន្តរជាតិ|តម្លៃ|សេដ្ឋកិច្ច|新闻|今天|最新|世界|国际|价格)')
+          if ($wantsNews -or $snippets.Count -eq 0) {
+            try {
+              $gnTopic = $cleanQ
+              if ($gnTopic -match 'មាស|XAU') { $gnTopic = 'gold price XAU USD market' }
+              elseif ($gnTopic -match 'ពិភពលោក|អន្តរជាតិ') { $gnTopic = 'world breaking news today' }
+              $gnUrl = "https://news.google.com/rss/search?q=" + [System.Uri]::EscapeDataString($gnTopic) + "&hl=en-US&gl=US&ceid=US:en"
+              $gnXml = (Invoke-WebRequest -Uri $gnUrl -Headers $wHeaders -TimeoutSec 4 -UseBasicParsing -ErrorAction Stop).Content
+              [xml]$gDoc = $gnXml
+              $gItems = $gDoc.SelectNodes('//item')
+              $gList = New-Object System.Collections.Generic.List[string]
+              foreach ($gi in $gItems) {
+                $tN = $gi.SelectSingleNode('title')
+                if ($tN -and $tN.InnerText) {
+                  $gList.Add("• " + $tN.InnerText.Trim())
+                  if ($gList.Count -ge 5) { break }
+                }
+              }
+              if ($gList.Count -gt 0) {
+                $snippets.Add("[Live Global News Headlines]`n" + ($gList -join "`n"))
               }
             } catch {}
           }

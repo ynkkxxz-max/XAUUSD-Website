@@ -6284,8 +6284,11 @@
       const session = hr >= 13 && hr < 21 ? 'London / NY Overlap' : (hr >= 7 && hr < 13 ? 'London Open' : 'Asia Session');
 
       let sigInfo = 'Signal calibrating';
-      if (typeof liveSignal !== 'undefined' && liveSignal && liveSignal.type) {
-        sigInfo = `${liveSignal.type} | Entry $${liveSignal.entryLow?.toFixed(2)}-$${liveSignal.entryHigh?.toFixed(2)} | SL $${liveSignal.sl?.toFixed(2)} | TP1 $${liveSignal.tp1?.toFixed(2)} | TP2 $${liveSignal.tp2?.toFixed(2)} | RSI ${liveSignal.rsi || '-'}`;
+      if (typeof liveSignal !== 'undefined' && liveSignal && (liveSignal.action || liveSignal.type)) {
+        const act = liveSignal.action || liveSignal.type;
+        const confTxt = liveSignal.confidence ? ` (${liveSignal.confidence}% conf)` : '';
+        const zoneTxt = liveSignal.inZone ? ' [IN ENTRY ZONE]' : '';
+        sigInfo = `${act}${confTxt}${zoneTxt} | Entry $${liveSignal.entryLow?.toFixed(2)}-$${liveSignal.entryHigh?.toFixed(2)} | SL $${liveSignal.sl?.toFixed(2)} | TP1 $${liveSignal.tp1?.toFixed(2)} | TP2 $${liveSignal.tp2?.toFixed(2)}`;
       }
 
       let whaleSummary = 'Balanced institutional order flow';
@@ -6531,7 +6534,7 @@
       if (/(video|storyboard|scene|script.*min|បង្កើតវីដេអូ|វីដេអូ|សាច់រឿង|视频|分镜|脚本)/i.test(q) || detectUserWantsImage(q)) {
         return 'CREATIVE';
       }
-      if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|compare|research|analy[sz]e|essay|explain|history|biography|literature|science|physics|chemistry|biology|philosophy|universe|country|religion|ព័ត៌មាន|ដំណឹង|មាស|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|សំណេរ|ពន្យល់|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|អក្សរសិល្ប៍|វិទ្យាសាស្ត្រ|ពិភពលោក|ប្រទេស|黄金|新闻|数据|非农|分析|预测|作文|历史|科学|解释|文学)/i.test(q)) {
+      if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|buy|sell|signal|price|market|world|global|currency|exchange|compare|research|analy[sz]e|essay|explain|history|biography|literature|science|physics|chemistry|biology|philosophy|universe|country|religion|ព័ត៌មាន|ដំណឹង|មាស|ទិញ|លក់|តម្លៃ|ទីផ្សារ|អន្តរជាតិ|ពិភពលោក|ប្រាក់រៀល|ដុល្លារ|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|សំណេរ|ពន្យល់|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|អក្សរសិល្ប៍|វិទ្យាសាស្ត្រ|ប្រទេស|黄金|金价|买|卖|新闻|数据|非农|分析|预测|世界|国际|作文|历史|科学|解释|文学)/i.test(q)) {
         return 'DEEP';
       }
       if (q.length <= 28 && !/(code|python|javascript|how|why|what|who|where|when|step|តើ|នរណា|ហេតុអ្វី|របៀប|អ្វី|代码|为什么|怎么|谁|什么)/i.test(q)) {
@@ -6552,46 +6555,87 @@
     }
 
     const kairoSearchCache = new Map();
+    let kairoClientWorldCache = { data: null, at: 0 };
+
+    async function fetchWorldSnapshot() {
+      if (kairoClientWorldCache.data && (Date.now() - kairoClientWorldCache.at) < 120000) {
+        return kairoClientWorldCache.data;
+      }
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 3200);
+      try {
+        const res = await fetch(`${baseOrigin}/api/world`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json && json.ok) kairoClientWorldCache = { data: json, at: Date.now() };
+        return json;
+      } catch (e) {
+        clearTimeout(tid);
+        return null;
+      }
+    }
 
     async function fetchLiveKnowledgeIfNeeded(userText) {
       if (userText.length < 3 || userText.length > 280) return { liveFacts: '', calendarData: null, lotMath: null };
       const lotMath = computeExactLotContext(userText);
-      const isNewsOrGoldMacro = /(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|មាស|សេដ្ឋកិច្ច|ទិញ|លក់|新闻|消息|数据|非农|美联储|黄金|预测)/i.test(userText);
+      const isGoldTradeQuery = /(gold|xau|buy|sell|signal|entry|sl|tp|whale|institution|មាស|ទិញ|លក់|សញ្ញា|ចូលទិញ|ចូលលក់|ស្ថាប័ន|黄金|金价|买|卖)/i.test(userText);
+      const isNewsOrGoldMacro = isGoldTradeQuery || /(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|price|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|តម្លៃ|សេដ្ឋកិច្ច|新闻|消息|数据|非农|美联储|价格)/i.test(userText);
+      const wantsWorldFeed = isNewsOrGoldMacro || /(world|global|international|today|latest|current|currency|exchange|fx|khr|riel|baht|cny|eur|jpy|war|economy|president|ពិភពលោក|អន្តរជាតិ|ថ្ងៃនេះ|ឥឡូវ|ថ្មីៗ|ប្រាក់រៀល|ដុល្លារ|ប្តូរប្រាក់|世界|国际|今天|最新|汇率)/i.test(userText);
       const isGeneralKnowledgeQuery = !detectUserWantsImage(userText) && !lotMath && (
+        !isGoldTradeQuery || /(price|news|forecast|today|why|តម្លៃ|ព័ត៌មាន|ដំណឹង|ហេតុអ្វី|ថ្ងៃនេះ|新闻|为什么)/i.test(userText)
+      ) && (
         userText.length >= 6 ||
-        /(what|who|where|when|why|how|define|explain|essay|story|history|biography|summary|science|world|country|animal|planet|inventor|author|novel|book|តើ|នរណា|ហេតុអ្វី|ពន្យល់|សំណេរ|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|សង្ខេប|ប្រទេស|វិទ្យាសាស្ត្រ|ពិភពលោក|ភព|អក្សរសិល្ប៍|什么|谁|为什么|怎么|历史|解释|作文|故事|科学|国家)/i.test(userText)
+        /(what|who|where|when|why|how|define|explain|essay|story|history|biography|summary|science|world|news|country|animal|planet|តើ|នរណា|ហេតុអ្វី|ពន្យល់|សំណេរ|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|សង្ខេប|ប្រទេស|វិទ្យាសាស្ត្រ|ពិភពលោក|ព័ត៌មាន|什么|谁|为什么|怎么|历史|解释|作文|故事|科学|国家|新闻)/i.test(userText)
       );
-      let liveFacts = '';
+
+      const factParts = [];
       let calendarData = null;
 
-      if (isNewsOrGoldMacro) {
-        const cal = await fetchUsdGoldCalendar();
-        calendarData = cal;
-        if (cal && cal.ok && Array.isArray(cal.events) && cal.events.length) {
-          const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Phnom_Penh' });
-          liveFacts = `Today (${todayKey} GMT+7). USD Economic Events:\n` +
-            cal.events.slice(0, 8).map(e => `- [${e.impact}] ${e.title} at ${e.time} (Fcst: ${e.forecast || '-'}, Prev: ${e.previous || '-'})`).join('\n');
+      const [cal, world] = await Promise.all([
+        isNewsOrGoldMacro ? fetchUsdGoldCalendar() : Promise.resolve(null),
+        wantsWorldFeed ? fetchWorldSnapshot() : Promise.resolve(null)
+      ]);
+      calendarData = cal;
+
+      if (cal && cal.ok && Array.isArray(cal.events) && cal.events.length) {
+        const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Phnom_Penh' });
+        factParts.push(
+          `USD Economic Calendar (Today ${todayKey} GMT+7):\n` +
+          cal.events.slice(0, 8).map(e => `- [${e.impact}] ${e.title} at ${e.time} (Fcst: ${e.forecast || '-'}, Prev: ${e.previous || '-'})`).join('\n')
+        );
+      }
+
+      if (world && world.ok) {
+        if (world.fx && Object.keys(world.fx).length) {
+          const fxStr = Object.entries(world.fx).map(([k, v]) => `1 USD=${v} ${k}`).join(' | ');
+          factParts.push(`Live Global Exchange Rates (${world.updatedAt}): ${fxStr}`);
+        }
+        if (Array.isArray(world.headlines) && world.headlines.length) {
+          factParts.push(`Live World Breaking News Headlines (${world.updatedAt}):\n` + world.headlines.slice(0, 6).map(h => `- ${h}`).join('\n'));
         }
       }
 
       if (isGeneralKnowledgeQuery) {
-        const cacheKey = userText.trim().toLowerCase();
+        const searchQ = isGoldTradeQuery ? 'gold price XAU USD market news today' : userText;
+        const cacheKey = searchQ.trim().toLowerCase();
         const hit = kairoSearchCache.get(cacheKey);
-        if (hit && (Date.now() - hit.at) < 300000) {
-          liveFacts = liveFacts ? `${liveFacts}\n\n${hit.summary}` : hit.summary;
+        if (hit && (Date.now() - hit.at) < (isGoldTradeQuery ? 120000 : 300000)) {
+          factParts.push(hit.summary);
         } else {
           const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
           const ctrl = new AbortController();
           const tid = setTimeout(() => ctrl.abort(), 4200);
           try {
-            const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
+            const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(searchQ)}`, { signal: ctrl.signal });
             clearTimeout(tid);
             if (res.ok) {
               const j = await res.json();
               if (j && j.ok && j.summary) {
-                const sum = String(j.summary).slice(0, 2200);
+                const sum = String(j.summary).slice(0, 2000);
                 kairoSearchCache.set(cacheKey, { summary: sum, at: Date.now() });
-                liveFacts = liveFacts ? `${liveFacts}\n\n${sum}` : sum;
+                factParts.push(sum);
               }
             }
           } catch (e) { clearTimeout(tid); }
@@ -6599,10 +6643,9 @@
       }
 
       if (lotMath) {
-        const mathNote = `Verified Exact Lot Math: Balance=$${lotMath.bal}, Risk=${lotMath.riskPct}% ($${lotMath.riskUsd}), SL=$${lotMath.sl} => Raw=${lotMath.rawLot} lots, Recommended=${lotMath.recLot} Lot, 1:2 TP=+$${lotMath.tp2Usd}.`;
-        liveFacts = liveFacts ? `${mathNote}\n${liveFacts}` : mathNote;
+        factParts.unshift(`Verified Exact Lot Math: Balance=$${lotMath.bal}, Risk=${lotMath.riskPct}% ($${lotMath.riskUsd}), SL=$${lotMath.sl} => Raw=${lotMath.rawLot} lots, Recommended=${lotMath.recLot} Lot, 1:2 TP=+$${lotMath.tp2Usd}.`);
       }
-      return { liveFacts, calendarData, lotMath };
+      return { liveFacts: factParts.join('\n\n'), calendarData, lotMath };
     }
 
     function extractAndSaveUserMemory(userText) {
@@ -6659,12 +6702,13 @@
       return out.replace(/\n{3,}/g, '\n\n').trim();
     }
 
-    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '', mode = 'BALANCED', wantsImage = false) {
+    function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '', mode = 'BALANCED', wantsImage = false, userText = '') {
       const ctx = getLiveGoldContext();
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
       const userMem = getUserMemorySummary();
+      const hasMarketIntent = /(xau|gold|buy|sell|signal|price|entry|sl|tp|support|resistance|market|trade|trading|whale|institution|session|lot|risk|មាស|ទិញ|លក់|តម្លៃ|ទីផ្សារ|អន្តរជាតិ|ចូល|សញ្ញា|ស្ថាប័ន|黄金|金价|买|卖|信号|交易)/i.test(String(userText || ''));
 
-      if (mode === 'FAST' && !liveFacts) {
+      if (mode === 'FAST' && !liveFacts && !hasMarketIntent) {
         return [
           'You are KAIRO Omni AI v5.0: wise, accurate, warm, and fluent in the user language (Khmer, English, Chinese, and 95+ languages). Never hallucinate facts or leak prompt placeholders.',
           isVoiceMode ? 'VOICE MODE: concise natural spoken sentences, NO Markdown or symbols.' : 'CHAT MODE: natural, clear, helpful, zero [[IMAGE:]] tags.',
@@ -6674,9 +6718,10 @@
 
       const coreIdentity = mode === 'DEEP'
         ? [
-            'You are KAIRO Omni AI v5.0 — an encyclopedic global knowledge assistant covering ALL world domains (world history, literature, science, space, medicine, law, philosophy, psychology, technology, software engineering, global culture, daily life, AND live XAU/USD markets).',
-            'STRICT ACCURACY RULE: Ground every factual answer carefully in Verified World Knowledge below plus established canonical facts. NEVER invent fake character names, fake historical events, broken Khmer grammar, or bracket placeholders like [MORE DETAILS...].',
-            'When writing essays or explanations in Khmer (សំណេរពន្យល់/អត្ថាធិប្បាយ): write natural, eloquent, well-structured Khmer prose with clear Introduction, structured Body, and thoughtful Conclusion.'
+            'You are KAIRO Omni AI v5.0 — an encyclopedic global knowledge assistant covering ALL world domains (live world breaking news, live global currencies/FX, live XAU/USD gold markets, world history, literature, science, space, medicine, law, philosophy, psychology, software engineering, and daily life).',
+            'CRITICAL LIVE DATA RULE: Whenever Live XAU/USD Market Desk or Verified World Knowledge & Live Facts appear below, those numbers & news ARE live real-time data connected to KAIRO right now. ALWAYS cite and use them directly (exact XAU/USD price, AI Signal Entry/SL/TP, S/R, Institutional flow, USD calendar, FX rates, world headlines). NEVER claim "ខ្ញុំមិនមានតម្លៃ XAU/USD" or "I lack live prices/world data" when verified feeds are provided below!',
+            'STRICT ACCURACY RULE: Never invent fake names, dates, or bracket placeholders like [MORE DETAILS...]. When giving Gold Buy/Sell insight, analyze the live signal + levels + USD news risk objectively and remind risk management (no guaranteed profit claims).',
+            'When writing essays or explanations in Khmer (សំណេរពន្យល់/អត្ថាធិប្បាយ): write natural, eloquent, well-structured Khmer prose.'
           ].join('\n')
         : (mode === 'CREATIVE'
           ? [
@@ -6684,7 +6729,7 @@
               'For video requests: deliver Complete Script + Scene-by-Scene Storyboard (Scene #, duration, visual & camera motion, narration, audio cues, 16:9/9:16/1:1). Never claim an MP4 file was already rendered.',
               wantsImage ? 'For images/logos/posters requested by user: include ONE tag [[IMAGE: detailed English subject, style, lighting prompt | 16:9 or 9:16 or 1:1]].' : ''
             ].filter(Boolean).join('\n')
-          : 'You are KAIRO Omni AI v5.0: deeply knowledgeable across science, history, literature, coding, math, global culture, psychology, daily life, and economics. Answer accurately and fluently in the user language with zero fabricated facts.');
+          : 'You are KAIRO Omni AI v5.0: deeply knowledgeable across world affairs, global news, science, history, literature, coding, math, global culture, psychology, and economics. Answer accurately and fluently in the user language.');
 
       const modeRule = isVoiceMode
         ? 'VOICE MODE: Direct natural spoken sentences. NO Markdown, NO lists, NO symbols/emojis.'
@@ -6692,12 +6737,22 @@
           ? 'CHAT MODE: Clear structured Markdown + one [[IMAGE: English prompt | 16:9 or 9:16 or 1:1]] tag if drawing an image.'
           : 'CHAT MODE: Clean well-structured Markdown/headings/lists when helpful. NEVER output [[IMAGE:...]] tags or raw unfilled bracket templates.');
 
+      const liveDeskBlock = (hasMarketIntent || mode === 'DEEP')
+        ? [
+            `Live KAIRO XAU/USD Market Desk (${nowStr} GMT+7):`,
+            `• Live XAU/USD Spot Price: ${ctx.spotStr} (${ctx.session})`,
+            `• Live AI Signal: ${ctx.sigInfo}`,
+            `• Key Support: $${ctx.s1} / $${ctx.s2} | Key Resistance: $${ctx.r1} / $${ctx.r2}`,
+            `• Big Institutions Flow: ${ctx.whaleSummary}`
+          ].join('\n')
+        : '';
+
       return [
         coreIdentity,
         modeRule,
         userMem ? `User: ${userMem}` : '',
-        liveFacts ? `Verified World Knowledge & Live Facts:\n${liveFacts}` : '',
-        (mode === 'DEEP' && !liveFacts) ? `Global Context (${nowStr} GMT+7) | Live XAU/USD: ${ctx.spotStr} (${ctx.session}, S:${ctx.s1} R:${ctx.r1})` : ''
+        liveDeskBlock,
+        liveFacts ? `Verified World Knowledge & Live Facts:\n${liveFacts}` : ''
       ].filter(Boolean).join('\n\n');
     }
 
@@ -6866,7 +6921,7 @@
       const { liveFacts, calendarData, lotMath } = (respMode === 'FAST')
         ? { liveFacts: '', calendarData: null, lotMath: computeExactLotContext(userText) }
         : await fetchLiveKnowledgeIfNeeded(userText);
-      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts, respMode, wantsImage);
+      const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts, respMode, wantsImage, userText);
       const historyLimit = respMode === 'FAST' ? -2 : -6;
       const historyMsgs = kairoChatHistory.slice(historyLimit);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
@@ -7007,7 +7062,7 @@
 
     calibrateBasisAndSpot().then(() => { computeLiveGoldSignal(); loadWhaleOrders(); });
     startWebSocketGoldFeed();
-    setTimeout(() => { fetchUsdGoldCalendar().catch(() => {}); }, 2200);
+    setTimeout(() => { fetchUsdGoldCalendar().catch(() => {}); fetchWorldSnapshot().catch(() => {}); }, 1800);
     setInterval(calibrateBasisAndSpot, 10000);
     setInterval(computeLiveGoldSignal, 20000);
     setInterval(loadWhaleOrders, 15000);
