@@ -894,7 +894,7 @@
       left: 8%;
       right: 8%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.55), rgba(56, 189, 248, 0.35), rgba(251, 191, 36, 0.55), transparent);
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.65), rgba(253, 224, 71, 0.78), rgba(251, 191, 36, 0.65), transparent);
       pointer-events: none;
     }
 
@@ -928,28 +928,29 @@
       width: 44px;
       height: 44px;
       border-radius: 13px;
-      background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.03));
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 18px rgba(0, 0, 0, 0.35);
-      color: #FDE68A;
+      background: linear-gradient(145deg, rgba(253, 224, 71, 0.22), rgba(245, 158, 11, 0.06));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.2), 0 8px 18px rgba(0, 0, 0, 0.35), 0 0 14px rgba(245, 158, 11, 0.16);
+      color: #FBBF24;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.38));
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
     .stat-item:hover .stat-icon {
       transform: scale(1.06);
-      border-color: rgba(251, 191, 36, 0.6);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 20px rgba(245, 158, 11, 0.28);
+      border-color: rgba(253, 224, 71, 0.75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 22px rgba(245, 158, 11, 0.38);
     }
 
     .stat-value {
       font-size: 19.5px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #FFFFFF 20%, #FDE68A 100%);
+      background: linear-gradient(135deg, #FFFFFF 15%, #FDE047 65%, #F59E0B 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -2986,7 +2987,7 @@
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><polyline points="16 7 21 7 21 12"/><line x1="4" y1="21" x2="20" y2="21" stroke-opacity="0.45"/></svg>
               </div>
               <div>
-                <div class="stat-value">98.7%</div>
+                <div class="stat-value">75%</div>
                 <div class="stat-label" data-i18n="st_1">Signal Accuracy</div>
               </div>
             </div>
@@ -3013,7 +3014,7 @@
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/><circle cx="19" cy="5" r="2" fill="#38BDF8" stroke="none"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/><circle cx="19" cy="5" r="2" fill="#FDE047" stroke="none"/></svg>
               </div>
               <div>
                 <div class="stat-value">24/7</div>
