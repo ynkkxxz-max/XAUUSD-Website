@@ -1832,20 +1832,28 @@
     }
 
     .kairo-bot-teaser {
-      position: relative;
-      width: min(326px, calc(100vw - 48px));
-      padding: 12px 30px 12px 14px;
-      border-radius: 18px 18px 4px 18px;
-      background: rgba(10, 15, 28, 0.95);
+      position: absolute;
+      right: 76px;
+      bottom: 6px;
+      width: min(360px, calc(100vw - 114px));
+      padding: 10px 28px 10px 14px;
+      border-radius: 16px 16px 4px 16px;
+      background: rgba(10, 15, 28, 0.94);
       border: 1px solid rgba(251, 191, 36, 0.42);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 28px rgba(251, 191, 36, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), 0 0 22px rgba(251, 191, 36, 0.14);
       backdrop-filter: blur(18px);
       color: #F8FAFC;
-      font-size: 12.2px;
-      line-height: 1.55;
+      font-size: 11.8px;
+      line-height: 1.48;
       cursor: pointer;
       animation: kairoBotTeaserIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kairo-bot-dock.side-left .kairo-bot-teaser {
+      right: auto;
+      left: 76px;
+      border-radius: 16px 16px 16px 4px;
     }
 
     .kairo-teaser-top {
@@ -1870,7 +1878,7 @@
     }
 
     .kairo-teaser-body {
-      min-height: 58px;
+      min-height: 36px;
       white-space: pre-line;
       color: #F1F5F9;
     }
@@ -1918,10 +1926,6 @@
     @keyframes kairoDotBounce {
       0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
       40% { transform: scale(1.1); opacity: 1; }
-    }
-
-    .kairo-bot-dock.side-left .kairo-bot-teaser {
-      border-radius: 16px 16px 16px 4px;
     }
 
     .kairo-bot-teaser:hover {
@@ -3604,6 +3608,11 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="kairo-bot-teaser" id="kairoBotTeaser" onclick="toggleKairoBot(true)">
+      <button type="button" class="kairo-teaser-close" onclick="dismissKairoTeaser(event)" aria-label="Dismiss">×</button>
+      <div class="kairo-teaser-body" style="padding-right:16px;"><span id="kairoTeaserText"></span><span class="kairo-type-cursor"></span></div>
     </div>
 
     <button type="button" class="kairo-bot-launcher" id="kairoBotLauncher" onclick="toggleKairoBot()" aria-label="Open KAIRO AI Trading Assistant">
@@ -6889,6 +6898,12 @@
     }
 
     initKairoBotSide();
+    if (sessionStorage.getItem('kairo_teaser_dismissed') === '1') {
+      const tEl = document.getElementById('kairoBotTeaser');
+      if (tEl) tEl.classList.add('hidden');
+    } else {
+      startKairoWelcomeTypewriter();
+    }
 
     setLanguage(currentLang);
     syncPageFromHash();
