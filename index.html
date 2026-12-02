@@ -5965,11 +5965,25 @@
     }
 
     let kairoLastAnonCallAt = 0;
+    let kairoHfQuotaExhaustedUntil = Number(sessionStorage.getItem('kairo_hf_exhausted_until') || 0);
 
     function tryInstantFastReply(topicOrText, replyLang) {
       const raw = (topicOrText || '').trim();
       const q = raw.toLowerCase();
       const ctx = getLiveGoldContext();
+
+      // Instant math evaluation (e.g. "2500 * 0.02" or "(3620 - 3605) * 10")
+      if (/^[0-9+\-*/().\s]{3,40}$/.test(raw) && /[+\-*/]/.test(raw)) {
+        try {
+          const val = Function('"use strict";return (' + raw + ')')();
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            const fmtVal = Number.isInteger(val) ? val.toLocaleString() : Number(val.toFixed(4)).toString();
+            return replyLang === 'km'
+              ? `🧮 លទ្ធផលនៃ \`${raw}\` = **${fmtVal}**`
+              : (replyLang === 'zh' ? `🧮 计算结果 \`${raw}\` = **${fmtVal}**` : `🧮 Result of \`${raw}\` = **${fmtVal}**`);
+          }
+        } catch (e) {}
+      }
 
       // Exact multilingual greeting detection (answers instantaneously in matching language!)
       if (raw.length <= 28) {
@@ -5992,40 +6006,68 @@
           return '¡Hola! 😊 ¿En qué puedo ayudarte hoy?';
         }
         if (/^(សួស្តី|សួស្ដី|ជម្រាបសួរ|ហេឡូ|សុខសប្បាយទេ)[!។?\s]*$/.test(raw)) {
-          return 'សួស្តីមិត្តភក្តិ! 😊 តើថ្ងៃនេះអ្នកចង់ឱ្យខ្ញុំជួយអ្វីដែរ? អាចសួរបានគ្រប់រឿង!';
+          return 'សួស្តីមិត្តភក្តិ! 😊 តើថ្ងៃនេះអ្នកចង់ឱ្យខ្ញុំជួយអ្វីដែរ? មិនថាវិភាគមាស XAU/USD គណនា Lot សរសេរកូដ បកប្រែភាសា ឬជជែកលេងទេ សួរមកបានគ្រប់រឿង!';
         }
         if (/^(你好|您好|嗨|早上好|晚上好|哈喽)[！!。\s]*$/.test(raw)) {
           return '你好！😊 今天有什么我可以帮你的吗？';
         }
         if (/^(hi|hello|hey|yo|good morning|good evening)[!.\s]*$/i.test(q)) {
-          return 'Hey there! 😊 How can I help you today?';
+          return 'Hey there! 😊 How can I help you today? Ask me anything about XAU/USD, coding, writing, math, or daily life!';
         }
       }
 
+      const isCapabilities = /(ជួយ.*អ្វី|ជួ.*ធ្វើអ្វី|ធ្វើអ្វីខ្លះ|ធ្វើអីខ្លះ|សមត្ថភាព|អាចធ្វើអ្វី|what can you do|who are you|your features|how can you help|你能做什么|你会什么|你是谁)/i.test(q);
       const isLangAsk = /(ប៉ុន្មានភាសា|ភាសាផ្សេង|many languages|what languages|几种语言|什么语言)/.test(q);
       const isSad = /(កើតទុក្ខ|ពិបាកចិត្ត|សោកសៅ|ហត់|ខូចចិត្ត|sad|stress|depressed|lonely|heartbroken|难过|伤心|压力|累)/.test(q);
       const isJoke = /(លេងសើច|កំប្លែង|សើច|joke|funny|humor|笑话|搞笑)/.test(q);
-      const isPrice = /(price|តម្លៃ|មាស|gold|xau|trend|និន្នាការ|ទិញ|លក់|buy|sell|金价|价格|趋势|黄金)/.test(q);
+      const isTradingEdu = /(smc|liquidity|order block|fvg|rsi|pip|leverage|psychology|ចិត្តសាស្ត្រ|យុទ្ធសាស្ត្រ|របៀបត្រេដ|how to trade|how to win)/i.test(q);
+      const isPrice = /(price|តម្លៃ|មាស|gold|xau|trend|និន្នាការ|ទិញ|លក់|buy|sell|signal|វិភាគ|金价|价格|趋势|黄金)/.test(q);
       const isLevels = /(s\/r|support|resistance|session|តំបន់|ម៉ោង|支撑|阻力|时段)/.test(q);
       const isRisk = /(lot|risk|calc|sl|tp|គណនា|ហានិភ័យ|手数|风险|仓位|止损)/.test(q);
 
       if (replyLang === 'km') {
+        if (isCapabilities) {
+          return [
+            '🤖 **ខ្ញុំគឺ KAIRO Pro AI** — ជំនួយការឆ្លាតវៃគ្រប់ផ្នែករបស់អ្នក! នេះជាអ្វីដែលខ្ញុំអាចជួយអ្នកបានភ្លាមៗ៖',
+            '• 🟡 **វិភាគទីផ្សារមាស XAU/USD Live**: តាមដានតម្លៃ Spot (`' + ctx.spotStr + '`), Signal (Entry / SL / TP), តំបន់ Support & Resistance និងលំហូរប្រាក់ស្ថាប័នធំៗ (Big Institutions)។',
+            '• 🧮 **គណនា Lot & គ្រប់គ្រងហានិភ័យ**: ជួយគណនាទំហំ Lot ត្រឹមត្រូវតាមទុន (`1%–2%` Risk), គណិតវិទ្យា និង Risk-to-Reward 1:2+។',
+            '• 📈 **AI Chart Vision & Education**: ពន្យល់យុទ្ធសាស្ត្រ Smart Money (SMC, Order Block, FVG, Liquidity) និងចិត្តសាស្ត្រ Trading។',
+            '• 💻 **សំណួរទូទៅ កូដ និងការងារ**: សរសេរកូដ Python/JS/HTML, បកប្រែ **95+ ភាសា**, សរសេរអត្ថបទ ឬផ្តល់យោបល់ជីវិត។',
+            '• 🎙️ **Meet Voice (សំឡេងមនុស្សពិត 1.0x)**: ចុចរូបសំឡេងខាងក្រោមដើម្បីនិយាយផ្ទាល់ជាភាសាខ្មែរ ចិន ឬអង់គ្លេស (Sreymom, Piseth, Xiaoxiao, Yunjian, Andrew...)។',
+            '\nតើអ្នកចង់ចាប់ផ្តើមពីរឿងណាដែរ? សួរមកបានភ្លាម! ✨'
+          ].join('\n');
+        }
         if (isLangAsk) return 'ខ្ញុំអាចយល់ និងសន្ទនាបានជាង **95+ ភាសានៅលើពិភពលោក** ទាំងខ្មែរ អង់គ្លេស ចិន ថៃ វៀតណាម ជប៉ុន កូរ៉េ បារាំង អេស្ប៉ាញ និងភាសាជាច្រើនទៀត! អ្នកចង់សាកនិយាយភាសាណាជាមួយខ្ញុំឥឡូវនេះ? 🌍';
         if (isSad) return 'ខ្ញុំនៅទីនេះក្បែរអ្នកជានិច្ច 🫂 មិនថាអ្នកកំពុងជួបរឿងពិបាកចិត្ត ឬស្ត្រេសរឿងអ្វីនោះទេ សូមសម្រាកដកដង្ហើមវែងៗមួយភ្លែតសិន។ អ្នកចង់និយាយរៀបរាប់ប្រាប់ខ្ញុំពីរឿងនោះទេ? ខ្ញុំរីករាយស្តាប់ និងជួយអ្នកដោយអស់ពីចិត្ត។';
         if (isJoke) return 'ហាហា! ថ្ងៃមួយ Trader ម្នាក់សួរ AI ថា៖ «បងប្រើ Indicator អ្វីទើបឈ្នះ 100%?» AI ឆ្លើយថា៖ «ងាយណាស់! បើក Chart ហើយបិទភ្នែក… យ៉ាងហោចណាស់ពេលលក់មិនឃើញ SL លោត!» 😂 តើអ្នកចង់ស្តាប់រឿងកំប្លែង ឬជជែករឿងអ្វីបន្ត?';
-        if (isPrice) return `🟡 **វិភាគ XAU/USD បច្ចុប្បន្ន**៖\n• តម្លៃទីផ្សារ៖ **${ctx.spotStr}** (${ctx.session})\n• ស្ថានភាព Signal៖ ${ctx.sigInfo}\n• Support $${ctx.s1} | Resistance $${ctx.r1}។`;
-        if (isLevels) return `📊 **តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ**៖\n• Support៖ **$${ctx.s1}** | $${ctx.s2}\n• Resistance៖ **$${ctx.r1}** | $${ctx.r2}\n• ${ctx.whaleSummary}`;
-        if (isRisk) return `🧮 **ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO**៖\nកំណត់ហានិភ័យត្រឹម **1% – 2%** ក្នុង ១ Order។ ចូលផ្ទាំង **Lot Calculator** ដើម្បីគណនា Lot សមស្រប។`;
+        if (isTradingEdu) return `📚 **យុទ្ធសាស្ត្រ Smart Money & វិន័យជួញដូរ XAU/USD**៖\n• **Liquidity Sweep**: ទីផ្សារច្រើនបោកបញ្ឆោតបុកផុត High/Low ចាស់ ដើម្បីប្រមូល Stop Loss មុននឹងបង្វែរទិសដៅ។\n• **FVG & Order Block**: រង់ចាំតម្លៃត្រឡប់មកប៉ះតំបន់ Imbalance ក្នុង London/NY Session (${ctx.session})។\n• **Risk Rule**: កំណត់ SL ច្បាស់លាស់ជានិច្ច ហើយប្រថុយត្រឹម **1% – 2%** នៃទុនសរុប។`;
+        if (isPrice) return `🟡 **វិភាគ XAU/USD ពេញលេញបច្ចុប្បន្ន**៖\n• **តម្លៃទីផ្សារ Live**: **${ctx.spotStr}** (${ctx.session})\n• **ស្ថានភាព Signal**: ${ctx.sigInfo}\n• **Support**: **$${ctx.s1}** | $${ctx.s2}\n• **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Big Institutions**: ${ctx.whaleSummary}\n💡 *ដំបូន្មាន*: រង់ចាំការបិទទៀន M15 បញ្ជាក់ និងប្រើ Lot Calculator ត្រឹម 1%–2% Risk!`;
+        if (isLevels) return `📊 **តំបន់សំខាន់ៗ XAU/USD ថ្ងៃនេះ (${ctx.session})**៖\n• **Support**: **$${ctx.s1}** | $${ctx.s2}\n• **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Big Institutions**: ${ctx.whaleSummary}`;
+        if (isRisk) return `🧮 **ច្បាប់គ្រប់គ្រងហានិភ័យ KAIRO**៖\n• កំណត់ហានិភ័យត្រឹម **1% – 2%** ក្នុង ១ Order។\n• រូបមន្តគណនា៖ \`Lot = (Balance × Risk%) / (SL Dollars × 100)\`។\n• ឧទាហរណ៍៖ ទុន **\$1,000** ហានិភ័យ **1%** (\$10) ជាមួយ SL **\$10** -> ត្រូវចូល **0.01 Lot**។`;
       } else if (replyLang === 'zh') {
+        if (isCapabilities) {
+          return `🤖 **我是 KAIRO Pro AI** — 您的全能智能助手：\n• 🟡 **XAU/USD 黄金实时分析**：实时报价 (${ctx.spotStr})、AI 买卖信号、支撑阻力位与机构大单动向。\n• 🧮 **仓位与风险计算**：精准计算手数、止损止盈与 1%–2% 风控规则。\n• 💻 **编程、翻译与百科**：支持 95+ 语言对话、代码编写、知识解答。\n• 🎙️ **真人感语音通话 (1.0x)**：支持中文 (晓晓/云健)、高棉语、英语实时语音。\n请问今天有什么我可以帮您的？✨`;
+        }
         if (isLangAsk) return '我可以流畅理解并使用全球 **95+ 种语言** 与您对话，包括中文、高棉语、英语、日语、韩语、泰语、法语等！🌍';
         if (isSad) return '别难过，我一直都在陪着你 🫂 无论是交易压力还是生活烦恼，都可以慢慢跟我倾诉，我会认真倾听并陪伴你。';
         if (isJoke) return '哈哈！有位交易员问AI：“怎样才能永远不亏损？” AI回答：“只要不点开交易软件，你的胜率就是100%！” 😂 想聊点什么轻松的都可以哦！';
-        if (isPrice) return `🟡 **当前 XAU/USD 黄金分析**：\n• 实时金价：**${ctx.spotStr}**（${ctx.session}）\n• AI 信号状态：${ctx.sigInfo}\n• 支撑 $${ctx.s1} | 阻力 $${ctx.r1}。`;
+        if (isPrice) return `🟡 **当前 XAU/USD 黄金全面分析**：\n• 实时金价：**${ctx.spotStr}**（${ctx.session}）\n• AI 信号：${ctx.sigInfo}\n• 支撑：$${ctx.s1} / $${ctx.s2} | 阻力：$${ctx.r1} / $${ctx.r2}\n• 机构资金：${ctx.whaleSummary}`;
       } else {
+        if (isCapabilities) {
+          return [
+            '🤖 **I am KAIRO Pro AI** — your all-in-one intelligent assistant! Here is how I can help you:',
+            `• 🟡 **Live XAU/USD Gold Analysis**: Real-time Spot (${ctx.spotStr}), SMC signals (Entry / SL / TP), Support & Resistance, and Big Institutional order flow.`,
+            '• 🧮 **Lot Risk Calculator & Math**: Exact position sizing (`1%–2%` risk) and instant calculations.',
+            '• 📈 **SMC Trading Mastery**: Order Blocks, FVG imbalances, Liquidity Sweeps, and discipline coaching.',
+            '• 💻 **Coding, Writing & 95+ Languages**: Write Python/JS/HTML, translate fluently, brainstorm, or answer general questions.',
+            '• 🎙️ **Live Voice Call (1.0x Natural Voices)**: Chat hands-free in Khmer, Chinese, or English.',
+            '\nWhat would you like to dive into first? ✨'
+          ].join('\n');
+        }
         if (isLangAsk) return 'I can fluently understand and converse in **95+ languages worldwide** — including Khmer, English, Chinese, Japanese, Korean, Thai, French, Spanish, and more! 🌍';
         if (isSad) return "I'm right here with you 🫂 Take a deep breath — whether it's life stress or a tough day in the markets, feel free to share what's on your mind. You don't have to carry it alone.";
         if (isJoke) return 'Haha! A gold trader asked an AI: "How do I guarantee a 100% win rate?" The AI replied: "Easy — close the chart before you hit Buy!" 😂 What else would you like to chat about?';
-        if (isPrice) return `🟡 **Live XAU/USD Analysis**:\n• Spot Price: **${ctx.spotStr}** (${ctx.session})\n• AI Signal: ${ctx.sigInfo}\n• Key Support $${ctx.s1} | Resistance $${ctx.r1}.`;
+        if (isPrice) return `🟡 **Comprehensive XAU/USD Analysis**:\n• **Live Spot**: **${ctx.spotStr}** (${ctx.session})\n• **Signal**: ${ctx.sigInfo}\n• **Support**: **$${ctx.s1}** | $${ctx.s2} • **Resistance**: **$${ctx.r1}** | $${ctx.r2}\n• **Institutions**: ${ctx.whaleSummary}`;
       }
       return '';
     }
@@ -6033,24 +6075,28 @@
     function buildKairoBotReply(topicOrText, replyLang, liveFacts = '') {
       const instant = tryInstantFastReply(topicOrText, replyLang);
       if (instant) return instant;
-      if (liveFacts) return liveFacts;
-      if (replyLang === 'km') return 'បណ្តាញអ៊ីនធឺណិតកំពុងមមាញឹកបន្តិច — សូមផ្ញើសារម្តងទៀត ខ្ញុំនឹងឆ្លើយតបភ្លាមៗ! ✨';
-      if (replyLang === 'zh') return '网络稍微有些繁忙，请再试发送一次，我马上为您解答！✨';
-      return 'Connection was momentarily busy — please send once more and I will answer right away! ✨';
+      if (liveFacts) {
+        return replyLang === 'km'
+          ? `📚 **ព័ត៌មានសង្ខេបដែលរកឃើញ**៖\n${liveFacts}`
+          : `📚 **Knowledge Summary**:\n${liveFacts}`;
+      }
+      if (replyLang === 'km') return 'បណ្តាញ AI កំពុងមមាញឹកបណ្តោះអាសន្ន — សូមសាកផ្ញើសារម្តងទៀតក្នុង ២–៣ វិនាទី ឬសួរអំពី **វិភាគមាស XAU/USD**, **គណនា Lot**, ឬ **ប្រើមុខងារនិយាយផ្ទាល់** បានភ្លាមៗ! ✨';
+      if (replyLang === 'zh') return 'AI 网络暂时繁忙 — 请在几秒后重试，或立即询问 **XAU/USD 黄金分析**、**仓位计算** 或其他问题！✨';
+      return 'AI network was briefly busy — please retry in a few seconds, or ask about **live XAU/USD analysis**, **Lot risk**, or **trading strategies** anytime! ✨';
     }
 
-    async function fetchLiveKnowledgeIfNeeded(userText) {
-      if (userText.length < 5 || userText.length > 140) return '';
-      if (!/(what is|who is|news|history|meaning|define|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|什么是|是谁)/i.test(userText)) return '';
+    async function fetchLiveKnowledgeIfNeeded(userText, forceSearch = false) {
+      if (userText.length < 3 || userText.length > 140) return '';
+      if (!forceSearch && !/(what is|who is|news|history|meaning|define|តើ.*ជាអ្វី|នរណា|ប្រវត្តិ|ព័ត៌មាន|什么是|是谁)/i.test(userText)) return '';
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
       const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 750);
+      const tid = setTimeout(() => ctrl.abort(), forceSearch ? 3800 : 800);
       try {
         const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(userText)}`, { signal: ctrl.signal });
         clearTimeout(tid);
         if (!res.ok) return '';
         const j = await res.json();
-        return j && j.ok && j.summary ? String(j.summary).slice(0, 650) : '';
+        return j && j.ok && j.summary ? String(j.summary).slice(0, 800) : '';
       } catch (e) {
         clearTimeout(tid);
         return '';
@@ -6137,6 +6183,7 @@
     }
 
     async function streamGradioSpaceChat(spaceBaseUrl, systemPrompt, historyMsgs, userText, onChunk) {
+      if (kairoHfQuotaExhaustedUntil > Date.now()) return '';
       const compactHist = historyMsgs.slice(-4).map(m => `${m.role === 'assistant' ? 'Assistant' : 'User'}: ${m.content}`).join('\n');
       const fullPrompt = `${systemPrompt}\n${compactHist ? compactHist + '\n' : ''}User: ${userText}\nAssistant:`;
       const ctrl = new AbortController();
@@ -6173,7 +6220,14 @@
             const line = rawLine.trim();
             if (line.startsWith('event:')) { curEvent = line.slice(6).trim(); continue; }
             if (!line.startsWith('data:')) continue;
-            if (curEvent === 'error') { clearTimeout(timer); return ''; }
+            if (curEvent === 'error') {
+              if (/ZeroGPU quota/i.test(line)) {
+                kairoHfQuotaExhaustedUntil = Date.now() + 600000;
+                sessionStorage.setItem('kairo_hf_exhausted_until', String(kairoHfQuotaExhaustedUntil));
+              }
+              clearTimeout(timer);
+              return '';
+            }
             try {
               const parsed = JSON.parse(line.slice(5).trim());
               if (Array.isArray(parsed) && typeof parsed[0] === 'string' && parsed[0].trim()) {
@@ -6234,28 +6288,45 @@
 
       const callPollinations = async () => {
         if (!isVoiceMode) {
-          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 14000, onChunk);
+          const r = await streamOpenAICompatChat('https://text.pollinations.ai/openai', fastPayload, 13000, onChunk);
           if (r.text) { kairoLastAnonCallAt = Date.now(); return r; }
           if (r.status === 402 || r.status === 429) return r;
         }
         const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
         const r2 = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 15000);
         if (r2.text) { kairoLastAnonCallAt = Date.now(); return r2; }
-        if (r2.status === 402 || r2.status === 429) return r2;
-        const r3 = await postSingleAiRequest('https://text.pollinations.ai/openai', fastPayload, 14000);
-        if (r3.text) { kairoLastAnonCallAt = Date.now(); return r3; }
-        return r3;
+        if (r2.status === 402 || r2.status === 429 || r2.status === 503) return r2;
+        try {
+          const getCtrl = new AbortController();
+          const gTid = setTimeout(() => getCtrl.abort(), 10000);
+          const gUrl = `https://text.pollinations.ai/${encodeURIComponent(userText)}?model=openai-fast&system=${encodeURIComponent(systemPrompt.slice(0, 600))}`;
+          const gRes = await fetch(gUrl, { signal: getCtrl.signal });
+          clearTimeout(gTid);
+          if (gRes.ok) {
+            const gTxt = (await gRes.text()).trim();
+            if (gTxt && !/free limit reached|service_unavailable/i.test(gTxt)) {
+              kairoLastAnonCallAt = Date.now();
+              return { text: gTxt, status: 200, retrySec: 0 };
+            }
+          } else {
+            const errTxt = await gRes.text().catch(() => '');
+            return { text: '', status: gRes.status, retrySec: parseRetrySeconds(errTxt) };
+          }
+        } catch (e) {}
+        return r2;
       };
 
       const callBackupSpaces = async () => {
+        if (kairoHfQuotaExhaustedUntil > Date.now()) return '';
         const gemma = await streamGradioSpaceChat('https://huggingface-projects-gemma-2-9b-it.hf.space', systemPrompt, historyMsgs, userText, onChunk);
         if (gemma) return gemma;
+        if (kairoHfQuotaExhaustedUntil > Date.now()) return '';
         const llama = await streamGradioSpaceChat('https://huggingface-projects-llama-3-2-3b-instruct.hf.space', systemPrompt, historyMsgs, userText, onChunk);
         if (llama) return llama;
         return '';
       };
 
-      // If Pollinations was just used <45s ago, go straight to ultra-fast Gemma/Llama Spaces first (1.2s) instead of hitting 402!
+      // If Pollinations was just used <45s ago, check backup HF Spaces first (or instant greeting/Gold/capabilities)
       let res = { text: '', status: 0, retrySec: 0 };
       if (kairoLastAnonCallAt > 0 && elapsedSec < 44) {
         const backupText = await callBackupSpaces();
@@ -6269,14 +6340,17 @@
       const backupReply = await callBackupSpaces();
       if (backupReply) return { reply: backupReply, lang: targetLang };
 
-      // Instant greeting / factual fallback before ever waiting
+      // Instant comprehensive match (capabilities, SMC, Gold live, math, jokes, empathy) before waiting
       const quick = tryInstantFastReply(userText, targetLang);
       if (quick) return { reply: quick, lang: targetLang };
-      if (liveFacts) return { reply: liveFacts, lang: targetLang };
 
-      // Clean silent auto-recovery if both pools hit IP limit simultaneously
-      if ((res.status === 402 || res.status === 429) && !isVoiceMode && onStatus) {
-        const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : Math.max(3, Math.ceil(46 - ((Date.now() - kairoLastAnonCallAt) / 1000)));
+      // Try Wikipedia/DDG instant lookup for any general question if not fetched yet
+      const searchFacts = liveFacts || await fetchLiveKnowledgeIfNeeded(userText, true);
+
+      // Clean silent auto-recovery if upstream returned 402/429/503 ("Retry after 10s" etc.)
+      if ((res.status === 402 || res.status === 429 || res.status === 503) && !isVoiceMode && onStatus) {
+        const defaultWait = res.status === 503 ? 10 : Math.max(3, Math.ceil(46 - ((Date.now() - kairoLastAnonCallAt) / 1000)));
+        const waitTotal = res.retrySec > 0 ? res.retrySec + 1 : defaultWait;
         if (waitTotal <= 47) {
           for (let sec = waitTotal; sec > 0; sec--) {
             onStatus(sec, targetLang);
@@ -6288,7 +6362,7 @@
         }
       }
 
-      return { reply: buildKairoBotReply(userText, targetLang, liveFacts), lang: targetLang };
+      return { reply: buildKairoBotReply(userText, targetLang, searchFacts), lang: targetLang };
     }
 
     async function handleKairoConversation(userText) {

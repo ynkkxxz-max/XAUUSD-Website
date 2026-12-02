@@ -1,4 +1,4 @@
-# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English at 1.0x)
+﻿# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English at 1.0x)
 param(
   [int]$Port = 8080
 )
@@ -204,18 +204,37 @@ try {
         $query = if ($q.ContainsKey('q')) { $q['q'].Trim() } else { '' }
         $snippets = New-Object System.Collections.Generic.List[string]
         if ($query) {
-          try {
-            $ddgUrl = 'https://api.duckduckgo.com/?q=' + [System.Uri]::EscapeDataString($query) + '&format=json&no_html=1&skip_disambig=1'
-            $ddg = Invoke-RestMethod -Uri $ddgUrl -TimeoutSec 4 -ErrorAction Stop
-            if ($ddg.AbstractText) { $snippets.Add([string]$ddg.AbstractText) }
-            elseif ($ddg.Answer) { $snippets.Add([string]$ddg.Answer) }
-          } catch {}
-          if ($snippets.Count -eq 0) {
+          $cleanQ = ($query -replace '^(តើ|អ្វីទៅជា|នរណាជា|ប្រាប់ពី|what is|who is|define|explain)\s*', '' -replace '\s*(គឺជាអ្វី|ជាអ្វី|ជានរណា|ដូចម្តេច)\s*[?？។]*$', '').Trim('?', '？', '។', ' ')
+          if (-not $cleanQ) { $cleanQ = $query }
+          $hasKhmer = ($cleanQ -match '[\u1780-\u17FF]')
+          $hasChinese = ($cleanQ -match '[\u4E00-\u9FFF]')
+          if (-not $hasKhmer -and -not $hasChinese) {
             try {
-              $wikiTitle = [System.Uri]::EscapeDataString(($query -replace '\s+', '_'))
-              $wiki = Invoke-RestMethod -Uri "https://en.wikipedia.org/api/rest_v1/page/summary/$wikiTitle" -TimeoutSec 4 -ErrorAction Stop
-              if ($wiki.extract) { $snippets.Add([string]$wiki.extract) }
+              $ddgUrl = 'https://api.duckduckgo.com/?q=' + [System.Uri]::EscapeDataString($cleanQ) + '&format=json&no_html=1&skip_disambig=1'
+              $ddg = Invoke-RestMethod -Uri $ddgUrl -TimeoutSec 2 -ErrorAction Stop
+              if ($ddg.AbstractText) { $snippets.Add([string]$ddg.AbstractText) }
+              elseif ($ddg.Answer) { $snippets.Add([string]$ddg.Answer) }
             } catch {}
+          }
+          if ($snippets.Count -eq 0) {
+            $wikiLangs = if ($hasKhmer) { @('km', 'en') } elseif ($hasChinese) { @('zh', 'en') } else { @('en') }
+            $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/3.0 (https://localhost)' }
+            foreach ($wl in $wikiLangs) {
+              try {
+                $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($cleanQ) + "&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&format=json"
+                $wRes = Invoke-RestMethod -Uri $wUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
+                if ($wRes.query -and $wRes.query.pages) {
+                  foreach ($prop in $wRes.query.pages.PSObject.Properties) {
+                    $ext = [string]$prop.Value.extract
+                    if ($ext -and $ext.Trim()) {
+                      $snippets.Add($ext.Trim())
+                      break
+                    }
+                  }
+                }
+                if ($snippets.Count -gt 0) { break }
+              } catch {}
+            }
           }
         }
         $outJson = (@{ ok = ($snippets.Count -gt 0); summary = ($snippets -join "`n") } | ConvertTo-Json -Compress)
@@ -238,31 +257,69 @@ try {
         $aiBytes = [byte[]]@()
         $aiErrStatus = 502
         $aiErrBody = '{"error":"upstream_unavailable"}'
-        for ($attempt = 1; $attempt -le 2; $attempt++) {
+
+        # 0) Check private server-side keys (kairo_keys.json) or Local Ollama Engine (http://127.0.0.1:11434)
+        $keysFile = Join-Path $Root 'kairo_keys.json'
+        if (Test-Path -LiteralPath $keysFile) {
           try {
-            $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 18 -UseBasicParsing -ErrorAction Stop
-            if ($resp.StatusCode -eq 200 -and $resp.Content) {
-              $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($resp.Content)
-              $aiOk = $true
-              break
+            $kCfg = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
+            if ($kCfg.groq_key) {
+              $gBody = ($rawBody | ConvertFrom-Json)
+              $gBody.model = if ($kCfg.groq_model) { [string]$kCfg.groq_model } else { 'llama-3.3-70b-versatile' }
+              $gBody.stream = $false
+              $gResp = Invoke-WebRequest -Uri 'https://api.groq.com/openai/v1/chat/completions' -Method POST -Headers @{ Authorization = "Bearer $($kCfg.groq_key)" } -Body ([System.Text.Encoding]::UTF8.GetBytes(($gBody | ConvertTo-Json -Depth 6 -Compress))) -ContentType 'application/json; charset=utf-8' -TimeoutSec 14 -UseBasicParsing -ErrorAction Stop
+              if ($gResp.StatusCode -eq 200 -and $gResp.Content) {
+                $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($gResp.Content)
+                $aiOk = $true
+              }
             }
-          } catch {
-            $code = 0
-            $bodyTxt = ''
-            if ($_.Exception.Response) {
-              $code = [int]$_.Exception.Response.StatusCode
-              try {
-                $esr = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
-                $bodyTxt = $esr.ReadToEnd()
-                $esr.Dispose()
-              } catch {}
+          } catch {}
+        }
+
+        if (-not $aiOk) {
+          try {
+            $tags = Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/tags' -TimeoutSec 1 -ErrorAction Stop
+            if ($tags.models -and $tags.models.Count -gt 0) {
+              $oModel = if ($env:KAIRO_LOCAL_MODEL) { $env:KAIRO_LOCAL_MODEL } else { [string]$tags.models[0].name }
+              $oObj = ($rawBody | ConvertFrom-Json)
+              $oObj.model = $oModel
+              $oObj.stream = $false
+              $oResp = Invoke-WebRequest -Uri 'http://127.0.0.1:11434/v1/chat/completions' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes(($oObj | ConvertTo-Json -Depth 6 -Compress))) -ContentType 'application/json; charset=utf-8' -TimeoutSec 45 -UseBasicParsing -ErrorAction Stop
+              if ($oResp.StatusCode -eq 200 -and $oResp.Content) {
+                $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($oResp.Content)
+                $aiOk = $true
+              }
             }
-            if ($code -eq 402 -or $code -eq 429 -or $code -eq 400) {
-              $aiErrStatus = $code
-              if ($bodyTxt) { $aiErrBody = $bodyTxt }
-              break
+          } catch {}
+        }
+
+        if (-not $aiOk) {
+          for ($attempt = 1; $attempt -le 2; $attempt++) {
+            try {
+              $resp = Invoke-WebRequest -Uri 'https://text.pollinations.ai/openai' -Method POST -Body ([System.Text.Encoding]::UTF8.GetBytes($rawBody)) -ContentType 'application/json; charset=utf-8' -TimeoutSec 18 -UseBasicParsing -ErrorAction Stop
+              if ($resp.StatusCode -eq 200 -and $resp.Content) {
+                $aiBytes = [System.Text.Encoding]::UTF8.GetBytes($resp.Content)
+                $aiOk = $true
+                break
+              }
+            } catch {
+              $code = 0
+              $bodyTxt = ''
+              if ($_.Exception.Response) {
+                $code = [int]$_.Exception.Response.StatusCode
+                try {
+                  $esr = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
+                  $bodyTxt = $esr.ReadToEnd()
+                  $esr.Dispose()
+                } catch {}
+              }
+              if ($code -eq 402 -or $code -eq 429 -or $code -eq 503 -or $code -eq 400) {
+                $aiErrStatus = $code
+                if ($bodyTxt) { $aiErrBody = $bodyTxt }
+                break
+              }
+              if ($attempt -lt 2) { Start-Sleep -Milliseconds 600 }
             }
-            if ($attempt -lt 2) { Start-Sleep -Milliseconds 600 }
           }
         }
         if ($aiOk) {
