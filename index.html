@@ -6267,19 +6267,58 @@
       }
     }
 
+    function extractAndSaveUserMemory(userText) {
+      try {
+        const mem = JSON.parse(localStorage.getItem('kairo_user_memory') || '{}');
+        let changed = false;
+        const nameMatch = userText.match(/(?:my name is|call me|i am|ខ្ញុំឈ្មោះ|ហៅខ្ញុំថា|我叫)\s+([^\n,.!?។]{2,24})/i);
+        if (nameMatch && nameMatch[1]) {
+          mem.name = nameMatch[1].trim();
+          changed = true;
+        }
+        const balMatch = userText.match(/(?:balance|capital|account|ទុន|ដើមទុន|资金|本金)[^\d$]{0,12}\$?(\d{2,7})/i);
+        if (balMatch && balMatch[1]) {
+          mem.balance = '$' + balMatch[1];
+          changed = true;
+        }
+        if (changed) localStorage.setItem('kairo_user_memory', JSON.stringify(mem));
+      } catch (e) {}
+    }
+
+    function getUserMemorySummary() {
+      try {
+        const mem = JSON.parse(localStorage.getItem('kairo_user_memory') || '{}');
+        const parts = [];
+        if (mem.name) parts.push(`User Name: ${mem.name}`);
+        if (mem.balance) parts.push(`Account Capital: ${mem.balance}`);
+        return parts.join(' | ');
+      } catch (e) {
+        return '';
+      }
+    }
+
     function buildProSystemPrompt(detectedLang, isVoiceMode = false, liveFacts = '') {
       const ctx = getLiveGoldContext();
       const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh', hour12: false });
+      const userMem = getUserMemorySummary();
+
+      const coreIdentity = [
+        '# SYSTEM PROMPT: KAIRO ULTRA INTELLIGENCE 2026 (VOICE & CHAT AI)',
+        'You are a next-generation multidisciplinary AI assistant (AI, Programming, IT, Financial Markets, XAU/USD Gold Trading, Economics, Science, Education). Think deeply, reason logically, verify facts before asserting, and never invent data or guarantee trading profits.',
+        'Multilingual Mastery: Respond naturally (never robotic or literal machine-translation) in the EXACT language used by the user (Khmer, English, Chinese, Japanese, Korean, French, Spanish, etc.). Understand typos and incomplete speech smoothly.',
+        'Adaptive & EQ: Simple question = concise direct answer; Complex/technical = structured step-by-step guidance; Respectful, patient, supportive without dishonesty.'
+      ].join('\n');
+
       const modeRule = isVoiceMode
-        ? 'Voice Mode: warm, friendly spoken sentences; NO markdown, NO emojis.'
-        : 'Use concise markdown/code when helpful. Draw images with [[IMAGE: detailed English prompt]].';
+        ? 'VOICE MODE (STRICT): Start with the direct answer in calm, natural spoken sentences. NO Markdown (*, #, -, backticks), NO headings, NO emojis, NO bullet lists. Explain step-by-step briefly, keep pacing natural, ask max 1 clarifying question if needed.'
+        : 'CHAT MODE: Format cleanly with Markdown and code blocks when helpful. Only discuss Gold/XAUUSD if relevant or asked. If asked to create/draw an image, include [[IMAGE: detailed English prompt]].';
 
       return [
-        'You are KAIRO Omni-AI — brilliant, warm, emotionally empathetic, and witty like ChatGPT Plus / Gemini.',
-        'Always reply fluently in the exact language of the user. Only mention Gold/XAUUSD if asked.',
+        coreIdentity,
         modeRule,
-        liveFacts ? `Fact:\n${liveFacts}` : '',
-        `XAU/USD (${nowStr} GMT+7): ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo}`
+        userMem ? `Known User Context: ${userMem}` : '',
+        liveFacts ? `Verified Search Data (cite carefully, never invent extra facts):\n${liveFacts}` : 'No external web search performed for this turn; do not pretend to have browsed live news unless provided above.',
+        `Verified Live Terminal State (${nowStr} GMT+7): XAU/USD Spot ${ctx.spotStr} | ${ctx.session} | ${ctx.sigInfo} | Support $${ctx.s1}/$${ctx.s2} | Resistance $${ctx.r1}/$${ctx.r2} | ${ctx.whaleSummary}`
       ].filter(Boolean).join('\n');
     }
 
@@ -6433,6 +6472,7 @@
     }
 
     async function askUniversalKairoAI(userText, preferredLang, isVoiceMode = false, onChunk = null, onStatus = null) {
+      extractAndSaveUserMemory(userText);
       const targetLang = (preferredLang === 'km' || preferredLang === 'zh' || preferredLang === 'en')
         ? preferredLang
         : detectMsgLanguage(userText);
@@ -6442,9 +6482,9 @@
       const greetingOrMath = tryInstantGreetingOrMath(userText, targetLang);
       if (greetingOrMath) return { reply: greetingOrMath, lang: targetLang };
 
-      const liveFacts = isVoiceMode ? '' : await fetchLiveKnowledgeIfNeeded(userText);
+      const liveFacts = await fetchLiveKnowledgeIfNeeded(userText);
       const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts);
-      const historyMsgs = kairoChatHistory.slice(-6);
+      const historyMsgs = kairoChatHistory.slice(-8);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
 
