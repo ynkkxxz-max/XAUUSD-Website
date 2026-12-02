@@ -1,4 +1,4 @@
-# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English)
+# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English at 1.0x)
 param(
   [int]$Port = 8080
 )
@@ -7,16 +7,18 @@ $ErrorActionPreference = 'Stop'
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $VoiceMap = @{
-  'km_sreymom'  = @{ Voice = 'km-KH-SreymomNeural';          Lang = 'km-KH' }
-  'km_piseth'   = @{ Voice = 'km-KH-PisethNeural';           Lang = 'km-KH' }
-  'km_sokha'    = @{ Voice = 'km-KH-PisethNeural';           Lang = 'km-KH' }
-  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';         Lang = 'zh-CN' }
-  'zh_yunxi'    = @{ Voice = 'zh-CN-YunxiNeural';            Lang = 'zh-CN' }
-  'zh_yunjian'  = @{ Voice = 'zh-CN-YunjianNeural';          Lang = 'zh-CN' }
-  'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';  Lang = 'en-US' }
-  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural'; Lang = 'en-US' }
-  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural'; Lang = 'en-US' }
+  'km_sreymom'  = @{ Voice = 'km-KH-SreymomNeural';             Lang = 'km-KH' }
+  'km_piseth'   = @{ Voice = 'km-KH-PisethNeural';              Lang = 'km-KH' }
+  'km_sokha'    = @{ Voice = 'km-KH-PisethNeural';              Lang = 'km-KH' }
+  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';            Lang = 'zh-CN' }
+  'zh_yunxi'    = @{ Voice = 'zh-CN-YunjianNeural';             Lang = 'zh-CN' }
+  'zh_yunjian'  = @{ Voice = 'zh-CN-YunjianNeural';             Lang = 'zh-CN' }
+  'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';     Lang = 'en-US' }
+  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural';  Lang = 'en-US' }
+  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural';   Lang = 'en-US' }
 }
+
+$TtsCache = @{}
 
 function Get-SecMsGecToken {
   $token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
@@ -32,25 +34,17 @@ function Get-SecMsGecToken {
   }
 }
 
-function Invoke-KairoNeuralTts {
+function Invoke-EdgeTtsOnce {
   param(
-    [string]$Text,
-    [string]$VoiceId
+    [string]$CleanText,
+    [hashtable]$Info
   )
-
-  $info = $VoiceMap[$VoiceId]
-  if (-not $info) { $info = $VoiceMap['km_sreymom'] }
-
-  $cleanText = ($Text -replace '[\x00-\x08\x0B\x0C\x0E-\x1F]', ' ').Trim()
-  if ($cleanText.Length -gt 1200) { $cleanText = $cleanText.Substring(0, 1200) }
-  if ([string]::IsNullOrWhiteSpace($cleanText)) { return [byte[]]@() }
-
-  $escText = [System.Security.SecurityElement]::Escape($cleanText)
+  $escText = [System.Security.SecurityElement]::Escape($CleanText)
   $secMsGec = Get-SecMsGecToken
   $token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
 
   $ws = New-Object System.Net.WebSockets.ClientWebSocket
-  $cts = New-Object System.Threading.CancellationTokenSource(18000)
+  $cts = New-Object System.Threading.CancellationTokenSource(15000)
   try {
     $ws.Options.SetRequestHeader('Origin', 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold')
     $uri = [Uri]"wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=$token&Sec-MS-GEC=$secMsGec&Sec-MS-GEC-Version=1-143.0.3650.75"
@@ -62,7 +56,7 @@ function Invoke-KairoNeuralTts {
     $ws.SendAsync([System.ArraySegment[byte]]::new($bCfg), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).Wait()
 
     $reqId = [Guid]::NewGuid().ToString('N')
-    $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$($info.Lang)'><voice name='$($info.Voice)'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>$escText</prosody></voice></speak>"
+    $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$($Info.Lang)'><voice name='$($Info.Voice)'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>$escText</prosody></voice></speak>"
     $ssmlMsg = "X-RequestId:$reqId`r`nContent-Type:application/ssml+xml`r`nX-Timestamp:$ts`r`nPath:ssml`r`n`r`n$ssml"
     $bSsml = [System.Text.Encoding]::UTF8.GetBytes($ssmlMsg)
     $ws.SendAsync([System.ArraySegment[byte]]::new($bSsml), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).Wait()
@@ -89,6 +83,39 @@ function Invoke-KairoNeuralTts {
     $cts.Dispose()
     $ws.Dispose()
   }
+}
+
+function Invoke-KairoNeuralTts {
+  param(
+    [string]$Text,
+    [string]$VoiceId
+  )
+
+  $info = $VoiceMap[$VoiceId]
+  if (-not $info) { $info = $VoiceMap['km_sreymom'] }
+
+  $cleanText = ($Text -replace '[\x00-\x08\x0B\x0C\x0E-\x1F]', ' ').Trim()
+  if ($cleanText.Length -gt 1200) { $cleanText = $cleanText.Substring(0, 1200) }
+  if ([string]::IsNullOrWhiteSpace($cleanText)) { return [byte[]]@() }
+
+  $cacheKey = "$($info.Voice)|$cleanText"
+  if ($TtsCache.ContainsKey($cacheKey)) {
+    return $TtsCache[$cacheKey]
+  }
+
+  for ($attempt = 1; $attempt -le 3; $attempt++) {
+    try {
+      $mp3 = Invoke-EdgeTtsOnce -CleanText $cleanText -Info $info
+      if ($mp3 -and $mp3.Length -gt 128) {
+        if ($TtsCache.Count -gt 80) { $TtsCache.Clear() }
+        $TtsCache[$cacheKey] = $mp3
+        return $mp3
+      }
+    } catch {
+      if ($attempt -lt 3) { Start-Sleep -Milliseconds (180 * $attempt) }
+    }
+  }
+  return [byte[]]@()
 }
 
 function Parse-QueryString {
@@ -130,7 +157,7 @@ $listener.Start()
 
 Write-Host ""
 Write-Host "  KAIRO Local Server Running: http://localhost:$Port/" -ForegroundColor Yellow
-Write-Host "  Real Human Voices Ready (1.0x): Sreymom, Piseth, Xiaoxiao, Yunxi, Bubble, Andrew" -ForegroundColor Green
+Write-Host "  Real Human Voices Ready (1.0x): Sreymom, Piseth, Xiaoxiao, Yunxi/Yunjian, Ava, Andrew" -ForegroundColor Green
 Write-Host "  Press Ctrl+C or close this window to stop." -ForegroundColor Gray
 Write-Host ""
 
@@ -182,14 +209,13 @@ try {
           $res.OutputStream.Write($mp3, 0, $mp3.Length)
         } else {
           $res.StatusCode = 502
-          $errBytes = [System.Text.Encoding]::UTF8.GetBytes('TTS synthesis empty')
+          $errBytes = [System.Text.Encoding]::UTF8.GetBytes('TTS synthesis failed')
           $res.OutputStream.Write($errBytes, 0, $errBytes.Length)
         }
         $res.Close()
         continue
       }
 
-      # Static file serving (sanitized inside workspace root)
       $rel = if ($path -eq '/' -or $path -eq '') { 'index.html' } else { $path.TrimStart('/').Replace('/', '\') }
       $fullPath = [System.IO.Path]::GetFullPath((Join-Path $RootDir $rel))
       if (-not $fullPath.StartsWith($RootDir, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {

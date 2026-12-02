@@ -5474,20 +5474,39 @@
       const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:')
         ? location.origin
         : 'http://localhost:8080';
-      const url = `${baseOrigin}/api/tts?voice=${encodeURIComponent(voiceKey)}&text=${encodeURIComponent(clean.slice(0, 1000))}`;
 
-      return await new Promise((resolve) => {
-        const audio = new Audio(url);
-        kairoActiveAudio = audio;
-        applyAudioToneSettings(audio);
-        audio.onended = () => resolve(true);
-        audio.onerror = () => resolve(false);
-        if (token !== kairoSpeechToken) { resolve(true); return; }
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => resolve(false));
-        }
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 14000);
+      try {
+        const res = await fetch(`${baseOrigin}/api/tts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voice: voiceKey, text: clean.slice(0, 1000) }),
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        if (!res.ok) return false;
+        const blob = await res.blob();
+        if (!blob || blob.size < 128) return false;
+
+        return await new Promise((resolve) => {
+          const blobUrl = URL.createObjectURL(blob);
+          const audio = new Audio(blobUrl);
+          kairoActiveAudio = audio;
+          applyAudioToneSettings(audio);
+          const done = (ok) => { URL.revokeObjectURL(blobUrl); resolve(ok); };
+          audio.onended = () => done(true);
+          audio.onerror = () => done(false);
+          if (token !== kairoSpeechToken) { done(true); return; }
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => done(false));
+          }
+        });
+      } catch (e) {
+        clearTimeout(timeoutId);
+        return false;
+      }
     }
 
     async function speakKairoVoice(rawText, personaId) {
