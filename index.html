@@ -868,61 +868,105 @@
       transform: translateY(2px);
     }
 
-    /* Bottom 5-Column Frosted Stats Bar (Matching Red Guide Width) */
+    /* Bottom 5-Column Luxury FinTech Glass Stats Bar */
     .hero-stats-bar {
+      position: relative;
       width: 100%;
-      background: linear-gradient(180deg, rgba(16, 22, 36, 0.78) 0%, rgba(8, 12, 22, 0.92) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-top: 1px solid rgba(251, 191, 36, 0.32);
-      border-radius: 18px;
-      padding: 20px 32px;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+      background: linear-gradient(180deg, rgba(15, 21, 36, 0.72) 0%, rgba(7, 11, 20, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      padding: 16px 22px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow:
+        0 24px 54px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-stats-bar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 8%;
+      right: 8%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.55), rgba(56, 189, 248, 0.35), rgba(251, 191, 36, 0.55), transparent);
+      pointer-events: none;
     }
 
     .stat-item {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 6px 14px;
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      gap: 13px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      transition: background 0.22s ease, transform 0.22s ease;
     }
 
-    .stat-item:last-child {
-      border-right: none;
+    .stat-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      transform: translateY(-1px);
+    }
+
+    .stat-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.11), transparent);
     }
 
     .stat-icon {
-      color: var(--gold);
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(245, 158, 11, 0.03));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 18px rgba(0, 0, 0, 0.35);
+      color: #FDE68A;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.4));
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .stat-item:hover .stat-icon {
+      transform: scale(1.06);
+      border-color: rgba(251, 191, 36, 0.6);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 20px rgba(245, 158, 11, 0.28);
     }
 
     .stat-value {
-      font-size: 21px;
+      font-size: 19.5px;
       font-weight: 800;
-      color: #FFFFFF;
-      line-height: 1.1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #FFFFFF 20%, #FDE68A 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.15;
     }
 
     .stat-value.sm {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16.5px;
+      font-weight: 800;
     }
 
     .stat-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       color: #94A3B8;
       margin-top: 3px;
+      letter-spacing: 0.01em;
     }
 
     /* ========================================================= */
@@ -2715,7 +2759,8 @@
       .home-split-hero { grid-template-columns: 1fr; gap: 18px; }
       .kairo-core-stage { height: clamp(320px, 56vw, 400px); }
       .hero-stats-bar { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-      .stat-item { border-right: none; justify-content: flex-start; }
+      .stat-item { justify-content: flex-start; }
+      .stat-item::after { display: none; }
     }
 
     @media (max-width: 980px) {
@@ -2934,11 +2979,11 @@
           </div>
           </div>
 
-          <!-- Bottom 5-Column Frosted Stats Bar (Matching Screenshot) -->
+          <!-- Bottom 5-Column Luxury FinTech Glass Stats Bar -->
           <div class="hero-stats-bar">
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="4" height="8" rx="0.8"/><rect x="10" y="9" width="4" height="12" rx="0.8"/><rect x="17" y="4" width="4" height="17" rx="0.8"/><path d="M3 9L12 3L21 2" stroke-width="1.8"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><polyline points="16 7 21 7 21 12"/><line x1="4" y1="21" x2="20" y2="21" stroke-opacity="0.45"/></svg>
               </div>
               <div>
                 <div class="stat-value">98.7%</div>
@@ -2948,7 +2993,7 @@
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 9 12 21 4 9 12 3"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="12" y1="3" x2="12" y2="21" stroke-opacity="0.5"/></svg>
               </div>
               <div>
                 <div class="stat-value">XAU/USD</div>
@@ -2958,7 +3003,7 @@
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><ellipse cx="12" cy="12" rx="4" ry="9"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="4" x2="7" y2="20"/><rect x="4.5" y="8" width="5" height="7" rx="1" fill="currentColor" fill-opacity="0.22"/><line x1="17" y1="4" x2="17" y2="20"/><rect x="14.5" y="6" width="5" height="9" rx="1" fill="currentColor" fill-opacity="0.22"/></svg>
               </div>
               <div>
                 <div class="stat-value">M15 / H1</div>
@@ -2968,7 +3013,7 @@
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><text x="12" y="15" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">24</text></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/><circle cx="19" cy="5" r="2" fill="#38BDF8" stroke="none"/></svg>
               </div>
               <div>
                 <div class="stat-value">24/7</div>
@@ -2978,7 +3023,7 @@
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="6" width="12" height="12" rx="2"/><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="800" font-family="Inter, sans-serif">AI</text><line x1="9" y1="2" x2="9" y2="6"/><line x1="15" y1="2" x2="15" y2="6"/><line x1="9" y1="18" x2="9" y2="22"/><line x1="15" y1="18" x2="15" y2="22"/><line x1="2" y1="9" x2="6" y2="9"/><line x1="2" y1="15" x2="6" y2="15"/><line x1="18" y1="9" x2="22" y2="9"/><line x1="18" y1="15" x2="22" y2="15"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 12h5M12 9.5v5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
               </div>
               <div>
                 <div class="stat-value sm" data-i18n="st_5_val">Powered by</div>
