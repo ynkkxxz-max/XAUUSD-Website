@@ -5463,28 +5463,58 @@
     }
 
     function pickMatchingGenderFallback(detectedLang, preferredGender) {
-      const candidates = Object.values(KAIRO_VOICE_PERSONAS).filter(p => p.lang === detectedLang);
-      return candidates.find(p => p.gender === preferredGender) || candidates[0] || KAIRO_VOICE_PERSONAS.km_sreymom;
+      const entries = Object.entries(KAIRO_VOICE_PERSONAS).filter(([, p]) => p.lang === detectedLang);
+      const found = entries.find(([, p]) => p.gender === preferredGender) || entries[0];
+      return found ? { id: found[0], ...found[1] } : { id: 'km_sreymom', ...KAIRO_VOICE_PERSONAS.km_sreymom };
+    }
+
+    async function speakWithLocalNeuralServer(rawText, voiceKey, token) {
+      const clean = cleanTextForSpeech(rawText);
+      if (!clean) return false;
+      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? location.origin
+        : 'http://localhost:8080';
+      const url = `${baseOrigin}/api/tts?voice=${encodeURIComponent(voiceKey)}&text=${encodeURIComponent(clean.slice(0, 1000))}`;
+
+      return await new Promise((resolve) => {
+        const audio = new Audio(url);
+        kairoActiveAudio = audio;
+        applyAudioToneSettings(audio);
+        audio.onended = () => resolve(true);
+        audio.onerror = () => resolve(false);
+        if (token !== kairoSpeechToken) { resolve(true); return; }
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => resolve(false));
+        }
+      });
     }
 
     async function speakKairoVoice(rawText, personaId) {
       stopKairoVoice();
       const token = kairoSpeechToken;
       const detected = detectMsgLanguage(rawText);
-      const basePersona = KAIRO_VOICE_PERSONAS[personaId] || KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] || KAIRO_VOICE_PERSONAS.km_sreymom;
-      const persona = (detected === basePersona.lang)
-        ? basePersona
+      const targetId = KAIRO_VOICE_PERSONAS[personaId] ? personaId : (KAIRO_VOICE_PERSONAS[kairoSelectedVoiceId] ? kairoSelectedVoiceId : 'km_sreymom');
+      const basePersona = KAIRO_VOICE_PERSONAS[targetId];
+      const resolved = (detected === basePersona.lang)
+        ? { id: targetId, ...basePersona }
         : pickMatchingGenderFallback(detected, basePersona.gender);
 
       setMeetOrbState('speaking');
-      let played = false;
-      const matchedVoice = findBestLocalVoice(persona);
+      // 1. Real Studio Human Neural Voices via KAIRO Localhost Server (Sreymom, Piseth, Xiaoxiao, Yunxi, Ava, Andrew at 1.0x)
+      let played = await speakWithLocalNeuralServer(rawText, resolved.id, token);
 
-      if (matchedVoice) {
-        played = await speakWithWebSpeech(rawText, persona, token);
-      }
+      // 2. Native Browser Neural Voices fallback
       if (!played && token === kairoSpeechToken) {
-        played = await speakWithNeuralAudioChunks(rawText, persona, token);
+        const matchedVoice = findBestLocalVoice(resolved);
+        if (matchedVoice) {
+          played = await speakWithWebSpeech(rawText, resolved, token);
+        }
+      }
+
+      // 3. Online MP3 fallback (when localhost server isn't running)
+      if (!played && token === kairoSpeechToken) {
+        played = await speakWithNeuralAudioChunks(rawText, resolved, token);
       }
 
       if (token === kairoSpeechToken) setMeetOrbState('');

@@ -1,0 +1,221 @@
+# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English)
+param(
+  [int]$Port = 8080
+)
+
+$ErrorActionPreference = 'Stop'
+$RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+
+$VoiceMap = @{
+  'km_sreymom'  = @{ Voice = 'km-KH-SreymomNeural';          Lang = 'km-KH' }
+  'km_piseth'   = @{ Voice = 'km-KH-PisethNeural';           Lang = 'km-KH' }
+  'km_sokha'    = @{ Voice = 'km-KH-PisethNeural';           Lang = 'km-KH' }
+  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';         Lang = 'zh-CN' }
+  'zh_yunxi'    = @{ Voice = 'zh-CN-YunxiNeural';            Lang = 'zh-CN' }
+  'zh_yunjian'  = @{ Voice = 'zh-CN-YunjianNeural';          Lang = 'zh-CN' }
+  'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';  Lang = 'en-US' }
+  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural'; Lang = 'en-US' }
+  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural'; Lang = 'en-US' }
+}
+
+function Get-SecMsGecToken {
+  $token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
+  $unixSec = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+  $ticks = ([Math]::Floor(($unixSec + 11644473600) / 300) * 300) * 10000000
+  $str = "{0:F0}{1}" -f $ticks, $token
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    $bytes = $sha.ComputeHash([System.Text.Encoding]::ASCII.GetBytes($str))
+    return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToUpper()
+  } finally {
+    $sha.Dispose()
+  }
+}
+
+function Invoke-KairoNeuralTts {
+  param(
+    [string]$Text,
+    [string]$VoiceId
+  )
+
+  $info = $VoiceMap[$VoiceId]
+  if (-not $info) { $info = $VoiceMap['km_sreymom'] }
+
+  $cleanText = ($Text -replace '[\x00-\x08\x0B\x0C\x0E-\x1F]', ' ').Trim()
+  if ($cleanText.Length -gt 1200) { $cleanText = $cleanText.Substring(0, 1200) }
+  if ([string]::IsNullOrWhiteSpace($cleanText)) { return [byte[]]@() }
+
+  $escText = [System.Security.SecurityElement]::Escape($cleanText)
+  $secMsGec = Get-SecMsGecToken
+  $token = '6A5AA1D4EAFF4E9FB37E23D68491D6F4'
+
+  $ws = New-Object System.Net.WebSockets.ClientWebSocket
+  $cts = New-Object System.Threading.CancellationTokenSource(18000)
+  try {
+    $ws.Options.SetRequestHeader('Origin', 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold')
+    $uri = [Uri]"wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=$token&Sec-MS-GEC=$secMsGec&Sec-MS-GEC-Version=1-143.0.3650.75"
+    $ws.ConnectAsync($uri, $cts.Token).Wait()
+
+    $ts = [DateTime]::UtcNow.ToString('r')
+    $cfg = "X-Timestamp:$ts`r`nContent-Type:application/json; charset=utf-8`r`nPath:speech.config`r`n`r`n{`"context`":{`"synthesis`":{`"audio`":{`"metadataoptions`":{`"sentenceBoundaryEnabled`":`"false`",`"wordBoundaryEnabled`":`"false`"},`"outputFormat`":`"audio-24khz-96kbitrate-mono-mp3`"}}}}"
+    $bCfg = [System.Text.Encoding]::UTF8.GetBytes($cfg)
+    $ws.SendAsync([System.ArraySegment[byte]]::new($bCfg), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).Wait()
+
+    $reqId = [Guid]::NewGuid().ToString('N')
+    $ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$($info.Lang)'><voice name='$($info.Voice)'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>$escText</prosody></voice></speak>"
+    $ssmlMsg = "X-RequestId:$reqId`r`nContent-Type:application/ssml+xml`r`nX-Timestamp:$ts`r`nPath:ssml`r`n`r`n$ssml"
+    $bSsml = [System.Text.Encoding]::UTF8.GetBytes($ssmlMsg)
+    $ws.SendAsync([System.ArraySegment[byte]]::new($bSsml), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).Wait()
+
+    $ms = New-Object System.IO.MemoryStream
+    $buf = New-Object byte[] 32768
+    while ($ws.State -eq [System.Net.WebSockets.WebSocketState]::Open) {
+      $seg = [System.ArraySegment[byte]]::new($buf)
+      $res = $ws.ReceiveAsync($seg, $cts.Token).Result
+      if ($res.MessageType -eq [System.Net.WebSockets.WebSocketMessageType]::Close) { break }
+      if ($res.MessageType -eq [System.Net.WebSockets.WebSocketMessageType]::Binary -and $res.Count -gt 2) {
+        $hdrLen = ([int]$buf[0] -shl 8) + [int]$buf[1]
+        $dataStart = 2 + $hdrLen
+        if ($res.Count -gt $dataStart) {
+          $ms.Write($buf, $dataStart, $res.Count - $dataStart)
+        }
+      } elseif ($res.MessageType -eq [System.Net.WebSockets.WebSocketMessageType]::Text) {
+        $msgTxt = [System.Text.Encoding]::UTF8.GetString($buf, 0, $res.Count)
+        if ($msgTxt -match 'Path:turn\.end') { break }
+      }
+    }
+    return $ms.ToArray()
+  } finally {
+    $cts.Dispose()
+    $ws.Dispose()
+  }
+}
+
+function Parse-QueryString {
+  param([string]$RawQuery)
+  $map = @{}
+  if ([string]::IsNullOrEmpty($RawQuery)) { return $map }
+  $q = $RawQuery.TrimStart('?')
+  foreach ($pair in ($q -split '&')) {
+    if (-not $pair) { continue }
+    $kv = $pair -split '=', 2
+    $k = [System.Uri]::UnescapeDataString(($kv[0] -replace '\+', ' '))
+    $v = if ($kv.Count -gt 1) { [System.Uri]::UnescapeDataString(($kv[1] -replace '\+', ' ')) } else { '' }
+    $map[$k] = $v
+  }
+  return $map
+}
+
+function Get-MimeType {
+  param([string]$Path)
+  switch ([System.IO.Path]::GetExtension($Path).ToLowerInvariant()) {
+    '.html' { 'text/html; charset=utf-8' }
+    '.js'   { 'application/javascript; charset=utf-8' }
+    '.css'  { 'text/css; charset=utf-8' }
+    '.json' { 'application/json; charset=utf-8' }
+    '.svg'  { 'image/svg+xml' }
+    '.png'  { 'image/png' }
+    '.jpg'  { 'image/jpeg' }
+    '.jpeg' { 'image/jpeg' }
+    '.webp' { 'image/webp' }
+    '.mp3'  { 'audio/mpeg' }
+    default { 'application/octet-stream' }
+  }
+}
+
+$listener = New-Object System.Net.HttpListener
+$listener.Prefixes.Add("http://localhost:$Port/")
+$listener.Prefixes.Add("http://127.0.0.1:$Port/")
+$listener.Start()
+
+Write-Host ""
+Write-Host "  KAIRO Local Server Running: http://localhost:$Port/" -ForegroundColor Yellow
+Write-Host "  Real Human Voices Ready (1.0x): Sreymom, Piseth, Xiaoxiao, Yunxi, Bubble, Andrew" -ForegroundColor Green
+Write-Host "  Press Ctrl+C or close this window to stop." -ForegroundColor Gray
+Write-Host ""
+
+try {
+  while ($listener.IsListening) {
+    $ctx = $listener.GetContext()
+    $req = $ctx.Request
+    $res = $ctx.Response
+
+    $res.Headers.Add('Access-Control-Allow-Origin', '*')
+    $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
+    $res.Headers.Add('Cache-Control', 'no-cache, no-store, must-revalidate')
+
+    try {
+      if ($req.HttpMethod -eq 'OPTIONS') {
+        $res.StatusCode = 204
+        $res.Close()
+        continue
+      }
+
+      $path = $req.Url.AbsolutePath
+
+      if ($path -eq '/api/health') {
+        $payload = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true,"engine":"kairo-neural-v2"}')
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $payload.Length
+        $res.OutputStream.Write($payload, 0, $payload.Length)
+        $res.Close()
+        continue
+      }
+
+      if ($path -eq '/api/tts') {
+        $q = Parse-QueryString $req.Url.Query
+        $voiceId = if ($q.ContainsKey('voice')) { $q['voice'] } else { 'km_sreymom' }
+        $text = if ($q.ContainsKey('text')) { $q['text'] } else { '' }
+        if ($req.HttpMethod -eq 'POST' -and $req.HasEntityBody) {
+          $sr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+          $body = $sr.ReadToEnd() | ConvertFrom-Json
+          if ($body.voice) { $voiceId = [string]$body.voice }
+          if ($body.text) { $text = [string]$body.text }
+        }
+
+        $mp3 = Invoke-KairoNeuralTts -Text $text -VoiceId $voiceId
+        if ($mp3 -and $mp3.Length -gt 0) {
+          $res.StatusCode = 200
+          $res.ContentType = 'audio/mpeg'
+          $res.ContentLength64 = $mp3.Length
+          $res.OutputStream.Write($mp3, 0, $mp3.Length)
+        } else {
+          $res.StatusCode = 502
+          $errBytes = [System.Text.Encoding]::UTF8.GetBytes('TTS synthesis empty')
+          $res.OutputStream.Write($errBytes, 0, $errBytes.Length)
+        }
+        $res.Close()
+        continue
+      }
+
+      # Static file serving (sanitized inside workspace root)
+      $rel = if ($path -eq '/' -or $path -eq '') { 'index.html' } else { $path.TrimStart('/').Replace('/', '\') }
+      $fullPath = [System.IO.Path]::GetFullPath((Join-Path $RootDir $rel))
+      if (-not $fullPath.StartsWith($RootDir, [System.StringComparison]::OrdinalIgnoreCase) -or -not (Test-Path -LiteralPath $fullPath -PathType Leaf)) {
+        $res.StatusCode = 404
+        $notFound = [System.Text.Encoding]::UTF8.GetBytes('Not Found')
+        $res.OutputStream.Write($notFound, 0, $notFound.Length)
+        $res.Close()
+        continue
+      }
+
+      $fileBytes = [System.IO.File]::ReadAllBytes($fullPath)
+      $res.StatusCode = 200
+      $res.ContentType = Get-MimeType $fullPath
+      $res.ContentLength64 = $fileBytes.Length
+      $res.OutputStream.Write($fileBytes, 0, $fileBytes.Length)
+      $res.Close()
+    } catch {
+      try {
+        $res.StatusCode = 500
+        $err = [System.Text.Encoding]::UTF8.GetBytes($_.Exception.Message)
+        $res.OutputStream.Write($err, 0, $err.Length)
+        $res.Close()
+      } catch {}
+    }
+  }
+} finally {
+  $listener.Stop()
+  $listener.Close()
+}
