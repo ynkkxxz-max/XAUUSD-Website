@@ -172,14 +172,15 @@ function Get-KairoBrainRecall {
   param([string]$Query)
   $out = New-Object System.Collections.Generic.List[string]
   if ($script:KairoBrain.notes -and $script:KairoBrain.notes.Count -gt 0) {
-    $recentNotes = $script:KairoBrain.notes | Select-Object -Last 10
+    $recentNotes = $script:KairoBrain.notes | Select-Object -Last 6
     $out.Add("Long-Term Learned Rules & User Memory:`n- " + ($recentNotes -join "`n- "))
   }
   $ql = ([string]$Query).ToLowerInvariant()
+  $isCodeReq = ($Query -match '(?i)(code|html|css|javascript|python|website|webpage|app|game|calculator|\u1780\u17BC\u178A|\u179C\u17C1\u1794\u179F\u17B6\u1799|\u1780\u1798\u17D2\u1798\u179C\u17B7\u1792\u17B8)')
   $qTokens = Extract-BrainKeywords -Text $Query
-  $wantsNewsOrMarket = ($Query -match '(?i)(news|world|today|gold|xau|buy|sell|price|fx|dollar|market|\u1796\u17D0\u178F\u17CC\u1798\u17B6\u1793|\u1796\u17B7\u1797\u1796\u179B\u17C4\u1780|\u1798\u17B6\u179F|\u1790\u17D2\u1784\u17C3\u1793\u17C1\u17C7)')
+  $wantsNewsOrMarket = (-not $isCodeReq) -and ($Query -match '(?i)(news|world|today|gold|xau|buy|sell|price|fx|dollar|market|\u1796\u17D0\u178F\u17CC\u1798\u17B6\u1793|\u1796\u17B7\u1797\u1796\u179B\u17C4\u1780|\u1798\u17B6\u179F|\u1790\u17D2\u1784\u17C3\u1793\u17C1\u17C7)')
 
-  if ($Query -and $script:KairoBrain.facts -and $script:KairoBrain.facts.Count -gt 0) {
+  if (-not $isCodeReq -and $Query -and $script:KairoBrain.facts -and $script:KairoBrain.facts.Count -gt 0) {
     $scored = New-Object System.Collections.Generic.List[object]
     foreach ($kv in $script:KairoBrain.facts.GetEnumerator()) {
       $k = [string]$kv.Key
@@ -1125,7 +1126,7 @@ try {
               if ($brainRecall) { $sysParts.Add($brainRecall) }
               $gemPayload = @{
                 contents         = $gemContents
-                generationConfig = @{ temperature = 0.7; maxOutputTokens = 4096 }
+                generationConfig = @{ temperature = 0.7; maxOutputTokens = 8192 }
               }
               if ($sysParts.Count -gt 0) {
                 $gemPayload['systemInstruction'] = @{ parts = @(@{ text = ($sysParts -join "`n`n") }) }
@@ -1135,7 +1136,7 @@ try {
               foreach ($gm in $modelsToTry) {
                 try {
                   $gUri = "https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent"
-                  $gemResp = Invoke-RestMethod -Uri $gUri -Method POST -Headers @{ 'x-goog-api-key' = [string]$kCfg.gemini_key } -Body $gemBodyBytes -ContentType 'application/json; charset=utf-8' -TimeoutSec 22 -ErrorAction Stop
+                  $gemResp = Invoke-RestMethod -Uri $gUri -Method POST -Headers @{ 'x-goog-api-key' = [string]$kCfg.gemini_key } -Body $gemBodyBytes -ContentType 'application/json; charset=utf-8' -TimeoutSec 38 -ErrorAction Stop
                   $replyTxt = ''
                   if ($gemResp.candidates -and $gemResp.candidates.Count -gt 0 -and $gemResp.candidates[0].content.parts) {
                     $replyTxt = (($gemResp.candidates[0].content.parts | ForEach-Object { $_.text }) -join '').Trim()
@@ -1152,7 +1153,9 @@ try {
                     $aiOk = $true
                     break
                   }
-                } catch {}
+                } catch {
+                  Write-Host ("  [Chat] Gemini $gm failed: " + $_.Exception.Message) -ForegroundColor DarkYellow
+                }
               }
             }
             if (-not $aiOk -and $kCfg.groq_key) {

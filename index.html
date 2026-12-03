@@ -2477,14 +2477,14 @@
 
     .kairo-code-frame {
       width: 100%;
-      height: 250px;
+      height: 360px;
       border: none;
       display: block;
       background: #FFFFFF;
     }
 
     .kairo-bot-window.expanded .kairo-code-frame {
-      height: 360px;
+      height: clamp(420px, 60vh, 620px);
     }
 
     .kairo-code-frame.hidden-frame {
@@ -8007,6 +8007,29 @@
     const hasVis = !!(b && (b.innerText.trim().length > 0 || b.querySelector('canvas,svg,table,button,input,select,textarea,img,h1,h2,h3,p,div,ul,ol,video,audio')));
     parent.postMessage({ __kairoRun: RID, kind: 'dom', hasVisual: hasVis }, '*');
   };
+  try {
+    const _testLs = window.localStorage;
+  } catch (e) {
+    const _memStore = () => {
+      const m = new Map();
+      return {
+        getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null),
+        setItem: (k, v) => { m.set(String(k), String(v)); },
+        removeItem: (k) => { m.delete(String(k)); },
+        clear: () => { m.clear(); },
+        key: (i) => Array.from(m.keys())[i] || null,
+        get length() { return m.size; }
+      };
+    };
+    try { Object.defineProperty(window, 'localStorage', { value: _memStore(), configurable: true }); } catch (_) {}
+    try { Object.defineProperty(window, 'sessionStorage', { value: _memStore(), configurable: true }); } catch (_) {}
+  }
+  try {
+    ['pushState', 'replaceState'].forEach((m) => {
+      const orig = history[m];
+      history[m] = function() { try { return orig.apply(history, arguments); } catch (_) {} };
+    });
+  } catch (_) {}
 })();
 ${endScr}`;
 
@@ -9843,9 +9866,9 @@ ${endScr}</body></html>`;
       const wantsCode = !isVoiceMode && detectUserWantsCode(userText);
       const codeSandboxRule = wantsCode
         ? [
-            'LIVE CODE EXECUTION CAPABILITY: KAIRO Chat automatically runs ```html```, ```svg```, ```javascript```, and ```python``` code blocks in an interactive live preview sandbox right inside the chat message.',
-            'CODING OUTPUT RULE: Always provide 100% COMPLETE, immediately runnable code with ZERO "// TODO" or "..." placeholders.',
-            'For interactive apps, UI widgets, charts, dashboards, calculators, animations, or games: output ONE self-contained ```html``` block (with inline <style> and <script>, clean modern dark styling, zero external image dependencies). Keep prose brief so the live preview appears right away.'
+            'LIVE CODE EXECUTION CAPABILITY: KAIRO Chat automatically runs ```html```, ```svg```, ```javascript```, and ```python``` code blocks in a live interactive preview sandbox right inside the chat message.',
+            'WEB DESIGN & CODE QUALITY STANDARD: Build visually stunning, responsive, production-grade UI with clean modern CSS (`:root` variables, Flexbox/Grid, crisp typography, smooth transitions, clean contrasting dark or bright theme) AND real working JavaScript interactivity (tabs, filters, modals, forms with instant confirmation feedback, calculators/animations).',
+            'COMPLETENESS RULE: Always output ONE self-contained ```html``` file (inline <style> and <script>, zero broken external img URLs — use clean CSS gradients or inline <svg>). Keep code well-structured and concise (~160-320 lines total) so it NEVER truncates mid-file and ALWAYS closes cleanly with </body></html> and closing triple backticks. Add a brief 1-line intro before the code.'
           ].join('\n')
         : '';
 
@@ -10041,9 +10064,10 @@ ${endScr}</body></html>`;
       const fastPayload = { model: 'openai-fast', messages };
 
       const baseOrigin = getKairoServerOrigin();
+      const wantsCode = !isVoiceMode && detectUserWantsCode(userText);
 
       const callLocalBrainFirst = async () => {
-        const rLocal = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 26000);
+        const rLocal = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, wantsCode ? 55000 : 32000);
         if (rLocal.text) {
           return { ...rLocal, text: sanitizeKairoReply(rLocal.text, wantsImage) };
         }
@@ -10140,6 +10164,10 @@ ${endScr}</body></html>`;
       const typingRow = appendKairoTypingBubble();
       const box = document.getElementById('kairoBotMessages');
       const liveBubble = typingRow ? typingRow.querySelector('.kairo-msg-bubble') : null;
+      if (liveBubble && detectUserWantsCode(userText)) {
+        liveBubble.innerHTML = '<div class="kairo-typing-dots"><span></span><span></span><span></span></div><div style="margin-top:6px;font-size:11px;color:#94A3B8;">Writing code &amp; building live preview...</div>';
+        if (box) box.scrollTop = box.scrollHeight;
+      }
 
       const result = await askUniversalKairoAI(
         userText,
