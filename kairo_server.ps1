@@ -1,4 +1,4 @@
-﻿# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English at 1.0x)
+# KAIRO Local Server + Real Human Neural Voice Engine (Khmer / Chinese / English at 1.0x)
 param(
   [int]$Port = 8080
 )
@@ -16,6 +16,42 @@ $VoiceMap = @{
   'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';    Lang = 'en-US' }
   'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural'; Lang = 'en-US' }
   'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural';  Lang = 'en-US' }
+  'ja_f'        = @{ Voice = 'ja-JP-NanamiNeural';             Lang = 'ja-JP' }
+  'ja_m'        = @{ Voice = 'ja-JP-KeitaNeural';              Lang = 'ja-JP' }
+  'ko_f'        = @{ Voice = 'ko-KR-SunHiNeural';              Lang = 'ko-KR' }
+  'ko_m'        = @{ Voice = 'ko-KR-InJoonNeural';             Lang = 'ko-KR' }
+  'fr_f'        = @{ Voice = 'fr-FR-YvetteNeural';             Lang = 'fr-FR' }
+  'fr_m'        = @{ Voice = 'fr-FR-YvesNeural';               Lang = 'fr-FR' }
+  'de_f'        = @{ Voice = 'de-DE-TanjaNeural';              Lang = 'de-DE' }
+  'de_m'        = @{ Voice = 'de-DE-ChristophNeural';          Lang = 'de-DE' }
+  'es_f'        = @{ Voice = 'es-ES-ElviraNeural';             Lang = 'es-ES' }
+  'es_m'        = @{ Voice = 'es-ES-AlvaroNeural';             Lang = 'es-ES' }
+  'it_f'        = @{ Voice = 'it-IT-ElsaNeural';               Lang = 'it-IT' }
+  'it_m'        = @{ Voice = 'it-IT-DiegoNeural';              Lang = 'it-IT' }
+  'pt_f'        = @{ Voice = 'pt-BR-FranciscaNeural';          Lang = 'pt-BR' }
+  'pt_m'        = @{ Voice = 'pt-BR-AntonioNeural';            Lang = 'pt-BR' }
+  'nl_f'        = @{ Voice = 'nl-NL-FennaNeural';              Lang = 'nl-NL' }
+  'nl_m'        = @{ Voice = 'nl-NL-MaartenNeural';            Lang = 'nl-NL' }
+  'pl_f'        = @{ Voice = 'pl-PL-ZofiaNeural';              Lang = 'pl-PL' }
+  'pl_m'        = @{ Voice = 'pl-PL-MarekNeural';              Lang = 'pl-PL' }
+  'ru_f'        = @{ Voice = 'ru-RU-SvetlanaNeural';           Lang = 'ru-RU' }
+  'ru_m'        = @{ Voice = 'ru-RU-DmitryNeural';             Lang = 'ru-RU' }
+  'tr_f'        = @{ Voice = 'tr-TR-EmelNeural';               Lang = 'tr-TR' }
+  'tr_m'        = @{ Voice = 'tr-TR-AhmetNeural';              Lang = 'tr-TR' }
+  'ar_f'        = @{ Voice = 'ar-SA-ZariyahNeural';            Lang = 'ar-SA' }
+  'ar_m'        = @{ Voice = 'ar-SA-HamedNeural';              Lang = 'ar-SA' }
+  'th_f'        = @{ Voice = 'th-TH-PremwadeeNeural';          Lang = 'th-TH' }
+  'th_m'        = @{ Voice = 'th-TH-NiwatNeural';              Lang = 'th-TH' }
+  'vi_f'        = @{ Voice = 'vi-VN-HoaiMyNeural';             Lang = 'vi-VN' }
+  'vi_m'        = @{ Voice = 'vi-VN-NamMinhNeural';            Lang = 'vi-VN' }
+  'id_f'        = @{ Voice = 'id-ID-GadisNeural';              Lang = 'id-ID' }
+  'id_m'        = @{ Voice = 'id-ID-ArdiNeural';               Lang = 'id-ID' }
+  'hi_f'        = @{ Voice = 'hi-IN-SwaraNeural';              Lang = 'hi-IN' }
+  'hi_m'        = @{ Voice = 'hi-IN-MadhurNeural';             Lang = 'hi-IN' }
+  'bn_f'        = @{ Voice = 'bn-BD-NabanitaNeural';           Lang = 'bn-BD' }
+  'bn_m'        = @{ Voice = 'bn-BD-PradeepNeural';            Lang = 'bn-BD' }
+  'ur_f'        = @{ Voice = 'ur-IN-GulNeural';                Lang = 'ur-PK' }
+  'ur_m'        = @{ Voice = 'ur-PK-AsadNeural';               Lang = 'ur-PK' }
 }
 
 $TtsCache = @{}
