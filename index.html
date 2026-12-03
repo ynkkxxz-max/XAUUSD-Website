@@ -2522,6 +2522,22 @@
       margin-top: 14px;
     }
 
+    .kairo-meet-overlay:not(.in-call) .kairo-meet-orb-wrap {
+      flex: 1;
+      margin: 0;
+      align-content: center;
+    }
+
+    .kairo-meet-overlay:not(.in-call) .kairo-meet-orb {
+      width: 128px;
+      height: 128px;
+    }
+
+    .kairo-bot-window.expanded .kairo-meet-overlay:not(.in-call) .kairo-meet-orb {
+      width: 156px;
+      height: 156px;
+    }
+
     .kairo-meet-orb.listening {
       box-shadow: 0 0 54px rgba(56, 189, 248, 0.72), 0 0 0 12px rgba(56, 189, 248, 0.12);
     }
@@ -2532,106 +2548,6 @@
 
     .kairo-meet-orb.speaking {
       box-shadow: 0 0 60px rgba(96, 165, 250, 0.85), 0 0 0 14px rgba(96, 165, 250, 0.16);
-    }
-
-    .kairo-voice-gender-tag {
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .kairo-voice-gender-tag.female {
-      background: rgba(244, 114, 182, 0.14);
-      border: 1px solid rgba(244, 114, 182, 0.32);
-      color: #F9A8D4;
-    }
-
-    .kairo-voice-gender-tag.male {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.34);
-      color: #7DD3FC;
-    }
-
-    .kairo-meet-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding-right: 2px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .kairo-voice-group-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #CBD5E1;
-      padding-left: 4px;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .kairo-voice-card {
-      flex-shrink: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .kairo-voice-item {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 10px 10px;
-      border: none;
-      background: transparent;
-      color: #F8FAFC;
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.16s ease;
-    }
-
-    .kairo-voice-item:nth-child(even) {
-      border-left: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .kairo-voice-item:nth-child(n+3) {
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .kairo-voice-item:hover {
-      background: rgba(255, 255, 255, 0.07);
-    }
-
-    .kairo-voice-item.active {
-      background: rgba(59, 130, 246, 0.16);
-    }
-
-    .kairo-voice-check {
-      width: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #60A5FA;
-      opacity: 0;
-      flex-shrink: 0;
-    }
-
-    .kairo-voice-item.active .kairo-voice-check {
-      opacity: 1;
-    }
-
-    .kairo-voice-sub {
-      display: none;
     }
 
     .kairo-start-voice-btn {
@@ -2668,7 +2584,6 @@
       padding: 8px 0 10px;
     }
 
-    .kairo-meet-overlay.in-call .kairo-meet-list,
     .kairo-meet-overlay.in-call #kairoMeetSetupFooter {
       display: none;
     }
@@ -3646,53 +3561,9 @@
           </div>
         </div>
 
-        <div class="kairo-meet-list" id="kairoMeetList">
-          <div class="kairo-voice-group-label">ខ្មែរ</div>
-          <div class="kairo-voice-card">
-            <button type="button" class="kairo-voice-item active" data-voice-id="km_sreymom" onclick="selectKairoVoice('km_sreymom')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Sreymom</span>
-              <span class="kairo-voice-gender-tag female" style="margin-left:auto;">Female</span>
-            </button>
-            <button type="button" class="kairo-voice-item" data-voice-id="km_piseth" onclick="selectKairoVoice('km_piseth')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Piseth</span>
-              <span class="kairo-voice-gender-tag male" style="margin-left:auto;">Male</span>
-            </button>
-          </div>
-
-          <div class="kairo-voice-group-label">中文</div>
-          <div class="kairo-voice-card">
-            <button type="button" class="kairo-voice-item" data-voice-id="zh_xiaoxiao" onclick="selectKairoVoice('zh_xiaoxiao')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Xiaoxiao</span>
-              <span class="kairo-voice-gender-tag female" style="margin-left:auto;">Female</span>
-            </button>
-            <button type="button" class="kairo-voice-item" data-voice-id="zh_yunxi" onclick="selectKairoVoice('zh_yunxi')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Yunxi</span>
-              <span class="kairo-voice-gender-tag male" style="margin-left:auto;">Male</span>
-            </button>
-          </div>
-
-          <div class="kairo-voice-group-label">English</div>
-          <div class="kairo-voice-card">
-            <button type="button" class="kairo-voice-item" data-voice-id="en_bubble" onclick="selectKairoVoice('en_bubble')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Bubble</span>
-              <span class="kairo-voice-gender-tag female" style="margin-left:auto;">Female</span>
-            </button>
-            <button type="button" class="kairo-voice-item" data-voice-id="en_andrew" onclick="selectKairoVoice('en_andrew')">
-              <span class="kairo-voice-check">✓</span>
-              <span>Andrew</span>
-              <span class="kairo-voice-gender-tag male" style="margin-left:auto;">Male</span>
-            </button>
-          </div>
-        </div>
-
         <div id="kairoMeetSetupFooter">
           <button type="button" class="kairo-start-voice-btn" id="kairoStartVoiceBtn" onclick="startKairoLiveVoice()">Start Voice</button>
-          <div class="kairo-meet-note" id="kairoMeetNote">និយាយបានទាំង ៣ ភាសា៖ ខ្មែរ • ចិន • អង់គ្លេស</div>
+          <div class="kairo-meet-note" id="kairoMeetNote">និយាយបានទាំង ២១ ភាសា — ចុច Start Voice ដើម្បីនិយាយភ្លាម</div>
         </div>
 
         <div class="kairo-meet-call-body">
@@ -3718,7 +3589,7 @@
                   <line x1="8" y1="21" x2="16" y2="21"></line>
                 </svg>
               </button>
-              <button type="button" class="kairo-call-btn" onclick="backToMeetVoicePicker()" title="Voice Characters" aria-label="Voice Characters">
+              <button type="button" class="kairo-call-btn" onclick="toggleKairoVoiceGender()" title="Switch Female / Male Voice" aria-label="Switch Voice Gender">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
                   <line x1="4" y1="6" x2="20" y2="6"></line>
                   <circle cx="9" cy="6" r="2.2" fill="currentColor"></circle>
@@ -8045,6 +7916,17 @@
       kairoMeetInCall = false;
       setMeetOrbState('');
       startMeetOrbCanvas();
+    }
+
+    function toggleKairoVoiceGender() {
+      const cur = getActiveVoicePersona();
+      const nextGender = cur.gender === 'male' ? 'female' : 'male';
+      const swapped = pickMatchingGenderFallback(cur.lang, nextGender);
+      kairoSelectedVoiceId = swapped.id;
+      localStorage.setItem('kairo_voice_persona', swapped.id);
+      const badge = document.getElementById('kairoCallBadge');
+      if (badge) badge.textContent = swapped.badge;
+      showToast(swapped.badge);
     }
 
     function backToMeetVoicePicker() {
