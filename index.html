@@ -2360,6 +2360,210 @@
       font-weight: 700;
     }
 
+    /* Live Interactive Code Runner & Preview Artifact */
+    .kairo-msg-row.bot:has(.kairo-code-card) {
+      width: 96%;
+      max-width: 96%;
+    }
+
+    .kairo-bot-window.expanded .kairo-msg-row.bot:has(.kairo-code-card) {
+      width: 92%;
+      max-width: 92%;
+    }
+
+    .kairo-code-card {
+      margin: 8px 0 4px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: #040813;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+      white-space: normal;
+    }
+
+    .kairo-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-wrap: wrap;
+    }
+
+    .kairo-code-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .kairo-code-lang {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #7DD3FC;
+    }
+
+    .kairo-code-status {
+      font-size: 10.5px;
+      color: #94A3B8;
+      white-space: nowrap;
+    }
+
+    .kairo-code-status.live {
+      color: #34D399;
+    }
+
+    .kairo-code-status.err {
+      color: #FCA5A5;
+    }
+
+    .kairo-code-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kairo-code-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #CBD5E1;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kairo-code-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #F8FAFC;
+    }
+
+    .kairo-code-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #E0F2FE;
+    }
+
+    .kairo-code-card pre.kairo-code-pre {
+      margin: 0;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 0;
+      max-height: 290px;
+      overflow: auto;
+      background: #030712;
+      font-size: 11.2px;
+      line-height: 1.48;
+      color: #BAE6FD;
+    }
+
+    .kairo-code-stage {
+      display: none;
+      flex-direction: column;
+      background: #0B1222;
+    }
+
+    .kairo-code-stage.open {
+      display: flex;
+    }
+
+    .kairo-code-frame {
+      width: 100%;
+      height: 250px;
+      border: none;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .kairo-bot-window.expanded .kairo-code-frame {
+      height: 360px;
+    }
+
+    .kairo-code-frame.hidden-frame {
+      height: 0;
+      overflow: hidden;
+    }
+
+    .kairo-code-console {
+      max-height: 145px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      background: #02050D;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #E2E8F0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
+    .kairo-code-console.has-logs {
+      display: block;
+    }
+
+    .kairo-log-line.err { color: #FCA5A5; }
+    .kairo-log-line.warn { color: #FDE68A; }
+    .kairo-log-line.sys { color: #94A3B8; }
+    .kairo-log-line.info { color: #7DD3FC; }
+
+    .kairo-code-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .kairo-code-modal.open {
+      display: flex;
+    }
+
+    .kairo-code-modal-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: #070C18;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+    }
+
+    .kairo-code-modal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #0F172A;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      color: #F8FAFC;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .kairo-code-modal iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+    }
+
     .kairo-bot-input-bar {
       position: relative;
       z-index: 1;
@@ -3895,6 +4099,19 @@
         <path d="M14.2 24.4c1.3 1.1 2.4 1.5 3.8 1.5s2.5-.4 3.8-1.5" stroke="#FDE68A" stroke-width="1.7" stroke-linecap="round"/>
       </svg>
     </button>
+  </div>
+
+  <div class="kairo-code-modal" id="kairoCodeModal" onclick="if(event.target===this) closeKairoCodeModal();">
+    <div class="kairo-code-modal-shell">
+      <div class="kairo-code-modal-bar">
+        <span id="kairoCodeModalTitle">Live Preview</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="kairo-code-btn" onclick="rerunKairoCodeModal()">Re-Run</button>
+          <button type="button" class="kairo-code-btn" onclick="closeKairoCodeModal()">Close</button>
+        </div>
+      </div>
+      <iframe id="kairoCodeModalFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+    </div>
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
@@ -7646,6 +7863,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const modal = document.getElementById('kairoCodeModal');
+        if (modal && modal.classList.contains('open') && typeof closeKairoCodeModal === 'function') {
+          closeKairoCodeModal();
+          return;
+        }
         const brain = document.getElementById('kairoBrainOverlay');
         if (brain && brain.classList.contains('open') && typeof closeKairoBrainVault === 'function') {
           closeKairoBrainVault();
@@ -7675,23 +7897,380 @@
       }
     }
 
-    function formatKairoMarkdown(rawText) {
-      let safe = String(rawText || '')
+    const _kairoRunRegistry = new Map();
+    let _kairoModalHtml = '';
+    let _kairoRunSeq = 0;
+
+    window.addEventListener('message', (event) => {
+      const d = event.data;
+      if (!d || !d.__kairoRun) return;
+      const entry = _kairoRunRegistry.get(d.__kairoRun);
+      if (!entry || event.source !== entry.frame.contentWindow) return;
+      entry.onEvent(d);
+    });
+
+    function parseKairoCodeBlocks(rawText) {
+      const blocks = [];
+      let maskedText = String(rawText || '').replace(/\x60\x60\x60([a-zA-Z0-9_+-]*)[ \t]*\r?\n?([\s\S]*?)\x60\x60\x60/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push({ lang: (lang || 'text').toLowerCase(), code: String(code || '').replace(/^\r?\n+|\r?\n+$/g, '') });
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      // Gracefully mask an unclosed trailing code fence so partially streamed code still formats cleanly
+      maskedText = maskedText.replace(/\x60\x60\x60([a-zA-Z0-9_+-]*)[ \t]*\r?\n([\s\S]+)$/, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push({ lang: (lang || 'text').toLowerCase(), code: String(code || '').replace(/\r?\n+$/, '') });
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      return { maskedText, blocks };
+    }
+
+    function escapeKairoHtml(raw) {
+      return String(raw || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
-      const codeBlocks = [];
-      safe = safe.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_, code) => {
-        const idx = codeBlocks.length;
-        codeBlocks.push(`<pre>${code.trim()}</pre>`);
-        return `@@CODEBLOCK_${idx}@@`;
-      });
-      safe = safe.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    }
+
+    function applyKairoProseMarkdown(maskedSafeText) {
+      let safe = escapeKairoHtml(maskedSafeText);
+      safe = safe.replace(/\x60([^\x60\n]+)\x60/g, '<code>$1</code>');
       safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       safe = safe.replace(/^\s*#{1,4}\s+(.+)$/gm, '<strong>$1</strong>');
       safe = safe.replace(/^\s*\*\*\s*$/gm, '');
-      codeBlocks.forEach((blk, idx) => { safe = safe.replace(`@@CODEBLOCK_${idx}@@`, blk); });
       return safe;
+    }
+
+    function formatKairoMarkdown(rawText) {
+      const { maskedText, blocks } = parseKairoCodeBlocks(rawText);
+      let safe = applyKairoProseMarkdown(maskedText);
+      blocks.forEach((blk, idx) => {
+        safe = safe.replace(`@@CODEBLOCK_${idx}@@`, `<pre>${escapeKairoHtml(blk.code)}</pre>`);
+      });
+      return safe;
+    }
+
+    function isRunnableCodeLang(lang) {
+      return /^(html?|svg|javascript|js|python|py)$/i.test(String(lang || '').trim());
+    }
+
+    function combineSiblingWebCode(block, allBlocks) {
+      let html = block.code;
+      if (!/^(html?|svg)$/i.test(block.lang)) return html;
+      if (block.lang === 'svg' || (/^\s*<svg\b/i.test(html) && !/<html\b/i.test(html))) {
+        return `<!DOCTYPE html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1222;color:#E2E8F0;">${html}</body></html>`;
+      }
+      const extraCss = allBlocks.filter(b => b !== block && b.lang === 'css' && !html.includes(b.code)).map(b => b.code).join('\n');
+      const extraJs = allBlocks.filter(b => b !== block && (b.lang === 'js' || b.lang === 'javascript') && !html.includes(b.code)).map(b => b.code).join('\n');
+      if (extraCss) {
+        const styleTag = `<style>\n${extraCss}\n</style>`;
+        html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${styleTag}\n</head>`) : `${styleTag}\n${html}`;
+      }
+      if (extraJs) {
+        const endScr = '<' + '/script>';
+        const scrTag = `<script>\n${extraJs}\n${endScr}`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${scrTag}\n</body>`) : `${html}\n${scrTag}`;
+      }
+      return html;
+    }
+
+    function buildSandboxSrcdoc(lang, rawCode, runId, allBlocks = []) {
+      const endScr = '<' + '/script>';
+      const bridgeScript = `<script>
+(function(){
+  const RID = ${JSON.stringify(runId)};
+  const safeStr = (v) => {
+    if (typeof v === 'string') return v;
+    if (v instanceof Error) return v.stack || v.message || String(v);
+    try { return typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v); } catch(e) { return String(v); }
+  };
+  const emit = (level, parts) => {
+    try {
+      parent.postMessage({ __kairoRun: RID, kind: 'log', level: level, text: Array.from(parts).map(safeStr).join(' ') }, '*');
+    } catch(e) {}
+  };
+  ['log','info','warn','error'].forEach((fn) => {
+    const orig = console[fn];
+    console[fn] = function() {
+      emit(fn === 'error' ? 'err' : (fn === 'warn' ? 'warn' : (fn === 'info' ? 'info' : 'log')), arguments);
+      if (orig) try { orig.apply(console, arguments); } catch(e) {}
+    };
+  });
+  window.addEventListener('error', (ev) => {
+    emit('err', [ev.message || 'Runtime error', ev.lineno ? '(line ' + ev.lineno + ')' : '']);
+  });
+  window.addEventListener('unhandledrejection', (ev) => {
+    emit('err', ['Unhandled Promise:', ev.reason]);
+  });
+  window.__kairoReportVisual = () => {
+    const b = document.body;
+    const hasVis = !!(b && (b.innerText.trim().length > 0 || b.querySelector('canvas,svg,table,button,input,select,textarea,img,h1,h2,h3,p,div,ul,ol,video,audio')));
+    parent.postMessage({ __kairoRun: RID, kind: 'dom', hasVisual: hasVis }, '*');
+  };
+})();
+${endScr}`;
+
+      const normLang = String(lang || '').toLowerCase();
+      if (normLang === 'html' || normLang === 'htm' || normLang === 'svg') {
+        let doc = combineSiblingWebCode({ lang: normLang, code: rawCode }, allBlocks);
+        if (!/<html\b|<head\b|<body\b/i.test(doc)) {
+          doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,-apple-system,sans-serif;margin:12px;background:#0F172A;color:#F8FAFC;}</style></head><body>${doc}</body></html>`;
+        }
+        if (/<head\b[^>]*>/i.test(doc)) {
+          return doc.replace(/<head\b[^>]*>/i, (m) => `${m}\n${bridgeScript}`);
+        }
+        if (/<html\b[^>]*>/i.test(doc)) {
+          return doc.replace(/<html\b[^>]*>/i, (m) => `${m}\n<head>${bridgeScript}</head>`);
+        }
+        return `${bridgeScript}\n${doc}`;
+      }
+
+      if (normLang === 'js' || normLang === 'javascript') {
+        return `<!DOCTYPE html><html><head><meta charset="utf-8">${bridgeScript}<style>html,body{margin:0;padding:10px;background:#0B1222;color:#E2E8F0;font-family:system-ui,-apple-system,sans-serif;}canvas{max-width:100%;display:block;border-radius:8px;}</style></head><body><script>
+(async function(){
+  const RID = ${JSON.stringify(runId)};
+  const USER_CODE = ${JSON.stringify(rawCode)};
+  const t0 = performance.now();
+  try {
+    const AsyncFn = Object.getPrototypeOf(async function(){}).constructor;
+    const ret = await new AsyncFn(USER_CODE)();
+    if (ret !== undefined) console.log('=>', ret);
+    parent.postMessage({ __kairoRun: RID, kind: 'done', err: false, ms: Math.round(performance.now() - t0) }, '*');
+  } catch (err) {
+    console.error(err);
+    parent.postMessage({ __kairoRun: RID, kind: 'done', err: true, ms: Math.round(performance.now() - t0) }, '*');
+  }
+  if (window.__kairoReportVisual) {
+    window.__kairoReportVisual();
+    setTimeout(window.__kairoReportVisual, 140);
+  }
+})();
+${endScr}</body></html>`;
+      }
+
+      if (normLang === 'python' || normLang === 'py') {
+        return `<!DOCTYPE html><html><head><meta charset="utf-8">${bridgeScript}</head><body><script>
+(async function(){
+  const RID = ${JSON.stringify(runId)};
+  const USER_CODE = ${JSON.stringify(rawCode)};
+  const emitPy = (lvl, txt) => parent.postMessage({ __kairoRun: RID, kind: 'log', level: lvl, text: String(txt) }, '*');
+  parent.postMessage({ __kairoRun: RID, kind: 'dom', hasVisual: false }, '*');
+  emitPy('sys', 'Loading Python 3 WebAssembly runtime...');
+  const scr = document.createElement('script');
+  scr.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+  scr.onload = async () => {
+    const t0 = performance.now();
+    try {
+      const pyodide = await loadPyodide({
+        stdout: (line) => emitPy('log', line),
+        stderr: (line) => emitPy('err', line)
+      });
+      const out = await pyodide.runPythonAsync(USER_CODE);
+      if (out !== undefined && out !== null && String(out) !== '') emitPy('info', '=> ' + String(out));
+      parent.postMessage({ __kairoRun: RID, kind: 'done', err: false, ms: Math.round(performance.now() - t0) }, '*');
+    } catch (err) {
+      emitPy('err', err && err.message ? err.message : String(err));
+      parent.postMessage({ __kairoRun: RID, kind: 'done', err: true, ms: Math.round(performance.now() - t0) }, '*');
+    }
+  };
+  scr.onerror = () => {
+    emitPy('err', 'Unable to reach Pyodide CDN (check internet connection).');
+    parent.postMessage({ __kairoRun: RID, kind: 'done', err: true, ms: 0 }, '*');
+  };
+  document.head.appendChild(scr);
+})();
+${endScr}</body></html>`;
+      }
+
+      return '';
+    }
+
+    function openKairoCodeModal(title, srcdocHtml) {
+      const modal = document.getElementById('kairoCodeModal');
+      const titleEl = document.getElementById('kairoCodeModalTitle');
+      const frame = document.getElementById('kairoCodeModalFrame');
+      if (!modal || !frame) return;
+      _kairoModalHtml = srcdocHtml;
+      if (titleEl) titleEl.textContent = title || 'Live Preview';
+      frame.srcdoc = srcdocHtml;
+      modal.classList.add('open');
+    }
+
+    function rerunKairoCodeModal() {
+      const frame = document.getElementById('kairoCodeModalFrame');
+      if (frame && _kairoModalHtml) frame.srcdoc = _kairoModalHtml;
+    }
+
+    function closeKairoCodeModal() {
+      const modal = document.getElementById('kairoCodeModal');
+      const frame = document.getElementById('kairoCodeModalFrame');
+      if (modal) modal.classList.remove('open');
+      if (frame) frame.srcdoc = '';
+    }
+
+    function mountKairoCodeCard(block, allBlocks, scrollContainer) {
+      const runnable = isRunnableCodeLang(block.lang);
+      const card = document.createElement('div');
+      card.className = 'kairo-code-card';
+
+      const bar = document.createElement('div');
+      bar.className = 'kairo-code-bar';
+
+      const meta = document.createElement('div');
+      meta.className = 'kairo-code-meta';
+      const langBadge = document.createElement('span');
+      langBadge.className = 'kairo-code-lang';
+      langBadge.textContent = block.lang || 'code';
+      const statusEl = document.createElement('span');
+      statusEl.className = 'kairo-code-status';
+      meta.appendChild(langBadge);
+      meta.appendChild(statusEl);
+
+      const actions = document.createElement('div');
+      actions.className = 'kairo-code-actions';
+
+      const pre = document.createElement('pre');
+      pre.className = 'kairo-code-pre';
+      pre.textContent = block.code;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'kairo-code-btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(block.code).then(() => {
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+        }).catch(() => {});
+      };
+
+      if (!runnable) {
+        actions.appendChild(copyBtn);
+        bar.appendChild(meta);
+        bar.appendChild(actions);
+        card.appendChild(bar);
+        card.appendChild(pre);
+        return card;
+      }
+
+      const previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.className = 'kairo-code-btn active';
+      previewBtn.textContent = 'Preview';
+
+      const codeBtn = document.createElement('button');
+      codeBtn.type = 'button';
+      codeBtn.className = 'kairo-code-btn';
+      codeBtn.textContent = 'Code';
+
+      const runBtn = document.createElement('button');
+      runBtn.type = 'button';
+      runBtn.className = 'kairo-code-btn';
+      runBtn.textContent = 'Run';
+
+      const expandBtn = document.createElement('button');
+      expandBtn.type = 'button';
+      expandBtn.className = 'kairo-code-btn';
+      expandBtn.textContent = 'Full';
+
+      actions.appendChild(previewBtn);
+      actions.appendChild(codeBtn);
+      actions.appendChild(runBtn);
+      actions.appendChild(copyBtn);
+      actions.appendChild(expandBtn);
+
+      bar.appendChild(meta);
+      bar.appendChild(actions);
+
+      const stage = document.createElement('div');
+      stage.className = 'kairo-code-stage open';
+      const frame = document.createElement('iframe');
+      frame.className = 'kairo-code-frame';
+      frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals');
+      const consoleEl = document.createElement('div');
+      consoleEl.className = 'kairo-code-console';
+
+      stage.appendChild(frame);
+      stage.appendChild(consoleEl);
+      pre.style.display = 'none';
+
+      card.appendChild(bar);
+      card.appendChild(stage);
+      card.appendChild(pre);
+
+      let currentRunId = '';
+      let lastSrcdoc = '';
+      let isWebVisual = /^(html?|svg)$/i.test(block.lang);
+
+      const appendConsoleLine = (lvl, text) => {
+        if (!text && text !== 0) return;
+        consoleEl.classList.add('has-logs');
+        const line = document.createElement('div');
+        line.className = 'kairo-log-line ' + (lvl || 'log');
+        line.textContent = String(text);
+        consoleEl.appendChild(line);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      };
+
+      const setViewMode = (mode) => {
+        const showPreview = mode === 'preview';
+        stage.classList.toggle('open', showPreview);
+        pre.style.display = showPreview ? 'none' : 'block';
+        previewBtn.classList.toggle('active', showPreview);
+        codeBtn.classList.toggle('active', !showPreview);
+      };
+
+      const executeNow = () => {
+        setViewMode('preview');
+        if (currentRunId) _kairoRunRegistry.delete(currentRunId);
+        currentRunId = 'kr_' + (++_kairoRunSeq) + '_' + Math.random().toString(36).slice(2, 7);
+        consoleEl.innerHTML = '';
+        consoleEl.classList.remove('has-logs');
+        frame.classList.toggle('hidden-frame', !isWebVisual);
+        statusEl.className = 'kairo-code-status live';
+        statusEl.textContent = 'Running...';
+
+        _kairoRunRegistry.set(currentRunId, {
+          frame,
+          onEvent: (d) => {
+            if (d.kind === 'log') {
+              if (d.level === 'sys' && consoleEl.firstChild && consoleEl.firstChild.classList.contains('sys')) {
+                consoleEl.firstChild.textContent = d.text;
+              } else {
+                appendConsoleLine(d.level, d.text);
+              }
+            } else if (d.kind === 'dom') {
+              if (!isWebVisual) frame.classList.toggle('hidden-frame', !d.hasVisual);
+            } else if (d.kind === 'done') {
+              statusEl.className = d.err ? 'kairo-code-status err' : 'kairo-code-status live';
+              statusEl.textContent = d.err ? `Error (${d.ms}ms)` : `Ran in ${d.ms}ms`;
+              if (!d.err && !consoleEl.classList.contains('has-logs') && frame.classList.contains('hidden-frame')) {
+                appendConsoleLine('sys', '(Completed with no console output)');
+              }
+            }
+            if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
+          }
+        });
+
+        lastSrcdoc = buildSandboxSrcdoc(block.lang, block.code, currentRunId, allBlocks);
+        frame.srcdoc = lastSrcdoc;
+        if (isWebVisual) {
+          statusEl.className = 'kairo-code-status live';
+          statusEl.textContent = 'Live';
+        }
+      };
+
+      previewBtn.onclick = () => setViewMode('preview');
+      codeBtn.onclick = () => setViewMode('code');
+      runBtn.onclick = executeNow;
+      expandBtn.onclick = () => {
+        if (!lastSrcdoc) executeNow();
+        openKairoCodeModal(`${(block.lang || 'App').toUpperCase()} Live Output`, lastSrcdoc);
+      };
+
+      // Defer auto-run 1 animation frame so frame element is attached in DOM
+      requestAnimationFrame(() => executeNow());
+      return card;
     }
 
     function renderBotBubbleContent(bubble, rawText, scrollContainer) {
@@ -7701,7 +8280,20 @@
         return '';
       }).trim();
       const baseText = cleanText || (imgPrompt ? '🎨 **KAIRO AI Image**' : rawText);
-      bubble.innerHTML = formatKairoMarkdown(baseText);
+
+      const { maskedText, blocks } = parseKairoCodeBlocks(baseText);
+      let html = applyKairoProseMarkdown(maskedText);
+      blocks.forEach((_, idx) => {
+        html = html.replace(`@@CODEBLOCK_${idx}@@`, `<div class="kairo-code-mount" data-code-idx="${idx}"></div>`);
+      });
+      bubble.innerHTML = html;
+
+      bubble.querySelectorAll('.kairo-code-mount').forEach((slot) => {
+        const idx = parseInt(slot.getAttribute('data-code-idx'), 10);
+        if (blocks[idx]) {
+          slot.replaceWith(mountKairoCodeCard(blocks[idx], blocks, scrollContainer));
+        }
+      });
 
       if (imgPrompt) {
         let rawPrompt = imgPrompt;
@@ -8860,6 +9452,10 @@
       return /(?:^|\s)(draw|paint|sketch|generate\s+(?:an?\s+)?(?:image|pic|picture|photo|art|logo|poster)|create\s+(?:an?\s+)?(?:image|pic|picture|photo|art|logo|poster)|illustration\s+of|picture\s+of|photo\s+of|គូររូប|បង្កើតរូប|រូបភាព|ឡូហ្គោ|ផុស្ទ័រ|画一张|生成图片|画图|设计logo|海报)/i.test(String(userText || ''));
     }
 
+    function detectUserWantsCode(userText) {
+      return /(code|coding|script|html|css|javascript|python|svg|game|calculator|widget|webpage|website|dashboard|animation|chart|algorithm|program|run\s+it|execute|កូដ|សរសេរកូដ|សរសេរកម្មវិធី|កម្មវិធី|វេបសាយ|ហ្គេម|រត់កូដ|បង្ហាញផ្ទាល់|代码|编程|程序|网页|小游戏|计算器|运行)/i.test(String(userText || ''));
+    }
+
     function detectResponseMode(userText) {
       const q = String(userText || '').trim();
       if (/(video|storyboard|scene|script.*min|បង្កើតវីដេអូ|វីដេអូ|សាច់រឿង|视频|分镜|脚本)/i.test(q) || detectUserWantsImage(q)) {
@@ -8868,7 +9464,7 @@
       if (/(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|scenario|gold|xau|buy|sell|signal|price|market|world|global|currency|exchange|compare|research|analy[sz]e|essay|explain|history|biography|literature|science|physics|chemistry|biology|philosophy|universe|country|religion|ព័ត៌មាន|ដំណឹង|មាស|ទិញ|លក់|តម្លៃ|ទីផ្សារ|អន្តរជាតិ|ពិភពលោក|ប្រាក់រៀល|ដុល្លារ|សេដ្ឋកិច្ច|វិភាគ|ប្រៀបធៀប|ស្រាវជ្រាវ|សំណេរ|ពន្យល់|រឿង|ប្រវត្តិ|ជីវប្រវត្តិ|អក្សរសិល្ប៍|វិទ្យាសាស្ត្រ|ប្រទេស|黄金|金价|买|卖|新闻|数据|非农|分析|预测|世界|国际|作文|历史|科学|解释|文学)/i.test(q)) {
         return 'DEEP';
       }
-      if (q.length <= 28 && !/(code|python|javascript|how|why|what|who|where|when|step|តើ|នរណា|ហេតុអ្វី|របៀប|អ្វី|代码|为什么|怎么|谁|什么)/i.test(q)) {
+      if (q.length <= 28 && !detectUserWantsCode(q) && !/(how|why|what|who|where|when|step|តើ|នរណា|ហេតុអ្វី|របៀប|អ្វី|为什么|怎么|谁|什么)/i.test(q)) {
         return 'FAST';
       }
       return 'BALANCED';
@@ -8918,7 +9514,7 @@
       const isGoldTradeQuery = /(gold|xau|buy|sell|signal|entry|sl|tp|whale|institution|មាស|ទិញ|លក់|សញ្ញា|ចូលទិញ|ចូលលក់|ស្ថាប័ន|黄金|金价|买|卖)/i.test(userText);
       const isNewsOrGoldMacro = isGoldTradeQuery || /(news|calendar|event|fomc|fed|cpi|pce|nfp|dxy|yield|forecast|price|ព័ត៌មាន|ដំណឹង|ព្រឹត្តិការណ៍|តម្លៃ|សេដ្ឋកិច្ច|新闻|消息|数据|非农|美联储|价格)/i.test(userText);
       const wantsWorldFeed = isNewsOrGoldMacro || /(world|global|international|today|latest|current|currency|exchange|fx|khr|riel|baht|cny|eur|jpy|war|economy|president|ពិភពលោក|អន្តរជាតិ|ថ្ងៃនេះ|ឥឡូវ|ថ្មីៗ|ប្រាក់រៀល|ដុល្លារ|ប្តូរប្រាក់|世界|国际|今天|最新|汇率)/i.test(userText);
-      const isGeneralKnowledgeQuery = !detectUserWantsImage(userText) && !lotMath && (
+      const isGeneralKnowledgeQuery = !detectUserWantsImage(userText) && !lotMath && !(detectUserWantsCode(userText) && !isNewsOrGoldMacro) && (
         !isGoldTradeQuery || /(price|news|forecast|today|why|តម្លៃ|ព័ត៌មាន|ដំណឹង|ហេតុអ្វី|ថ្ងៃនេះ|新闻|为什么)/i.test(userText)
       ) && (
         userText.length >= 6 ||
@@ -9244,6 +9840,15 @@
           ? 'CHAT MODE: Clear structured Markdown + one [[IMAGE: English prompt | 16:9 or 9:16 or 1:1]] tag if drawing an image.'
           : 'CHAT MODE: Clean well-structured Markdown/headings/lists when helpful. NEVER output [[IMAGE:...]] tags or raw unfilled bracket templates.');
 
+      const wantsCode = !isVoiceMode && detectUserWantsCode(userText);
+      const codeSandboxRule = wantsCode
+        ? [
+            'LIVE CODE EXECUTION CAPABILITY: KAIRO Chat automatically runs ```html```, ```svg```, ```javascript```, and ```python``` code blocks in an interactive live preview sandbox right inside the chat message.',
+            'CODING OUTPUT RULE: Always provide 100% COMPLETE, immediately runnable code with ZERO "// TODO" or "..." placeholders.',
+            'For interactive apps, UI widgets, charts, dashboards, calculators, animations, or games: output ONE self-contained ```html``` block (with inline <style> and <script>, clean modern dark styling, zero external image dependencies). Keep prose brief so the live preview appears right away.'
+          ].join('\n')
+        : '';
+
       const liveDeskBlock = (hasMarketIntent || mode === 'DEEP')
         ? [
             `Live KAIRO XAU/USD Market Desk (${nowStr} GMT+7):`,
@@ -9257,6 +9862,7 @@
       return [
         coreIdentity,
         modeRule,
+        codeSandboxRule,
         userMem ? `User: ${userMem}` : '',
         liveDeskBlock,
         liveFacts ? `Verified World Knowledge & Live Facts:\n${liveFacts}` : ''
@@ -9591,8 +10197,7 @@
     setLanguage(currentLang);
     syncPageFromHash();
     updateLotResult();
-    initNeuralMeshBackground();
-    initKairoHoloCore();
+    initNeuralMeshBackground()    initKairoHoloCore();
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 

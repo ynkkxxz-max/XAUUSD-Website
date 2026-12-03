@@ -1125,7 +1125,7 @@ try {
               if ($brainRecall) { $sysParts.Add($brainRecall) }
               $gemPayload = @{
                 contents         = $gemContents
-                generationConfig = @{ temperature = 0.7; maxOutputTokens = 2048 }
+                generationConfig = @{ temperature = 0.7; maxOutputTokens = 4096 }
               }
               if ($sysParts.Count -gt 0) {
                 $gemPayload['systemInstruction'] = @{ parts = @(@{ text = ($sysParts -join "`n`n") }) }
