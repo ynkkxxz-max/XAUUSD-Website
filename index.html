@@ -2733,6 +2733,207 @@
       flex-shrink: 0;
     }
 
+    /* KAIRO Self-Learning Brain Vault Overlay */
+    .kairo-brain-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 26;
+      background: radial-gradient(circle at 50% 10%, #172033 0%, #0D1320 55%, #090D16 100%);
+      display: none;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 10px;
+      overflow: hidden;
+      animation: kairoBotTeaserIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kairo-brain-overlay.open {
+      display: flex;
+    }
+
+    .kairo-brain-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+    }
+
+    .kairo-brain-top h4 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #F8FAFC;
+      letter-spacing: 0.01em;
+    }
+
+    .kairo-brain-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .kairo-brain-stat {
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: center;
+    }
+
+    .kairo-brain-stat strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: #38BDF8;
+      line-height: 1.15;
+    }
+
+    .kairo-brain-stat span {
+      display: block;
+      font-size: 10px;
+      color: #94A3B8;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kairo-brain-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #94A3B8;
+      padding: 4px 2px;
+    }
+
+    .kairo-brain-sync-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(56, 189, 248, 0.14);
+      color: #BAE6FD;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.15s ease;
+    }
+
+    .kairo-brain-sync-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .kairo-brain-sync-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .kairo-brain-teach {
+      display: flex;
+      gap: 6px;
+      padding: 4px 4px 4px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .kairo-brain-teach input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: #F8FAFC;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .kairo-brain-teach button {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(135deg, #38BDF8, #2563EB);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kairo-brain-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.24) transparent;
+    }
+
+    .kairo-brain-section-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FBBF24;
+      margin-top: 4px;
+    }
+
+    .kairo-brain-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #E2E8F0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kairo-brain-card-body {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .kairo-brain-card-title {
+      font-weight: 700;
+      color: #7DD3FC;
+      font-size: 11.5px;
+      margin-bottom: 2px;
+    }
+
+    .kairo-brain-card-time {
+      font-size: 10px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .kairo-brain-del {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      background: rgba(239, 68, 68, 0.1);
+      color: #FCA5A5;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .kairo-brain-del:hover {
+      background: rgba(239, 68, 68, 0.25);
+      color: #FFFFFF;
+    }
+
     @keyframes kairoBotRing {
       0% { transform: scale(0.98); opacity: 0.7; }
       70% { transform: scale(1.22); opacity: 0; }
@@ -3547,6 +3748,7 @@
           </div>
         </div>
         <div class="kairo-bot-controls">
+          <button type="button" class="kairo-bot-icon-btn" id="kairoBrainBtn" onclick="openKairoBrainVault()" title="Brain Vault / Self-Learning Memory" aria-label="Brain Vault">🧠</button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotExpandBtn" onclick="toggleKairoBotExpand()" title="Expand / Full View" aria-label="Expand Chat">
             <svg id="kairoExpandIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -3641,6 +3843,30 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- KAIRO Self-Learning Brain Vault Overlay -->
+      <div class="kairo-brain-overlay" id="kairoBrainOverlay">
+        <div class="kairo-brain-top">
+          <h4>🧠 KAIRO Brain Vault</h4>
+          <button type="button" class="kairo-meet-close" onclick="closeKairoBrainVault()" aria-label="Close Brain Vault">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="kairo-brain-stats">
+          <div class="kairo-brain-stat"><strong id="kbFactsCount">-</strong><span>Topics</span></div>
+          <div class="kairo-brain-stat"><strong id="kbNotesCount">-</strong><span>Notes</span></div>
+          <div class="kairo-brain-stat"><strong id="kbJournalCount">-</strong><span>Signals</span></div>
+        </div>
+        <div class="kairo-brain-meta-bar">
+          <span id="kbDigestBadge">Auto-Learner: Ready</span>
+          <button type="button" class="kairo-brain-sync-btn" id="kbLearnWorldBtn" onclick="triggerWorldSelfLearnNow()">🔄 Learn World Now</button>
+        </div>
+        <form class="kairo-brain-teach" onsubmit="teachKairoDirect(); return false;">
+          <input type="text" id="kairoBrainTeachInput" autocomplete="off" placeholder="បង្រៀន KAIRO ឬកត់ចំណាំ (e.g. I trade London 1% risk)..." />
+          <button type="submit">Save</button>
+        </form>
+        <div class="kairo-brain-scroll" id="kairoBrainList"></div>
       </div>
     </div>
 
@@ -6455,6 +6681,7 @@
       if (sWall && liveSignal.swingHigh) sWall.innerText = `$${liveSignal.swingHigh.toFixed(2)} - $${(liveSignal.swingHigh + 2).toFixed(2)}`;
 
       updateSignalTextForLanguage();
+      if (typeof syncKairoSignalJournal === 'function') syncKairoSignalJournal();
     }
 
     function updateSignalTextForLanguage() {
@@ -7420,6 +7647,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        const brain = document.getElementById('kairoBrainOverlay');
+        if (brain && brain.classList.contains('open') && typeof closeKairoBrainVault === 'function') {
+          closeKairoBrainVault();
+          return;
+        }
         const win = document.getElementById('kairoBotWindow');
         if (win && win.classList.contains('expanded')) toggleKairoBotExpand(false);
       }
@@ -7440,6 +7672,7 @@
       } else {
         toggleKairoBotExpand(false);
         closeKairoMeetVoice();
+        if (typeof closeKairoBrainVault === 'function') closeKairoBrainVault();
       }
     }
 
@@ -8676,7 +8909,11 @@
       }
     }
 
-    async function fetchLiveKnowledgeIfNeeded(userText) {
+    function getKairoServerOrigin() {
+      return (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+    }
+
+    async function fetchLiveKnowledgeIfNeeded(userText, targetLang = '') {
       if (userText.length < 3 || userText.length > 280) return { liveFacts: '', calendarData: null, lotMath: null };
       const lotMath = computeExactLotContext(userText);
       const isGoldTradeQuery = /(gold|xau|buy|sell|signal|entry|sl|tp|whale|institution|មាស|ទិញ|លក់|សញ្ញា|ចូលទិញ|ចូលលក់|ស្ថាប័ន|黄金|金价|买|卖)/i.test(userText);
@@ -8718,16 +8955,17 @@
 
       if (isGeneralKnowledgeQuery) {
         const searchQ = isGoldTradeQuery ? 'gold price XAU USD market news today' : userText;
-        const cacheKey = searchQ.trim().toLowerCase();
+        const searchLang = (targetLang || (typeof detectMsgLanguage === 'function' ? detectMsgLanguage(searchQ) : currentLang) || 'en').toLowerCase();
+        const cacheKey = `${searchLang}:${searchQ.trim().toLowerCase()}`;
         const hit = kairoSearchCache.get(cacheKey);
         if (hit && (Date.now() - hit.at) < (isGoldTradeQuery ? 120000 : 300000)) {
           factParts.push(hit.summary);
         } else {
-          const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+          const baseOrigin = getKairoServerOrigin();
           const ctrl = new AbortController();
-          const tid = setTimeout(() => ctrl.abort(), 4200);
+          const tid = setTimeout(() => ctrl.abort(), 5000);
           try {
-            const res = await fetch(`${baseOrigin}/api/search?q=${encodeURIComponent(searchQ)}`, { signal: ctrl.signal });
+            const res = await fetch(`${baseOrigin}/api/search?lang=${encodeURIComponent(searchLang)}&q=${encodeURIComponent(searchQ)}`, { signal: ctrl.signal });
             clearTimeout(tid);
             if (res.ok) {
               const j = await res.json();
@@ -8747,15 +8985,163 @@
       return { liveFacts: factParts.join('\n\n'), calendarData, lotMath };
     }
 
-    function syncKairoServerLearn(topic, summary, kind = 'note') {
+    async function postKairoLearnAction(payload) {
       try {
-        const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
-        fetch(`${baseOrigin}/api/learn`, {
+        await fetch(`${getKairoServerOrigin()}/api/learn`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic, summary, kind })
-        }).catch(() => {});
+          body: JSON.stringify(payload)
+        });
       } catch (e) {}
+    }
+
+    function syncKairoServerLearn(topic, summary, kind = 'note') {
+      postKairoLearnAction({ topic, summary, kind });
+    }
+
+    let _kairoLastJournalKey = '';
+    let _kairoLastJournalAt = 0;
+    let _kairoJournalCache = [];
+
+    function scheduleAutoDistillMemory(userText) {
+      const cleaned = String(userText || '').trim();
+      if (cleaned.length < 10 || cleaned.length > 500) return;
+      postKairoLearnAction({ mode: 'auto', userText: cleaned });
+    }
+
+    async function syncKairoSignalJournal(force = false) {
+      try {
+        const spot = Number(typeof liveSpotPrice !== 'undefined' ? liveSpotPrice : 0);
+        const sig = (typeof liveSignal !== 'undefined' && liveSignal) ? liveSignal : null;
+        if (!force && (!sig || spot <= 0)) return;
+        const key = sig ? `${sig.action}|${sig.entryLow}|${sig.sl}|${sig.tp1}|${Math.round(spot / 2)}` : `spot|${Math.round(spot)}`;
+        if (!force && key === _kairoLastJournalKey && (Date.now() - _kairoLastJournalAt) < 30000) return;
+        _kairoLastJournalKey = key;
+        _kairoLastJournalAt = Date.now();
+        const payload = sig ? { spot, signal: sig } : { spot };
+        const res = await fetch(`${getKairoServerOrigin()}/api/journal`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.journal)) {
+            _kairoJournalCache = data.journal;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function escapeBrainHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openKairoBrainVault() {
+      if (typeof closeKairoMeetVoice === 'function') closeKairoMeetVoice();
+      const overlay = document.getElementById('kairoBrainOverlay');
+      if (overlay) {
+        overlay.classList.add('open');
+        refreshKairoBrainVault();
+      }
+    }
+
+    function closeKairoBrainVault() {
+      const overlay = document.getElementById('kairoBrainOverlay');
+      if (overlay) overlay.classList.remove('open');
+    }
+
+    async function refreshKairoBrainVault() {
+      const listEl = document.getElementById('kairoBrainList');
+      const fEl = document.getElementById('kbFactsCount');
+      const nEl = document.getElementById('kbNotesCount');
+      const jEl = document.getElementById('kbJournalCount');
+      const dEl = document.getElementById('kbDigestBadge');
+      if (listEl) listEl.innerHTML = `<div class="kairo-brain-card"><div class="kairo-brain-card-body">Loading Brain Vault...</div></div>`;
+      try {
+        await syncKairoSignalJournal(true);
+        const res = await fetch(`${getKairoServerOrigin()}/api/learn`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (fEl) fEl.textContent = data.facts ?? 0;
+        if (nEl) nEl.textContent = Array.isArray(data.notes) ? data.notes.length : 0;
+        if (jEl) jEl.textContent = data.journalCount ?? _kairoJournalCache.length ?? 0;
+        if (dEl) dEl.textContent = data.autoDigestAt ? `Digest: ${data.autoDigestAt}` : 'Auto-Learner: Standby';
+
+        const parts = [];
+        const notes = Array.isArray(data.notes) ? data.notes : [];
+        parts.push(`<div class="kairo-brain-section-lbl">📌 Personal & Auto-Learned Notes (${notes.length})</div>`);
+        if (!notes.length) {
+          parts.push(`<div class="kairo-brain-card"><div class="kairo-brain-card-body" style="color:#94A3B8;">No notes yet. Chat naturally or teach KAIRO above.</div></div>`);
+        } else {
+          for (let i = notes.length - 1; i >= 0; i--) {
+            parts.push(
+              `<div class="kairo-brain-card">` +
+              `<div class="kairo-brain-card-body">${escapeBrainHtml(notes[i]).replace(/\n/g, '<br>')}</div>` +
+              (i > 0 ? `<button type="button" class="kairo-brain-del" onclick="deleteKairoBrainNote(${i})" title="Delete Note">×</button>` : '') +
+              `</div>`
+            );
+          }
+        }
+
+        if (_kairoJournalCache.length) {
+          parts.push(`<div class="kairo-brain-section-lbl">📈 XAU/USD Signal Journal (${_kairoJournalCache.length})</div>`);
+          _kairoJournalCache.slice(-6).reverse().forEach(j => {
+            const stColor = j.status === 'WIN' ? '#34D399' : (j.status === 'LOSS' ? '#F87171' : '#FBBF24');
+            parts.push(
+              `<div class="kairo-brain-card"><div class="kairo-brain-card-body">` +
+              `<div class="kairo-brain-card-title">${escapeBrainHtml(j.action)} • <span style="color:${stColor};">${escapeBrainHtml(j.status)}</span> (${escapeBrainHtml(j.conf)}%)</div>` +
+              `Entry $${escapeBrainHtml(j.entryLow)}–$${escapeBrainHtml(j.entryHigh)} | SL $${escapeBrainHtml(j.sl)} | TP1 $${escapeBrainHtml(j.tp1)}` +
+              (j.lesson ? `<div style="color:#CBD5E1;margin-top:3px;">💡 ${escapeBrainHtml(j.lesson)}</div>` : '') +
+              `<div class="kairo-brain-card-time">${escapeBrainHtml(j.time)}</div>` +
+              `</div></div>`
+            );
+          });
+        }
+
+        const factsList = Array.isArray(data.factsList) ? data.factsList : [];
+        parts.push(`<div class="kairo-brain-section-lbl">🌍 Self-Learned World & Topic Vault (${factsList.length})</div>`);
+        factsList.slice().reverse().forEach(f => {
+          parts.push(
+            `<div class="kairo-brain-card"><div class="kairo-brain-card-body">` +
+            `<div class="kairo-brain-card-title">${escapeBrainHtml(f.topic)}</div>` +
+            `<div style="color:#CBD5E1;">${escapeBrainHtml(f.preview)}</div>` +
+            (f.learned ? `<div class="kairo-brain-card-time">Learned: ${escapeBrainHtml(f.learned)}</div>` : '') +
+            `</div></div>`
+          );
+        });
+
+        if (listEl) listEl.innerHTML = parts.join('');
+      } catch (e) {
+        if (listEl) listEl.innerHTML = '<div class="kairo-brain-card"><div class="kairo-brain-card-body" style="color:#FCA5A5;">Start local KAIRO server (<code>http://localhost:8080</code>) to view Brain Vault.</div></div>';
+      }
+    }
+
+    async function teachKairoDirect() {
+      const inp = document.getElementById('kairoBrainTeachInput');
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      await postKairoLearnAction({ topic: 'User Note', summary: txt, kind: 'note' });
+      refreshKairoBrainVault();
+    }
+
+    async function deleteKairoBrainNote(idx) {
+      await postKairoLearnAction({ action: 'delete_note', idx });
+      refreshKairoBrainVault();
+    }
+
+    async function triggerWorldSelfLearnNow() {
+      const btn = document.getElementById('kbLearnWorldBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Learning...'; }
+      await postKairoLearnAction({ action: 'world_digest' });
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 Learn World Now'; }
+      refreshKairoBrainVault();
     }
 
     function extractAndSaveUserMemory(userText) {
@@ -9042,14 +9428,14 @@
       const wantsImage = detectUserWantsImage(userText);
       const { liveFacts, calendarData, lotMath } = (respMode === 'FAST')
         ? { liveFacts: '', calendarData: null, lotMath: computeExactLotContext(userText) }
-        : await fetchLiveKnowledgeIfNeeded(userText);
+        : await fetchLiveKnowledgeIfNeeded(userText, targetLang);
       const systemPrompt = buildProSystemPrompt(targetLang, isVoiceMode, liveFacts, respMode, wantsImage, userText);
       const historyLimit = respMode === 'FAST' ? -2 : -6;
       const historyMsgs = kairoChatHistory.slice(historyLimit);
       const messages = [{ role: 'system', content: systemPrompt }, ...historyMsgs, { role: 'user', content: userText }];
       const fastPayload = { model: 'openai-fast', messages };
 
-      const baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:8080';
+      const baseOrigin = getKairoServerOrigin();
 
       const callLocalBrainFirst = async () => {
         const rLocal = await postSingleAiRequest(`${baseOrigin}/api/chat`, fastPayload, 26000);
@@ -9095,16 +9481,23 @@
         if (respMode === 'DEEP' && res.text.length >= 160 && !/(តម្លៃមាស|gold price|buy|sell)/i.test(userText)) {
           syncKairoServerLearn(userText.slice(0, 60), res.text.slice(0, 900), 'fact');
         }
+        scheduleAutoDistillMemory(userText);
         return { reply: res.text, lang: targetLang };
       }
 
       // 2) Fallback to Pollinations + Gemma 9B if local server Gemini is unavailable
       res = await callPollinations();
-      if (res.text) return { reply: res.text, lang: targetLang };
+      if (res.text) {
+        scheduleAutoDistillMemory(userText);
+        return { reply: res.text, lang: targetLang };
+      }
 
       // Failover only if Pollinations is unreachable (using 9B Gemma, never weak 3B)
       const backupReply = await callBackupSpaces();
-      if (backupReply) return { reply: backupReply, lang: targetLang };
+      if (backupReply) {
+        scheduleAutoDistillMemory(userText);
+        return { reply: backupReply, lang: targetLang };
+      }
 
       // Deterministic instant math check if AI unavailable
       if (lotMath && !res.text) {

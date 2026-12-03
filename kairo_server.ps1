@@ -60,12 +60,14 @@ $BrainFile = Join-Path $RootDir 'kairo_brain.json'
 
 function Load-KairoBrain {
   $brain = [ordered]@{
-    version   = 6
-    updatedAt = (Get-Date).ToString('o')
-    learnCount = 0
-    notes     = @()
-    facts     = @{}
-    world     = @{}
+    version      = 7
+    updatedAt    = (Get-Date).ToString('o')
+    autoDigestAt = ''
+    learnCount   = 0
+    notes        = @()
+    facts        = @{}
+    journal      = @()
+    world        = @{}
   }
   if (Test-Path -LiteralPath $BrainFile) {
     try {
@@ -73,7 +75,9 @@ function Load-KairoBrain {
       if ($loaded) {
         if ($loaded.learnCount) { $brain.learnCount = [int]$loaded.learnCount }
         if ($loaded.updatedAt) { $brain.updatedAt = [string]$loaded.updatedAt }
+        if ($loaded.autoDigestAt) { $brain.autoDigestAt = [string]$loaded.autoDigestAt }
         if ($loaded.notes) { $brain.notes = @($loaded.notes) }
+        if ($loaded.journal) { $brain.journal = @($loaded.journal) }
         if ($loaded.facts) {
           foreach ($p in $loaded.facts.PSObject.Properties) {
             $brain.facts[$p.Name] = $p.Value
@@ -91,6 +95,10 @@ function Load-KairoBrain {
 }
 
 $script:KairoBrain = Load-KairoBrain
+$script:LastAutoDigestUtc = [DateTime]::MinValue
+$script:AutoDigestHandle = $null
+$script:AutoDigestPs = $null
+$script:AutoNoteJobs = New-Object System.Collections.Generic.List[object]
 
 function Save-KairoBrain {
   try {
@@ -100,6 +108,19 @@ function Save-KairoBrain {
   } catch {}
 }
 
+function Extract-BrainKeywords {
+  param([string]$Text)
+  $set = New-Object System.Collections.Generic.HashSet[string]
+  foreach ($m in ([regex]::Matches(([string]$Text).ToLowerInvariant(), '[a-z0-9]{3,}|[\u1780-\u17FF]{3,}|[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]{2,}'))) {
+    $w = $m.Value
+    if ($w -notin @('the','and','for','that','with','this','from','what','how','why','who','are','was','about','explain','write')) {
+      [void]$set.Add($w)
+      if ($set.Count -ge 18) { break }
+    }
+  }
+  return @($set)
+}
+
 function Learn-KairoTopic {
   param([string]$Topic, [string]$Summary, [string]$Kind = 'fact', [string[]]$Keywords = @())
   if ([string]::IsNullOrWhiteSpace($Topic) -or [string]::IsNullOrWhiteSpace($Summary)) { return }
@@ -107,12 +128,16 @@ function Learn-KairoTopic {
   $sClean = $Summary.Trim()
   if ($tClean.Length -lt 2 -or $sClean.Length -lt 8) { return }
   if ($Kind -eq 'note') {
-    $entry = "$tClean`: $sClean"
-    if (-not ($script:KairoBrain.notes -contains $entry)) {
+    $entry = if ($tClean -eq 'Direct') { $sClean } else { "$tClean`: $sClean" }
+    $exists = $false
+    foreach ($n in $script:KairoBrain.notes) {
+      if (([string]$n).ToLowerInvariant() -eq $entry.ToLowerInvariant()) { $exists = $true; break }
+    }
+    if (-not $exists) {
       $list = New-Object System.Collections.Generic.List[string]
       foreach ($n in $script:KairoBrain.notes) { $list.Add([string]$n) }
       $list.Add($entry)
-      while ($list.Count -gt 40) { $list.RemoveAt(0) }
+      while ($list.Count -gt 60) { $list.RemoveAt(0) }
       $script:KairoBrain.notes = @($list.ToArray())
       $script:KairoBrain.learnCount = [int]$script:KairoBrain.learnCount + 1
       Save-KairoBrain
@@ -120,15 +145,21 @@ function Learn-KairoTopic {
   } else {
     $k = $tClean.ToLowerInvariant()
     if ($k.Length -gt 80) { $k = $k.Substring(0, 80) }
-    if ($sClean.Length -gt 1800) { $sClean = $sClean.Substring(0, 1800) + '...' }
-    $kwList = @($Keywords | Where-Object { $_ -and $_.Trim().Length -ge 2 } | ForEach-Object { $_.Trim().ToLowerInvariant() })
+    if ($sClean.Length -gt 2000) { $sClean = $sClean.Substring(0, 2000) + '...' }
+    $mergedKw = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($kw in $Keywords) {
+      if ($kw -and $kw.Trim().Length -ge 2) { [void]$mergedKw.Add($kw.Trim().ToLowerInvariant()) }
+    }
+    foreach ($ak in (Extract-BrainKeywords -Text ($tClean + ' ' + $sClean.Substring(0, [Math]::Min(320, $sClean.Length))))) {
+      [void]$mergedKw.Add($ak)
+    }
     $script:KairoBrain.facts[$k] = @{
       topic    = $tClean
-      keywords = $kwList
+      keywords = @($mergedKw | Select-Object -First 24)
       summary  = $sClean
       learned  = (Get-Date).ToString('yyyy-MM-dd HH:mm')
     }
-    if ($script:KairoBrain.facts.Count -gt 300) {
+    if ($script:KairoBrain.facts.Count -gt 350) {
       $firstKey = $script:KairoBrain.facts.Keys | Select-Object -First 1
       if ($firstKey) { $script:KairoBrain.facts.Remove($firstKey) }
     }
@@ -141,11 +172,14 @@ function Get-KairoBrainRecall {
   param([string]$Query)
   $out = New-Object System.Collections.Generic.List[string]
   if ($script:KairoBrain.notes -and $script:KairoBrain.notes.Count -gt 0) {
-    $recentNotes = $script:KairoBrain.notes | Select-Object -Last 8
-    $out.Add("Long-Term Learned Rules & Preferences:`n- " + ($recentNotes -join "`n- "))
+    $recentNotes = $script:KairoBrain.notes | Select-Object -Last 10
+    $out.Add("Long-Term Learned Rules & User Memory:`n- " + ($recentNotes -join "`n- "))
   }
+  $ql = ([string]$Query).ToLowerInvariant()
+  $qTokens = Extract-BrainKeywords -Text $Query
+  $wantsNewsOrMarket = ($Query -match '(?i)(news|world|today|gold|xau|buy|sell|price|fx|dollar|market|\u1796\u17D0\u178F\u17CC\u1798\u17B6\u1793|\u1796\u17B7\u1797\u1796\u179B\u17C4\u1780|\u1798\u17B6\u179F|\u1790\u17D2\u1784\u17C3\u1793\u17C1\u17C7)')
+
   if ($Query -and $script:KairoBrain.facts -and $script:KairoBrain.facts.Count -gt 0) {
-    $ql = $Query.ToLowerInvariant()
     $scored = New-Object System.Collections.Generic.List[object]
     foreach ($kv in $script:KairoBrain.facts.GetEnumerator()) {
       $k = [string]$kv.Key
@@ -153,21 +187,189 @@ function Get-KairoBrainRecall {
       $sum = if ($v -is [hashtable] -or ($v -and $v.PSObject.Properties['summary'])) { [string]$v.summary } else { [string]$v }
       $kws = if ($v -is [hashtable] -and $v.ContainsKey('keywords')) { @($v.keywords) } elseif ($v -and $v.PSObject.Properties['keywords']) { @($v.keywords) } else { @() }
       $score = 0
-      if ($k.Length -ge 3 -and ($ql.Contains($k) -or $k.Contains($ql))) { $score += 5 }
+      if ($k.Length -ge 3 -and ($ql.Contains($k) -or $k.Contains($ql))) { $score += 8 }
       foreach ($kw in $kws) {
         $kwStr = [string]$kw
-        if ($kwStr.Length -ge 2 -and $ql.Contains($kwStr)) { $score += 3 }
+        if ($kwStr.Length -ge 2 -and $ql.Contains($kwStr)) { $score += 4 }
       }
+      $sumLow = $sum.ToLowerInvariant()
+      foreach ($qt in $qTokens) {
+        if ($sumLow.Contains($qt)) { $score += 2 }
+      }
+      if ($wantsNewsOrMarket -and $k.StartsWith('daily world digest')) { $score += 7 }
       if ($score -gt 0 -and $sum) {
         $scored.Add([PSCustomObject]@{ Key = $k; Sum = $sum; Score = $score })
       }
     }
-    foreach ($hit in ($scored | Sort-Object -Property Score -Descending | Select-Object -First 3)) {
+    foreach ($hit in ($scored | Sort-Object -Property Score -Descending | Select-Object -First 4)) {
       $sTxt = $hit.Sum
-      $out.Add("Gemini-Taught Knowledge [$($hit.Key)]: $($sTxt.Substring(0, [Math]::Min(850, $sTxt.Length)))")
+      $out.Add("Brain Memory [$($hit.Key)]: $($sTxt.Substring(0, [Math]::Min(900, $sTxt.Length)))")
+    }
+  }
+  if ($wantsNewsOrMarket -and $script:KairoBrain.journal -and $script:KairoBrain.journal.Count -gt 0) {
+    $closed = @($script:KairoBrain.journal | Where-Object { $_.status -and $_.status -ne 'OPEN' } | Select-Object -Last 3)
+    if ($closed.Count -gt 0) {
+      $jLines = $closed | ForEach-Object { "- $($_.time): $($_.action) Entry `$$($_.entryLow)-`$$($_.entryHigh) -> $($_.status) ($($_.lesson))" }
+      $out.Add("Recent XAU/USD Self-Review Lessons:`n" + ($jLines -join "`n"))
     }
   }
   return ($out -join "`n`n")
+}
+
+function Start-KairoAutoDigestJob {
+  if ($script:AutoDigestHandle) { return }
+  $keysFile = Join-Path $RootDir 'kairo_keys.json'
+  $gemKey = ''
+  $gemModels = @('gemini-flash-lite-latest', 'gemini-flash-latest')
+  if (Test-Path -LiteralPath $keysFile) {
+    try {
+      $kc = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
+      if ($kc.gemini_key) { $gemKey = [string]$kc.gemini_key }
+      if ($kc.gemini_models) { $gemModels = @($kc.gemini_models) }
+    } catch {}
+  }
+  $ps = [powershell]::Create()
+  [void]$ps.AddScript({
+    param($gKey, $gModels)
+    $fxMap = @{}
+    $headlines = New-Object System.Collections.Generic.List[string]
+    $calNotes = New-Object System.Collections.Generic.List[string]
+    try {
+      $fx = Invoke-RestMethod -Uri 'https://open.er-api.com/v6/latest/USD' -TimeoutSec 4 -ErrorAction Stop
+      if ($fx -and $fx.rates) {
+        foreach ($c in @('KHR','THB','CNY','EUR','JPY','GBP')) {
+          if ($fx.rates.$c) { $fxMap[$c] = [Math]::Round([double]$fx.rates.$c, 3) }
+        }
+      }
+    } catch {}
+    foreach ($rssUrl in @(
+      'https://feeds.bbci.co.uk/news/world/rss.xml',
+      'https://news.google.com/rss/search?q=gold+price+OR+federal+reserve+OR+world+economy+when:2d&hl=en-US&gl=US&ceid=US:en'
+    )) {
+      try {
+        [xml]$doc = (Invoke-WebRequest -Uri $rssUrl -TimeoutSec 5 -UseBasicParsing -ErrorAction Stop).Content
+        $cnt = 0
+        foreach ($n in $doc.SelectNodes('//item')) {
+          $tn = $n.SelectSingleNode('title')
+          if ($tn -and $tn.InnerText) {
+            $headlines.Add($tn.InnerText.Trim())
+            $cnt++; if ($cnt -ge 5) { break }
+          }
+        }
+      } catch {}
+    }
+    try {
+      $ff = Invoke-RestMethod -Uri 'https://nfs.faireconomy.media/ff_calendar_thisweek.json' -TimeoutSec 4 -ErrorAction Stop
+      foreach ($ev in $ff) {
+        if ($ev.country -eq 'USD' -and $ev.impact -eq 'High') {
+          $calNotes.Add("$($ev.title) ($($ev.date))")
+          if ($calNotes.Count -ge 4) { break }
+        }
+      }
+    } catch {}
+    $rawBrief = "FX: " + (($fxMap.GetEnumerator() | ForEach-Object { "USD/$($_.Key)=$($_.Value)" }) -join ', ') + "`nHeadlines:`n- " + ($headlines -join "`n- ") + "`nUSD Calendar: " + ($calNotes -join '; ')
+    $distilled = $rawBrief
+    if ($gKey -and $headlines.Count -gt 0) {
+      $payload = @{
+        systemInstruction = @{ parts = @(@{ text = 'Distill a crisp, factual Daily World & Market Intelligence Briefing (max 160 words) covering global breaking events, macro/Fed/Gold drivers, and FX rates. Zero fluff.' }) }
+        contents = @(@{ role = 'user'; parts = @(@{ text = $rawBrief }) })
+        generationConfig = @{ temperature = 0.3; maxOutputTokens = 450 }
+      }
+      $bytes = [System.Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
+      foreach ($gm in $gModels) {
+        try {
+          $r = Invoke-RestMethod -Uri "https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent" -Method POST -Headers @{ 'x-goog-api-key' = $gKey } -Body $bytes -ContentType 'application/json; charset=utf-8' -TimeoutSec 18 -ErrorAction Stop
+          $txt = (($r.candidates[0].content.parts | ForEach-Object { $_.text }) -join '').Trim()
+          if ($txt) { $distilled = $txt; break }
+        } catch {}
+      }
+    }
+    return @{ ok = ($headlines.Count -gt 0 -or $fxMap.Count -gt 0); fx = $fxMap; headlines = $headlines; summary = $distilled }
+  }).AddArgument($gemKey).AddArgument($gemModels)
+  $script:AutoDigestPs = $ps
+  $script:AutoDigestHandle = $ps.BeginInvoke()
+  $script:LastAutoDigestUtc = [DateTime]::UtcNow
+}
+
+function Start-KairoAutoNoteJob {
+  param([string]$UserText)
+  if ([string]::IsNullOrWhiteSpace($UserText) -or $UserText.Length -lt 10 -or $script:AutoNoteJobs.Count -ge 3) { return }
+  $keysFile = Join-Path $RootDir 'kairo_keys.json'
+  if (-not (Test-Path -LiteralPath $keysFile)) { return }
+  try {
+    $kc = Get-Content -Raw -Encoding UTF8 $keysFile | ConvertFrom-Json
+    if (-not $kc.gemini_key) { return }
+    $ps = [powershell]::Create()
+    [void]$ps.AddScript({
+      param($gKey, $uTxt)
+      $sys = 'Look at the user message carefully. Extract ONLY a genuinely lasting user preference, name, personal fact, risk rule, goal, or correction (for example: "Preference: prefers short answers" or "User Fact: capital is $500"). If the message is just a general question or casual greeting with zero personal preference/correction/lasting rule, reply strictly with NONE.'
+      $payload = @{
+        systemInstruction = @{ parts = @(@{ text = $sys }) }
+        contents = @(@{ role = 'user'; parts = @(@{ text = $uTxt }) })
+        generationConfig = @{ temperature = 0.1; maxOutputTokens = 80 }
+      }
+      $bytes = [System.Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
+      try {
+        $r = Invoke-RestMethod -Uri 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent' -Method POST -Headers @{ 'x-goog-api-key' = $gKey } -Body $bytes -ContentType 'application/json; charset=utf-8' -TimeoutSec 12 -ErrorAction Stop
+        return (($r.candidates[0].content.parts | ForEach-Object { $_.text }) -join '').Trim()
+      } catch { return '' }
+    }).AddArgument([string]$kc.gemini_key).AddArgument($UserText)
+    $h = $ps.BeginInvoke()
+    $script:AutoNoteJobs.Add([PSCustomObject]@{ Ps = $ps; Handle = $h })
+  } catch {}
+}
+
+function Poll-KairoAsyncWorkers {
+  if ($script:AutoDigestHandle -and $script:AutoDigestHandle.IsCompleted) {
+    try {
+      $res = $script:AutoDigestPs.EndInvoke($script:AutoDigestHandle)
+      if ($res -and $res.Count -gt 0) {
+        $d = $res[0]
+        if ($d -and $d.ok -and $d.summary) {
+          $dayKey = (Get-Date).ToString('yyyy-MM-dd')
+          $bkkNow = (Get-Date).ToString('yyyy-MM-dd HH:mm') + ' GMT+7'
+          Learn-KairoTopic -Topic "Daily World Digest $dayKey" -Summary ([string]$d.summary) -Kind 'fact' -Keywords @('world','news','daily','digest','gold','xau','fed','fx','today','economy','khr','usd')
+          $script:KairoBrain.autoDigestAt = $bkkNow
+          if ($d.fx -or $d.headlines) {
+            $script:KairoBrain.world = @{ updatedAt = $bkkNow; fx = $d.fx; headlines = $d.headlines }
+          }
+          Save-KairoBrain
+          Write-Host "  [Auto-Learner] Updated Daily World Digest ($bkkNow)" -ForegroundColor Cyan
+        }
+      }
+    } catch {} finally {
+      try { $script:AutoDigestPs.Dispose() } catch {}
+      $script:AutoDigestPs = $null
+      $script:AutoDigestHandle = $null
+    }
+  } elseif (-not $script:AutoDigestHandle) {
+    $elapsedMin = ([DateTime]::UtcNow - $script:LastAutoDigestUtc).TotalMinutes
+    if ($script:LastAutoDigestUtc -eq [DateTime]::MinValue) {
+      # Kick off initial world digest 12s after startup
+      $script:LastAutoDigestUtc = [DateTime]::UtcNow.AddMinutes(-29.8)
+    } elseif ($elapsedMin -ge 30) {
+      Start-KairoAutoDigestJob
+    }
+  }
+
+  for ($i = $script:AutoNoteJobs.Count - 1; $i -ge 0; $i--) {
+    $job = $script:AutoNoteJobs[$i]
+    if ($job.Handle.IsCompleted) {
+      try {
+        $out = $job.Ps.EndInvoke($job.Handle)
+        if ($out -and $out.Count -gt 0) {
+          $noteTxt = ([string]$out[0]).Trim()
+          if ($noteTxt -and ($noteTxt -notmatch '^(?i)none\b') -and $noteTxt.Length -ge 8 -and $noteTxt.Length -le 220) {
+            Learn-KairoTopic -Topic 'Auto-Learned' -Summary $noteTxt -Kind 'note'
+            Write-Host "  [Auto-Memory] Saved note: $noteTxt" -ForegroundColor DarkCyan
+          }
+        }
+      } catch {} finally {
+        try { $job.Ps.Dispose() } catch {}
+        $script:AutoNoteJobs.RemoveAt($i)
+      }
+    }
+  }
 }
 
 function Invoke-GeminiTeacherPrompt {
@@ -340,12 +542,21 @@ Write-Host "  Real Human Voices Ready (1.0x): Sreymom, Piseth, Xiaoxiao, Yunjian
 Write-Host "  Press Ctrl+C or close this window to stop." -ForegroundColor Gray
 Write-Host ""
 
+$ctxTask = $null
 try {
   while ($listener.IsListening) {
     $ctx = $null
     try {
-      $ctx = $listener.GetContext()
+      if (-not $ctxTask) { $ctxTask = $listener.GetContextAsync() }
+      if (-not $ctxTask.Wait(800)) {
+        Poll-KairoAsyncWorkers
+        continue
+      }
+      $ctx = $ctxTask.GetAwaiter().GetResult()
+      $ctxTask = $null
+      Poll-KairoAsyncWorkers
     } catch {
+      $ctxTask = $null
       if (-not $listener.IsListening) { break }
       Start-Sleep -Milliseconds 100
       continue
@@ -355,7 +566,7 @@ try {
     $res = $ctx.Response
 
     $res.Headers.Add('Access-Control-Allow-Origin', '*')
-    $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
     $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
     $res.Headers.Add('Cache-Control', 'no-cache, no-store, must-revalidate')
 
@@ -379,11 +590,14 @@ try {
         }
         $hp = (@{
           ok           = $true
-          engine       = 'kairo-omni-ai-v6'
+          engine       = 'kairo-omni-ai-v7'
           gemini       = $hasGemini
           selfLearning = $true
+          autoLearner  = $true
+          autoDigestAt = $script:KairoBrain.autoDigestAt
           brainFacts   = $script:KairoBrain.facts.Count
           brainNotes   = $script:KairoBrain.notes.Count
+          journalCount = $script:KairoBrain.journal.Count
           learnCount   = $script:KairoBrain.learnCount
         } | ConvertTo-Json -Compress)
         $payload = [System.Text.Encoding]::UTF8.GetBytes($hp)
@@ -398,22 +612,108 @@ try {
         if ($req.HttpMethod -eq 'POST' -and $req.HasEntityBody) {
           $lsr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
           try { $lBody = $lsr.ReadToEnd() | ConvertFrom-Json } finally { $lsr.Dispose() }
-          $topic = if ($lBody.topic) { [string]$lBody.topic } else { 'User Memory' }
-          $summary = if ($lBody.summary) { [string]$lBody.summary } else { '' }
-          $kind = if ($lBody.kind) { [string]$lBody.kind } else { 'note' }
-          if ($summary) { Learn-KairoTopic -Topic $topic -Summary $summary -Kind $kind -Keywords $(if ($lBody.keywords) { @($lBody.keywords) } else { @() }) }
+          $act = if ($lBody.action) { [string]$lBody.action } else { '' }
+          if ($act -eq 'world_digest') {
+            $script:LastAutoDigestUtc = [DateTime]::UtcNow.AddMinutes(-31)
+            Start-KairoAutoDigestJob
+          } elseif ($act -eq 'delete_note' -and $null -ne $lBody.idx) {
+            $idx = [int]$lBody.idx
+            $arr = @($script:KairoBrain.notes)
+            if ($idx -ge 0 -and $idx -lt $arr.Count) {
+              $nl = New-Object System.Collections.Generic.List[string]
+              for ($ni = 0; $ni -lt $arr.Count; $ni++) { if ($ni -ne $idx) { $nl.Add([string]$arr[$ni]) } }
+              $script:KairoBrain.notes = @($nl.ToArray())
+              Save-KairoBrain
+            }
+          } elseif ($lBody.mode -eq 'auto' -and $lBody.userText) {
+            Start-KairoAutoNoteJob -UserText ([string]$lBody.userText)
+          } else {
+            $topic = if ($lBody.topic) { [string]$lBody.topic } else { 'Direct' }
+            $summary = if ($lBody.summary) { [string]$lBody.summary } else { '' }
+            $kind = if ($lBody.kind) { [string]$lBody.kind } else { 'note' }
+            if ($summary) { Learn-KairoTopic -Topic $topic -Summary $summary -Kind $kind -Keywords $(if ($lBody.keywords) { @($lBody.keywords) } else { @() }) }
+          }
+        }
+        $factItems = New-Object System.Collections.Generic.List[object]
+        foreach ($kv in $script:KairoBrain.facts.GetEnumerator()) {
+          $fv = $kv.Value
+          $fSum = if ($fv -is [hashtable] -or ($fv -and $fv.PSObject.Properties['summary'])) { [string]$fv.summary } else { [string]$fv }
+          $fTopic = if ($fv -is [hashtable] -or ($fv -and $fv.PSObject.Properties['topic'])) { [string]$fv.topic } else { [string]$kv.Key }
+          $fDate = if ($fv -is [hashtable] -or ($fv -and $fv.PSObject.Properties['learned'])) { [string]$fv.learned } else { '' }
+          $factItems.Add(@{ topic = $fTopic; learned = $fDate; preview = $fSum.Substring(0, [Math]::Min(140, $fSum.Length)) })
         }
         $lOut = (@{
-          ok         = $true
-          learnCount = $script:KairoBrain.learnCount
-          facts      = $script:KairoBrain.facts.Count
-          notes      = $script:KairoBrain.notes
-          updatedAt  = $script:KairoBrain.updatedAt
-        } | ConvertTo-Json -Depth 4 -Compress)
+          ok           = $true
+          learnCount   = $script:KairoBrain.learnCount
+          facts        = $script:KairoBrain.facts.Count
+          notes        = $script:KairoBrain.notes
+          factsList    = ($factItems | Select-Object -Last 20)
+          journalCount = $script:KairoBrain.journal.Count
+          autoDigestAt = $script:KairoBrain.autoDigestAt
+          updatedAt    = $script:KairoBrain.updatedAt
+        } | ConvertTo-Json -Depth 5 -Compress)
         $lBytes = [System.Text.Encoding]::UTF8.GetBytes($lOut)
         $res.ContentType = 'application/json; charset=utf-8'
         $res.ContentLength64 = $lBytes.Length
         $res.OutputStream.Write($lBytes, 0, $lBytes.Length)
+        $res.Close()
+        continue
+      }
+
+      if ($path -eq '/api/journal') {
+        if ($req.HttpMethod -eq 'POST' -and $req.HasEntityBody) {
+          $jsr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
+          try { $jBody = $jsr.ReadToEnd() | ConvertFrom-Json } finally { $jsr.Dispose() }
+          $spot = if ($jBody.spot) { [double]$jBody.spot } else { 0 }
+          $jList = New-Object System.Collections.Generic.List[object]
+          foreach ($item in $script:KairoBrain.journal) { $jList.Add($item) }
+
+          # Evaluate past OPEN signals against live Spot price
+          if ($spot -gt 1000) {
+            foreach ($entry in $jList) {
+              if ($entry.status -eq 'OPEN') {
+                $isBuy = ($entry.action -eq 'BUY')
+                $tp1 = [double]$entry.tp1; $sl = [double]$entry.sl
+                if (($isBuy -and $spot -ge $tp1) -or (-not $isBuy -and $spot -le $tp1)) {
+                  $entry.status = 'WIN'
+                  $entry.lesson = "$($entry.action) hit TP1 `$$tp1 at Spot `$$spot (Conf $($entry.conf)%)"
+                  Learn-KairoTopic -Topic 'Trading Lesson' -Summary $entry.lesson -Kind 'note'
+                } elseif (($isBuy -and $spot -le $sl) -or (-not $isBuy -and $spot -ge $sl)) {
+                  $entry.status = 'LOSS'
+                  $entry.lesson = "$($entry.action) hit SL `$$sl at Spot `$$spot (watch volatility)"
+                  Learn-KairoTopic -Topic 'Trading Lesson' -Summary $entry.lesson -Kind 'note'
+                }
+              }
+            }
+          }
+
+          if ($jBody.signal -and $jBody.signal.action) {
+            $sig = $jBody.signal
+            $lastOpen = $jList | Select-Object -Last 1
+            $sameRecent = ($lastOpen -and $lastOpen.status -eq 'OPEN' -and $lastOpen.action -eq [string]$sig.action -and [Math]::Abs([double]$lastOpen.entryLow - [double]$sig.entryLow) -lt 2.0)
+            if (-not $sameRecent) {
+              $jList.Add(@{
+                time      = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+                action    = [string]$sig.action
+                entryLow  = [double]$sig.entryLow
+                entryHigh = [double]$sig.entryHigh
+                sl        = [double]$sig.sl
+                tp1       = [double]$sig.tp1
+                conf      = [int]$sig.confidence
+                status    = 'OPEN'
+                lesson    = ''
+              })
+              while ($jList.Count -gt 30) { $jList.RemoveAt(0) }
+            }
+          }
+          $script:KairoBrain.journal = @($jList.ToArray())
+          Save-KairoBrain
+        }
+        $jOut = (@{ ok = $true; journal = $script:KairoBrain.journal } | ConvertTo-Json -Depth 5 -Compress)
+        $jBytes = [System.Text.Encoding]::UTF8.GetBytes($jOut)
+        $res.ContentType = 'application/json; charset=utf-8'
+        $res.ContentLength64 = $jBytes.Length
+        $res.OutputStream.Write($jBytes, 0, $jBytes.Length)
         $res.Close()
         continue
       }
@@ -640,17 +940,20 @@ try {
             $variants.Add($Matches[1].Trim())
           }
 
-          $hasAscii = ($cleanQ -match '[A-Za-z]{2,}')
+          $reqLang = if ($q.ContainsKey('lang') -and $q['lang'] -match '^[a-z]{2}$') { $q['lang'] } else { '' }
+          $hasAscii = ($cleanQ -match '^[A-Za-z0-9\s\.\,\-\:\/]+$')
           $hasKhmer = ($cleanQ -match '[\u1780-\u17FF]')
           $hasChinese = ($cleanQ -match '[\u4E00-\u9FFF]')
-          $wikiLangs = if ($hasAscii) { @('en') } elseif ($hasKhmer) { @('km', 'en') } elseif ($hasChinese) { @('zh', 'en') } else { @('en') }
-          $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/5.0 (https://localhost)' }
+          $hasJa = ($cleanQ -match '[\u3040-\u30FF]')
+          $hasKo = ($cleanQ -match '[\uAC00-\uD7AF]')
+          $wikiLangs = if ($hasJa) { @('ja', 'en') } elseif ($hasKo) { @('ko', 'en') } elseif ($hasKhmer) { @('km', 'en') } elseif ($hasChinese) { @('zh', 'en') } elseif ($reqLang -and $reqLang -ne 'en' -and -not $hasAscii) { @($reqLang, 'en') } else { @('en') }
+          $wHeaders = @{ 'User-Agent' = 'KAIRO-AI/7.0 (https://localhost)' }
           $enBridgeTitles = New-Object System.Collections.Generic.List[string]
 
           foreach ($vQuery in $variants) {
             foreach ($wl in $wikiLangs) {
               try {
-                $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($vQuery) + "&gsrlimit=2&prop=extracts|langlinks&exchars=1500&explaintext=1&lllang=en&format=json"
+                $wUrl = "https://${wl}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($vQuery) + "&gsrlimit=2&prop=extracts|langlinks&exchars=1800&explaintext=1&lllang=en&format=json"
                 $wRes = Invoke-RestMethod -Uri $wUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
                 if ($wRes.query -and $wRes.query.pages) {
                   foreach ($prop in $wRes.query.pages.PSObject.Properties) {
@@ -659,7 +962,7 @@ try {
                     if ($ext -and $ext.Trim().Length -gt 40) {
                       $t = [string]$pg.title
                       $trimExt = $ext.Trim()
-                      if ($trimExt.Length -gt 1100) { $trimExt = $trimExt.Substring(0, 1100) + '...' }
+                      if ($trimExt.Length -gt 1200) { $trimExt = $trimExt.Substring(0, 1200) + '...' }
                       $snippets.Add("[${wl}.wiki: $t] $trimExt")
                     }
                     if ($wl -ne 'en' -and $pg.langlinks) {
@@ -674,6 +977,33 @@ try {
               } catch {}
             }
             if ($snippets.Count -ge 2 -or $enBridgeTitles.Count -gt 0) { break }
+          }
+
+          # AI Query Planner: if local search missed, ask Gemini to rewrite topic into 2 crisp English Wikipedia/Search queries
+          if ($snippets.Count -eq 0 -and $enBridgeTitles.Count -eq 0 -and $cleanQ.Length -ge 4) {
+            $aiPlan = Invoke-GeminiTeacherPrompt -SystemText 'Convert the user question/topic into 1-2 short canonical English Wikipedia article titles or search queries separated by |. Output ONLY the keywords.' -UserText $query
+            if ($aiPlan) {
+              foreach ($subQ in ($aiPlan -split '\|' | Select-Object -First 2)) {
+                $sq = $subQ.Trim()
+                if ($sq.Length -ge 2) {
+                  try {
+                    $pUrl = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + [System.Uri]::EscapeDataString($sq) + "&gsrlimit=1&prop=extracts&exchars=1600&explaintext=1&format=json"
+                    $pRes = Invoke-RestMethod -Uri $pUrl -Headers $wHeaders -TimeoutSec 3 -ErrorAction Stop
+                    if ($pRes.query -and $pRes.query.pages) {
+                      foreach ($prop in $pRes.query.pages.PSObject.Properties) {
+                        $pg = $prop.Value
+                        $ext = [string]$pg.extract
+                        if ($ext -and $ext.Trim().Length -gt 40) {
+                          $trimExt = $ext.Trim()
+                          if ($trimExt.Length -gt 1200) { $trimExt = $trimExt.Substring(0, 1200) + '...' }
+                          $snippets.Add("[en.wiki: $($pg.title)] $trimExt")
+                        }
+                      }
+                    }
+                  } catch {}
+                }
+              }
+            }
           }
 
           # Bridge localized Wikipedia subjects into full peer-reviewed English Wikipedia knowledge
@@ -956,6 +1286,7 @@ try {
     }
   }
 } finally {
+  if ($script:AutoDigestPs) { try { $script:AutoDigestPs.Dispose() } catch {} }
   $listener.Stop()
   $listener.Close()
 }
