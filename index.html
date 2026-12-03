@@ -3748,7 +3748,6 @@
           </div>
         </div>
         <div class="kairo-bot-controls">
-          <button type="button" class="kairo-bot-icon-btn" id="kairoBrainBtn" onclick="openKairoBrainVault()" title="Brain Vault / Self-Learning Memory" aria-label="Brain Vault">🧠</button>
           <button type="button" class="kairo-bot-icon-btn" id="kairoBotExpandBtn" onclick="toggleKairoBotExpand()" title="Expand / Full View" aria-label="Expand Chat">
             <svg id="kairoExpandIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -3845,11 +3844,11 @@
         </div>
       </div>
 
-      <!-- KAIRO Self-Learning Brain Vault Overlay -->
+      <!-- KAIRO Self-Learning Brain Vault Overlay (Open via /memory or /brain) -->
       <div class="kairo-brain-overlay" id="kairoBrainOverlay">
         <div class="kairo-brain-top">
-          <h4>🧠 KAIRO Brain Vault</h4>
-          <button type="button" class="kairo-meet-close" onclick="closeKairoBrainVault()" aria-label="Close Brain Vault">
+          <h4>KAIRO Memory Vault</h4>
+          <button type="button" class="kairo-meet-close" onclick="closeKairoBrainVault()" aria-label="Close Memory Vault">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -3860,10 +3859,10 @@
         </div>
         <div class="kairo-brain-meta-bar">
           <span id="kbDigestBadge">Auto-Learner: Ready</span>
-          <button type="button" class="kairo-brain-sync-btn" id="kbLearnWorldBtn" onclick="triggerWorldSelfLearnNow()">🔄 Learn World Now</button>
+          <button type="button" class="kairo-brain-sync-btn" id="kbLearnWorldBtn" onclick="triggerWorldSelfLearnNow()">Sync World</button>
         </div>
         <form class="kairo-brain-teach" onsubmit="teachKairoDirect(); return false;">
-          <input type="text" id="kairoBrainTeachInput" autocomplete="off" placeholder="បង្រៀន KAIRO ឬកត់ចំណាំ (e.g. I trade London 1% risk)..." />
+          <input type="text" id="kairoBrainTeachInput" autocomplete="off" placeholder="បង្រៀន KAIRO ឬកត់ចំណាំ..." />
           <button type="submit">Save</button>
         </form>
         <div class="kairo-brain-scroll" id="kairoBrainList"></div>
@@ -9074,9 +9073,9 @@
 
         const parts = [];
         const notes = Array.isArray(data.notes) ? data.notes : [];
-        parts.push(`<div class="kairo-brain-section-lbl">📌 Personal & Auto-Learned Notes (${notes.length})</div>`);
+        parts.push(`<div class="kairo-brain-section-lbl">Personal & Auto-Learned Notes (${notes.length})</div>`);
         if (!notes.length) {
-          parts.push(`<div class="kairo-brain-card"><div class="kairo-brain-card-body" style="color:#94A3B8;">No notes yet. Chat naturally or teach KAIRO above.</div></div>`);
+          parts.push(`<div class="kairo-brain-card"><div class="kairo-brain-card-body" style="color:#94A3B8;">No notes yet. Chat naturally or save a note above.</div></div>`);
         } else {
           for (let i = notes.length - 1; i >= 0; i--) {
             parts.push(
@@ -9089,14 +9088,14 @@
         }
 
         if (_kairoJournalCache.length) {
-          parts.push(`<div class="kairo-brain-section-lbl">📈 XAU/USD Signal Journal (${_kairoJournalCache.length})</div>`);
+          parts.push(`<div class="kairo-brain-section-lbl">XAU/USD Signal Journal (${_kairoJournalCache.length})</div>`);
           _kairoJournalCache.slice(-6).reverse().forEach(j => {
             const stColor = j.status === 'WIN' ? '#34D399' : (j.status === 'LOSS' ? '#F87171' : '#FBBF24');
             parts.push(
               `<div class="kairo-brain-card"><div class="kairo-brain-card-body">` +
               `<div class="kairo-brain-card-title">${escapeBrainHtml(j.action)} • <span style="color:${stColor};">${escapeBrainHtml(j.status)}</span> (${escapeBrainHtml(j.conf)}%)</div>` +
               `Entry $${escapeBrainHtml(j.entryLow)}–$${escapeBrainHtml(j.entryHigh)} | SL $${escapeBrainHtml(j.sl)} | TP1 $${escapeBrainHtml(j.tp1)}` +
-              (j.lesson ? `<div style="color:#CBD5E1;margin-top:3px;">💡 ${escapeBrainHtml(j.lesson)}</div>` : '') +
+              (j.lesson ? `<div style="color:#CBD5E1;margin-top:3px;">${escapeBrainHtml(j.lesson)}</div>` : '') +
               `<div class="kairo-brain-card-time">${escapeBrainHtml(j.time)}</div>` +
               `</div></div>`
             );
@@ -9104,7 +9103,7 @@
         }
 
         const factsList = Array.isArray(data.factsList) ? data.factsList : [];
-        parts.push(`<div class="kairo-brain-section-lbl">🌍 Self-Learned World & Topic Vault (${factsList.length})</div>`);
+        parts.push(`<div class="kairo-brain-section-lbl">World & Topic Knowledge (${factsList.length})</div>`);
         factsList.slice().reverse().forEach(f => {
           parts.push(
             `<div class="kairo-brain-card"><div class="kairo-brain-card-body">` +
@@ -9138,9 +9137,9 @@
 
     async function triggerWorldSelfLearnNow() {
       const btn = document.getElementById('kbLearnWorldBtn');
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Learning...'; }
+      if (btn) { btn.disabled = true; btn.textContent = 'Syncing...'; }
       await postKairoLearnAction({ action: 'world_digest' });
-      if (btn) { btn.disabled = false; btn.textContent = '🔄 Learn World Now'; }
+      if (btn) { btn.disabled = false; btn.textContent = 'Sync World'; }
       refreshKairoBrainVault();
     }
 
@@ -9572,6 +9571,11 @@
       if (!inp || kairoIsGenerating) return;
       const text = inp.value.trim();
       if (!text) return;
+      if (/^\/(?:memory|brain|vault)$/i.test(text)) {
+        inp.value = '';
+        openKairoBrainVault();
+        return;
+      }
       inp.value = '';
       handleKairoConversation(text);
     }
