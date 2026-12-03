@@ -1,0 +1,10 @@
+kairo_keys.json
+kairo_brain.json
+kairo_server.ps1
+Start-KAIRO.bat
+Stop-KAIRO.bat
+Start-KAIRO-Silent.vbs
+.env
+.env.local
+.env.*.local
+.git

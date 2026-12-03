@@ -1,2 +1,7 @@
 kairo_keys.json
 kairo_brain.json
+node_modules/
+.vercel/
+.env
+.env.local
+.env.*.local

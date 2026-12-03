@@ -1,0 +1,13 @@
+{
+  "name": "kairo-xauusd-ai",
+  "version": "7.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.1",
+    "ws": "^8.23.1"
+  }
+}
