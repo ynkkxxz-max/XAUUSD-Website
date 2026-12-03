@@ -10,12 +10,12 @@ $VoiceMap = @{
   'km_sreymom'  = @{ Voice = 'km-KH-SreymomNeural';            Lang = 'km-KH' }
   'km_piseth'   = @{ Voice = 'km-KH-PisethNeural';             Lang = 'km-KH' }
   'km_sokha'    = @{ Voice = 'km-KH-PisethNeural';             Lang = 'km-KH' }
-  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';           Lang = 'zh-CN' }
+  'zh_xiaoxiao' = @{ Voice = 'zh-CN-XiaoxiaoNeural';           Alt = 'zh-CN-XiaoyiNeural';  Lang = 'zh-CN' }
   'zh_yunxi'    = @{ Voice = 'zh-CN-YunjianNeural';            Lang = 'zh-CN' }
   'zh_yunjian'  = @{ Voice = 'zh-CN-YunjianNeural';            Lang = 'zh-CN' }
-  'en_bubble'   = @{ Voice = 'en-US-AvaMultilingualNeural';    Lang = 'en-US' }
-  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural'; Lang = 'en-US' }
-  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural';  Lang = 'en-US' }
+  'en_bubble'   = @{ Voice = 'en-US-JennyNeural';              Alt = 'en-US-AriaNeural';    Lang = 'en-US' }
+  'en_andrew'   = @{ Voice = 'en-US-AndrewMultilingualNeural'; Alt = 'en-US-AndrewNeural';  Lang = 'en-US' }
+  'en_ember'    = @{ Voice = 'en-US-BrianMultilingualNeural';  Alt = 'en-US-GuyNeural';     Lang = 'en-US' }
   'ja_f'        = @{ Voice = 'ja-JP-NanamiNeural';             Lang = 'ja-JP' }
   'ja_m'        = @{ Voice = 'ja-JP-KeitaNeural';              Lang = 'ja-JP' }
   'ko_f'        = @{ Voice = 'ko-KR-SunHiNeural';              Lang = 'ko-KR' }
@@ -282,8 +282,9 @@ function Invoke-KairoNeuralTts {
   }
 
   for ($attempt = 1; $attempt -le 3; $attempt++) {
+    $tryInfo = if ($attempt -ge 2 -and $info.Alt) { @{ Voice = $info.Alt; Lang = $info.Lang } } else { $info }
     try {
-      $mp3 = Invoke-EdgeTtsOnce -CleanText $cleanText -Info $info
+      $mp3 = Invoke-EdgeTtsOnce -CleanText $cleanText -Info $tryInfo
       if ($mp3 -and $mp3.Length -gt 128) {
         if ($TtsCache.Count -gt 120) { $TtsCache.Clear() }
         $TtsCache[$cacheKey] = $mp3

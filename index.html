@@ -2550,6 +2550,35 @@
       box-shadow: 0 0 60px rgba(96, 165, 250, 0.85), 0 0 0 14px rgba(96, 165, 250, 0.16);
     }
 
+    .kairo-gender-pill {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .kairo-gender-opt {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .kairo-gender-opt.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #E0F2FE;
+      box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+    }
+
     .kairo-start-voice-btn {
       width: 100%;
       padding: 12px 16px;
@@ -3562,13 +3591,17 @@
         </div>
 
         <div id="kairoMeetSetupFooter">
+          <div class="kairo-gender-pill" id="kairoVoiceGenderSwitch">
+            <button type="button" class="kairo-gender-opt" id="kairoGenderFemaleBtn" onclick="setKairoVoiceGender('female')">♀ Female</button>
+            <button type="button" class="kairo-gender-opt" id="kairoGenderMaleBtn" onclick="setKairoVoiceGender('male')">♂ Male</button>
+          </div>
           <button type="button" class="kairo-start-voice-btn" id="kairoStartVoiceBtn" onclick="startKairoLiveVoice()">Start Voice</button>
           <div class="kairo-meet-note" id="kairoMeetNote">និយាយបានទាំង ២១ ភាសា — ចុច Start Voice ដើម្បីនិយាយភ្លាម</div>
         </div>
 
         <div class="kairo-meet-call-body">
           <div class="kairo-call-status">
-            <span class="kairo-call-badge" id="kairoCallBadge">ខ្មែរ • Sreymom</span>
+            <span class="kairo-call-badge" id="kairoCallBadge" onclick="toggleKairoVoiceGender()" title="Tap to switch Female / Male" style="cursor:pointer;">ខ្មែរ • Sreymom</span>
             <div class="kairo-call-transcript" id="kairoCallTranscript">Listening...</div>
           </div>
 
@@ -7233,7 +7266,7 @@
       zh_xiaoxiao: { lang: 'zh', gender: 'female', locale: 'zh-CN', badge: '中文 • Xiaoxiao Female', voiceHint: /xiaoxiao|xiaoyi|google.*普通话/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: '你好！我是晓晓，很高兴和你语音聊天。' },
       zh_yunxi: { lang: 'zh', gender: 'male', locale: 'zh-CN', badge: '中文 • Yunxi Male', voiceHint: /yunxi|yunjian|yunyang|yunxia/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: '你好！我是云希，随时为你分析黄金行情。' },
       zh_yunjian: { lang: 'zh', gender: 'male', locale: 'zh-CN', badge: '中文 • Yunjian Male', voiceHint: /yunjian|yunyang/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: '你好！我是云健，请问今天想聊什么？' },
-      en_bubble: { lang: 'en', gender: 'female', locale: 'en-US', badge: 'English • Bubble Female', voiceHint: /aria|jenny|ava|emma|google us english|google uk english female|samantha/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: "Hi there! I'm Bubble, ready whenever you are." },
+      en_bubble: { lang: 'en', gender: 'female', locale: 'en-US', badge: 'English • Bubble Female', voiceHint: /jenny|aria|emma|michelle|google us english|google uk english female|samantha|zira/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: "Hi there! I'm Bubble, ready whenever you are." },
       en_andrew: { lang: 'en', gender: 'male', locale: 'en-US', badge: 'English • Andrew Male', voiceHint: /andrew|guy|brian|steffan|christopher|google uk english male/i, maleSapiHint: /\b(mark|david|richard|george|daniel|ryan)\b/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: "Hey! I'm Andrew. Let's talk Gold or anything." },
       en_ember: { lang: 'en', gender: 'male', locale: 'en-US', badge: 'English • Ember Male', voiceHint: /guy|steffan|eric|davis|google uk english male/i, maleSapiHint: /\b(david|mark|george)\b/i, pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true, sample: "Hello! I'm Ember. Good to hear from you." },
       ja_f: { lang: 'ja', gender: 'female', locale: 'ja-JP', badge: 'Japanese • Female', pitch: 1.0, rate: 1.0, audioRate: 1.0, preservesPitch: true },
@@ -7731,7 +7764,8 @@
         }
         return null; // Use tuned deep Male Neural MP3 instead of misgendering with Female voice
       }
-      return neuralVoices[0] || null;
+      const nonMaleNeural = neuralVoices.filter(v => !/\b(david|mark|richard|george|daniel|ryan|andrew|guy|brian|piseth|yunxi|yunjian|keita|hamed|niwat|ahmet|marek|dmitry|alvaro|diego|christoph)\b/i.test(v.name));
+      return nonMaleNeural[0] || null;
     }
 
     function speakWithWebSpeech(text, persona, token) {
@@ -7887,9 +7921,38 @@
     }
 
     function refreshVoicePickerUI() {
-      document.querySelectorAll('.kairo-voice-item[data-voice-id]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-voice-id') === kairoSelectedVoiceId);
-      });
+      const cur = getActiveVoicePersona();
+      const fem = pickMatchingGenderFallback(cur.lang, 'female');
+      const mal = pickMatchingGenderFallback(cur.lang, 'male');
+      const fBtn = document.getElementById('kairoGenderFemaleBtn');
+      const mBtn = document.getElementById('kairoGenderMaleBtn');
+      const getShortName = (b) => {
+        const s = String(b || '').split('•')[1] || '';
+        return s.replace(/\b(Female|Male)\b/i, '').trim();
+      };
+      if (fBtn) {
+        const nm = getShortName(fem.badge);
+        fBtn.textContent = nm ? `♀ ${nm} • Female` : '♀ Female';
+        fBtn.classList.toggle('active', cur.gender !== 'male');
+      }
+      if (mBtn) {
+        const nm = getShortName(mal.badge);
+        mBtn.textContent = nm ? `♂ ${nm} • Male` : '♂ Male';
+        mBtn.classList.toggle('active', cur.gender === 'male');
+      }
+    }
+
+    function setKairoVoiceGender(gender) {
+      const cur = getActiveVoicePersona();
+      const picked = pickMatchingGenderFallback(cur.lang, gender === 'male' ? 'male' : 'female');
+      kairoSelectedVoiceId = picked.id;
+      localStorage.setItem('kairo_voice_persona', picked.id);
+      refreshVoicePickerUI();
+      const badge = document.getElementById('kairoCallBadge');
+      if (badge) badge.textContent = picked.badge;
+      if (!kairoMeetInCall && picked.sample) {
+        speakKairoVoice(picked.sample, picked.id);
+      }
     }
 
     function selectKairoVoice(voiceId) {
@@ -7921,12 +7984,8 @@
     function toggleKairoVoiceGender() {
       const cur = getActiveVoicePersona();
       const nextGender = cur.gender === 'male' ? 'female' : 'male';
-      const swapped = pickMatchingGenderFallback(cur.lang, nextGender);
-      kairoSelectedVoiceId = swapped.id;
-      localStorage.setItem('kairo_voice_persona', swapped.id);
-      const badge = document.getElementById('kairoCallBadge');
-      if (badge) badge.textContent = swapped.badge;
-      showToast(swapped.badge);
+      setKairoVoiceGender(nextGender);
+      showToast(getActiveVoicePersona().badge);
     }
 
     function backToMeetVoicePicker() {
