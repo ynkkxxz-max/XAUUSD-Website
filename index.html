@@ -364,98 +364,37 @@
 
     .home-split-hero {
       display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
       align-items: center;
-      gap: clamp(20px, 3vw, 48px);
+      gap: clamp(16px, 2.5vw, 40px);
       width: 100%;
+      min-height: clamp(430px, 56vh, 560px);
     }
 
     .home-hero-left {
-      max-width: 680px;
+      max-width: 660px;
       padding-top: 8px;
       padding-left: clamp(0px, 3vw, 44px);
     }
 
-    /* Right Hero: 3D Holographic KAIRO AI Gold Core (No Signal Card) */
-    .kairo-core-stage {
+    /* Clean Open Right Hero Constellation Space */
+    .home-hero-right {
       position: relative;
-      width: 100%;
-      height: clamp(380px, 43vw, 495px);
-      display: grid;
-      place-items: center;
-      user-select: none;
-      perspective: 1100px;
-    }
-
-    .kairo-core-stage::before {
-      content: "";
-      position: absolute;
-      width: min(82%, 440px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.16) 0%, rgba(245, 158, 11, 0.08) 38%, rgba(56, 189, 248, 0.05) 62%, transparent 74%);
-      filter: blur(22px);
-      animation: kairoAuraPulse 5.5s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    #kairoHoloCanvas {
-      position: absolute;
-      inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
+      min-height: 320px;
       pointer-events: none;
     }
 
-    .kairo-dial-ring {
+    .home-hero-right::before {
+      content: "";
       position: absolute;
+      inset: 8% 4%;
       border-radius: 50%;
+      background:
+        radial-gradient(circle at 38% 45%, rgba(56, 189, 248, 0.08) 0%, rgba(239, 68, 68, 0.05) 45%, transparent 72%);
+      filter: blur(28px);
       pointer-events: none;
-    }
-
-    .kairo-dial-outer {
-      width: clamp(270px, 28vw, 376px);
-      aspect-ratio: 1;
-      border: 1px dashed rgba(251, 191, 36, 0.24);
-      box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.05);
-      animation: kairoSpinCW 36s linear infinite;
-    }
-
-    .kairo-dial-inner {
-      width: clamp(210px, 21.5vw, 290px);
-      aspect-ratio: 1;
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      border-top-color: rgba(251, 191, 36, 0.58);
-      border-bottom-color: rgba(251, 191, 36, 0.42);
-      animation: kairoSpinCCW 22s linear infinite;
-    }
-
-    .kairo-core-emblem {
-      position: relative;
-      z-index: 3;
-      width: clamp(92px, 8.6vw, 118px);
-      aspect-ratio: 1;
-      border-radius: 30px;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at 28% 22%, rgba(42, 42, 48, 0.92), rgba(10, 13, 21, 0.94));
-      border: 1.5px solid rgba(251, 191, 36, 0.52);
-      box-shadow:
-        0 0 0 1px rgba(251, 191, 36, 0.14),
-        0 0 42px rgba(251, 191, 36, 0.26),
-        0 20px 50px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(12px);
-      animation: kairoCoreFloat 5s ease-in-out infinite;
-      transition: transform 0.25s ease-out;
-    }
-
-    .kairo-core-emblem svg {
-      width: 56%;
-      height: 56%;
-      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.42));
     }
 
     .kairo-orbit-chip {
@@ -722,64 +661,89 @@
     }
 
     .hero-title {
-      font-size: clamp(40px, 4.45vw, 62px);
+      font-size: clamp(38px, 4.45vw, 60px);
       font-weight: 800;
       line-height: 1.07;
       letter-spacing: -0.025em;
       color: #FFFFFF;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .hero-title .gold-accent {
-      background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 45%, #D97706 100%);
+      background: linear-gradient(135deg, #FFFBEB 0%, #FDE047 38%, #F59E0B 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.42));
+    }
+
+    .hero-subheadline {
+      font-size: clamp(19px, 1.95vw, 24px);
+      font-weight: 700;
+      line-height: 1.3;
+      color: #F8FAFC;
+      margin-bottom: 12px;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-subheadline .gold-accent {
+      color: #FBBF24;
     }
 
     .hero-desc {
-      font-size: 16.5px;
+      font-size: 15.8px;
       line-height: 1.62;
       color: #CBD5E1;
-      max-width: 530px;
-      margin-bottom: 28px;
+      max-width: 540px;
+      margin-bottom: 24px;
     }
 
-    .hero-pillars-grid {
+    .hero-market-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-bottom: 26px;
+    }
+
+    .hero-mkt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px 8px 9px;
+      border-radius: 999px;
+      background: rgba(11, 17, 30, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #F1F5F9;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .hero-mkt-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(17, 26, 46, 0.94);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .mkt-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      max-width: 560px;
-      margin-bottom: 30px;
+      place-items: center;
+      flex-shrink: 0;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
     }
 
-    .hero-pillar {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .hero-pillar:last-child {
-      border-right: none;
-    }
-
-    .pillar-icon-box {
-      color: #FBBF24;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.42));
-    }
-
-    .pillar-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: #E2E8F0;
-    }
+    .mkt-orb.forex { background: radial-gradient(circle at 30% 30%, #38BDF8, #1D4ED8); }
+    .mkt-orb.crypto { background: radial-gradient(circle at 30% 30%, #FBBF24, #EA580C); }
+    .mkt-orb.stocks { background: radial-gradient(circle at 30% 30%, #4ADE80, #15803D); }
+    .mkt-orb.bonds { background: radial-gradient(circle at 30% 30%, #C084FC, #6D28D9); }
 
     .hero-cta-row {
       display: flex;
@@ -3151,8 +3115,8 @@
 
     /* Responsive */
     @media (max-width: 1080px) {
-      .home-split-hero { grid-template-columns: 1fr; gap: 18px; }
-      .kairo-core-stage { height: clamp(320px, 56vw, 400px); }
+      .home-split-hero { grid-template-columns: 1fr; gap: 18px; min-height: auto; }
+      .home-hero-right { display: none; }
       .hero-stats-bar { grid-template-columns: repeat(3, 1fr); gap: 14px; }
       .stat-item { justify-content: flex-start; }
       .stat-item::after { display: none; }
@@ -3167,12 +3131,8 @@
     @media (max-width: 640px) {
       .main-stage, .header-inner { width: calc(100% - 24px); }
       .home-hero-left { padding-left: 0; }
-      .kairo-core-stage { height: 290px; }
-      .kairo-chip-top { top: 6%; right: 4%; }
-      .kairo-chip-left { bottom: 10%; left: 2%; }
-      .kairo-chip-bottom { display: none; }
-      .hero-pillars-grid { grid-template-columns: repeat(2, 1fr); gap: 12px 0; }
-      .hero-pillar:nth-child(2) { border-right: none; }
+      .hero-market-pills { gap: 8px; }
+      .hero-mkt-pill { padding: 7px 12px 7px 8px; font-size: 12.5px; }
       .hero-stats-bar { grid-template-columns: 1fr 1fr; padding: 14px; }
       .session-strip { grid-template-columns: 1fr; }
       .spot-pill, .nav-cta-btn { display: none; }
@@ -3222,7 +3182,7 @@
           </svg>
           <div>
             <div class="brand-name">KAI<span>RO</span></div>
-            <div class="brand-sub" data-i18n="brand_sub">AI GOLD TRADING INTELLIGENCE</div>
+            <div class="brand-sub" data-i18n="brand_sub">AI FINANCIAL MARKET INTELLIGENCE</div>
           </div>
         </a>
 
@@ -3258,7 +3218,7 @@
             <span class="live-dot" id="liveDot"></span>
             <span>XAUUSD</span>
             <span id="livePrice">$--.--</span>
-            <span id="liveDelta" style="font-size:11px; opacity:0.9;"></span>
+            <span id="liveDelta" style="font-size:11.5px; font-weight:700;"></span>
           </div>
 
           <div class="lang-dropdown" id="langDropdown">
@@ -3304,99 +3264,67 @@
           <div class="home-split-hero">
             <div class="home-hero-left">
             <div class="eyebrow-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8L12 2z"/></svg>
               <span data-i18n="hero_eyebrow">#1 AI Trading Platform</span>
             </div>
 
-            <h1 class="hero-title" id="heroTitleHtml">Elevate Your Trading with <span class="gold-accent">KAIRO</span> Signals</h1>
+            <h1 class="hero-title" id="heroTitleHtml">Elevate Your Trading with <span class="gold-accent">KAIRO AI</span></h1>
 
-            <p class="hero-desc" data-i18n="hero_desc">Get high-precision XAU/USD trading signals, powerful AI analysis, and smart tools built exclusively for Gold.</p>
+            <div class="hero-subheadline" id="heroSubHtml">Intelligence Across <span class="gold-accent">Global Financial Markets.</span></div>
 
-            <div class="hero-pillars-grid">
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_1">High-Precision Signals</div>
-              </div>
+            <p class="hero-desc" data-i18n="hero_desc">Advanced AI analysis, market intelligence, and trading insights across Forex, Cryptocurrency, Stocks, and Bonds — all in one platform.</p>
 
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="6" width="12" height="12" rx="2"></rect><text x="12" y="14.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="800" font-family="Inter, sans-serif">AI</text><line x1="9" y1="2" x2="9" y2="6"></line><line x1="15" y1="2" x2="15" y2="6"></line><line x1="9" y1="18" x2="9" y2="22"></line><line x1="15" y1="18" x2="15" y2="22"></line><line x1="2" y1="9" x2="6" y2="9"></line><line x1="2" y1="15" x2="6" y2="15"></line><line x1="18" y1="9" x2="22" y2="9"></line><line x1="18" y1="15" x2="22" y2="15"></line></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_2">AI Chart Vision</div>
-              </div>
+            <div class="hero-market-pills">
+              <button type="button" class="hero-mkt-pill" onclick="openMarketAssetInsight('Forex')">
+                <span class="mkt-orb forex" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.7-1.4-1-2.5-1-1.7 0-2.8.8-2.8 2 0 2.5 5.6 1.2 5.6 3.9 0 1.2-1.1 2.1-2.9 2.1-1.2 0-2.2-.4-2.9-1.2"/><line x1="12" y1="6.5" x2="12" y2="17.5"/></svg>
+                </span>
+                <span data-i18n="mkt_forex">Forex</span>
+              </button>
 
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_3">Real-Time Analysis</div>
-              </div>
+              <button type="button" class="hero-mkt-pill" onclick="openMarketAssetInsight('Cryptocurrency')">
+                <span class="mkt-orb crypto" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M14.8 11.4c1-.5 1.7-1.4 1.7-2.6 0-1.9-1.4-3-3.7-3.2V3.5h-1.8v2H9.6v-2H7.8v2H5.5v1.9h1.4c.5 0 .8.3.8.8v7.6c0 .5-.3.8-.8.8H5.5v1.9h2.3v2h1.8v-2H11v2h1.8v-2c2.8-.2 4.4-1.5 4.4-3.7 0-1.7-.9-2.8-2.4-3.4zm-5.2-4h2.5c1.3 0 2.1.6 2.1 1.6s-.8 1.6-2.1 1.6H9.6V7.4zm2.8 9.2H9.6v-3.7h2.8c1.6 0 2.5.7 2.5 1.8 0 1.2-.9 1.9-2.5 1.9z"/></svg>
+                </span>
+                <span data-i18n="mkt_crypto">Cryptocurrency</span>
+              </button>
 
-              <div class="hero-pillar">
-                <div class="pillar-icon-box">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-                </div>
-                <div class="pillar-label" data-i18n="pil_4">Trusted &amp; Reliable</div>
-              </div>
+              <button type="button" class="hero-mkt-pill" onclick="openMarketAssetInsight('Stocks')">
+                <span class="mkt-orb stocks" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/><line x1="6" y1="20" x2="6" y2="17"/><line x1="12" y1="20" x2="12" y2="15"/><line x1="18" y1="20" x2="18" y2="12"/></svg>
+                </span>
+                <span data-i18n="mkt_stocks">Stocks</span>
+              </button>
+
+              <button type="button" class="hero-mkt-pill" onclick="openMarketAssetInsight('Bonds')">
+                <span class="mkt-orb bonds" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 8 21 8 12 3"/><line x1="6" y1="11" x2="6" y2="18"/><line x1="10" y1="11" x2="10" y2="18"/><line x1="14" y1="11" x2="14" y2="18"/><line x1="18" y1="11" x2="18" y2="18"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+                </span>
+                <span data-i18n="mkt_bonds">Bonds</span>
+              </button>
             </div>
 
             <div class="hero-cta-row">
               <button class="btn-gold" onclick="showPage('signal')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-                <span data-i18n="cta_signal">View Live Signal →</span>
+                <span data-i18n="cta_signal">Explore Markets →</span>
               </button>
               <button class="btn-outline" onclick="showPage('vision')">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                <span data-i18n="cta_vision">AI Chart Vision</span>
+                <span data-i18n="cta_vision">AI Analysis</span>
               </button>
             </div>
           </div>
 
-          <!-- Right Hero Visual: 3D Holographic KAIRO AI Gold Core (No Signal Card) -->
-          <div class="kairo-core-stage" id="kairoCoreStage" aria-hidden="true">
-            <canvas id="kairoHoloCanvas"></canvas>
-            <div class="kairo-dial-ring kairo-dial-outer"></div>
-            <div class="kairo-dial-ring kairo-dial-inner"></div>
-
-            <div class="kairo-core-emblem" id="kairoCoreEmblem">
-              <svg viewBox="0 0 40 40" fill="none">
-                <defs>
-                  <linearGradient id="kairoCenterGrad" x1="8" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#FFFBEB"/>
-                    <stop offset="32%" stop-color="#FDE68A"/>
-                    <stop offset="68%" stop-color="#F59E0B"/>
-                    <stop offset="100%" stop-color="#B45309"/>
-                  </linearGradient>
-                </defs>
-                <!-- Double-Line Geometric K Core Emblem -->
-                <path d="M12.2 10.5V29.5 M16.6 10.5V29.5" stroke="url(#kairoCenterGrad)" stroke-width="2.1" stroke-linecap="square"/>
-                <path d="M27.8 10.5L19.0 20.0L27.8 29.5" stroke="url(#kairoCenterGrad)" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>
-                <path d="M22.2 10.5L16.6 16.8 M22.2 29.5L16.6 23.2" stroke="url(#kairoCenterGrad)" stroke-width="2.0" stroke-linecap="square"/>
-              </svg>
-            </div>
-
-            <div class="kairo-orbit-chip kairo-chip-top">
-              <span class="kairo-chip-dot"></span>
-              <span><strong>Au 79</strong> • 999.9</span>
-            </div>
-            <div class="kairo-orbit-chip kairo-chip-left">
-              <span class="kairo-chip-dot cyan"></span>
-              <span><strong>KAIRO</strong> AI CORE</span>
-            </div>
-            <div class="kairo-orbit-chip kairo-chip-bottom">
-              <span class="kairo-chip-dot"></span>
-              <span>XAU • <strong>NEURAL ENGINE</strong></span>
-            </div>
-          </div>
+          <!-- Right Hero Visual: Clean Open Neural Constellation Field -->
+          <div class="home-hero-right" aria-hidden="true"></div>
           </div>
 
           <!-- Bottom 5-Column Luxury FinTech Glass Stats Bar -->
           <div class="hero-stats-bar">
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><polyline points="16 7 21 7 21 12"/><line x1="4" y1="21" x2="20" y2="21" stroke-opacity="0.45"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><line x1="20" y1="4" x2="13.5" y2="10.5"/></svg>
               </div>
               <div>
                 <div class="stat-value">75%</div>
@@ -3409,14 +3337,14 @@
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 20 9 12 21 4 9 12 3"/><line x1="4" y1="9" x2="20" y2="9"/><line x1="12" y1="3" x2="12" y2="21" stroke-opacity="0.5"/></svg>
               </div>
               <div>
-                <div class="stat-value">XAU/USD</div>
-                <div class="stat-label" data-i18n="st_2">Exclusive Gold Pair</div>
+                <div class="stat-value sm" data-i18n="st_2_val">Multi-Market</div>
+                <div class="stat-label" data-i18n="st_2">Forex • Crypto • Stocks • Bonds</div>
               </div>
             </div>
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="4" x2="7" y2="20"/><rect x="4.5" y="8" width="5" height="7" rx="1" fill="currentColor" fill-opacity="0.22"/><line x1="17" y1="4" x2="17" y2="20"/><rect x="14.5" y="6" width="5" height="9" rx="1" fill="currentColor" fill-opacity="0.22"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
               </div>
               <div>
                 <div class="stat-value">M15 / H1</div>
@@ -3436,7 +3364,7 @@
 
             <div class="stat-item">
               <div class="stat-icon">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9.5 12h5M12 9.5v5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
               </div>
               <div>
                 <div class="stat-value sm" data-i18n="st_5_val">Powered by</div>
@@ -4122,7 +4050,7 @@
     // =========================================================
     const I18N = {
       km: {
-        brand_sub: 'AI GOLD TRADING INTELLIGENCE',
+        brand_sub: 'AI FINANCIAL MARKET INTELLIGENCE',
         nav_home: 'ទំព័រដើម',
         nav_signal: 'Signal មាស',
         nav_institutions: 'ស្ថាប័នទិញលក់ធំៗ',
@@ -4155,17 +4083,19 @@
         chat_ph: 'សរសេរសារ ឬទស្សនៈមាស XAU/USD...',
         chat_send: 'ផ្ញើសារ',
         nav_get_started: 'ចាប់ផ្តើម →',
-        hero_eyebrow: '#1 វេទិកា AI ជួញដូរមាស',
-        hero_title_html: 'ជួញដូរមាសកាន់តែច្បាស់ជាមួយ <span class="gold-accent">KAIRO</span>',
-        hero_desc: 'ផ្តល់ Signal មាស XAU/USD កម្រិតខ្ពស់ ការវិភាគ AI និងឧបករណ៍គ្រប់គ្រងហានិភ័យឆ្លាតវៃ។',
-        pil_1: 'Signal មាសច្បាស់លាស់',
-        pil_2: 'AI វិភាគ Chart',
-        pil_3: 'វិភាគផ្ទាល់ 24/7',
-        pil_4: 'គួរឱ្យទុកចិត្ត',
-        cta_signal: 'មើល Signal មាស Live →',
-        cta_vision: 'វិភាគរូបភាព Chart',
+        hero_eyebrow: '#1 វេទិកា AI ជួញដូរសកល',
+        hero_title_html: 'ជួញដូរកាន់តែច្បាស់ជាមួយ <span class="gold-accent">KAIRO AI</span>',
+        hero_sub_html: 'បញ្ញាវិភាគឆ្លងកាត់ <span class="gold-accent">ទីផ្សារហិរញ្ញវត្ថុសកល។</span>',
+        hero_desc: 'ការវិភាគ AI កម្រិតខ្ពស់ និងទិន្នន័យទីផ្សារសម្រាប់ Forex, Cryptocurrency, ភាគហ៊ុន (Stocks) និង Bonds — ក្នុងវេទិកាតែមួយ។',
+        mkt_forex: 'Forex',
+        mkt_crypto: 'Cryptocurrency',
+        mkt_stocks: 'Stocks',
+        mkt_bonds: 'Bonds',
+        cta_signal: 'ស្វែងយល់ទីផ្សារ →',
+        cta_vision: 'វិភាគ AI',
         st_1: 'ភាពច្បាស់លាស់ Signal',
-        st_2: 'ផ្តោតលើមាសតែមួយមុខ',
+        st_2_val: 'Multi-Market',
+        st_2: 'Forex • Crypto • Stocks • Bonds',
         st_3: 'ប្រព័ន្ធ M15 / H1 AI',
         st_4: 'ការវិភាគ AI 24/7',
         st_5_val: 'ដំណើរការដោយ',
@@ -4236,7 +4166,7 @@
         copied_toast: 'បានចម្លង Signal XAU/USD រួចរាល់!'
       },
       en: {
-        brand_sub: 'AI GOLD TRADING INTELLIGENCE',
+        brand_sub: 'AI FINANCIAL MARKET INTELLIGENCE',
         nav_home: 'Home',
         nav_signal: 'Signal',
         nav_institutions: 'Big Institutions',
@@ -4270,16 +4200,18 @@
         chat_send: 'Send',
         nav_get_started: 'Get Started →',
         hero_eyebrow: '#1 AI Trading Platform',
-        hero_title_html: 'Elevate Your Trading with <span class="gold-accent">KAIRO</span> Signals',
-        hero_desc: 'Get high-precision XAU/USD trading signals, powerful AI analysis, and smart tools built exclusively for Gold.',
-        pil_1: 'High-Precision Signals',
-        pil_2: 'AI Chart Vision',
-        pil_3: 'Real-Time Analysis',
-        pil_4: 'Trusted & Reliable',
-        cta_signal: 'View Live Signal →',
-        cta_vision: 'AI Chart Vision',
+        hero_title_html: 'Elevate Your Trading with <span class="gold-accent">KAIRO AI</span>',
+        hero_sub_html: 'Intelligence Across <span class="gold-accent">Global Financial Markets.</span>',
+        hero_desc: 'Advanced AI analysis, market intelligence, and trading insights across Forex, Cryptocurrency, Stocks, and Bonds — all in one platform.',
+        mkt_forex: 'Forex',
+        mkt_crypto: 'Cryptocurrency',
+        mkt_stocks: 'Stocks',
+        mkt_bonds: 'Bonds',
+        cta_signal: 'Explore Markets →',
+        cta_vision: 'AI Analysis',
         st_1: 'Signal Accuracy',
-        st_2: 'Exclusive Gold Pair',
+        st_2_val: 'Multi-Market',
+        st_2: 'Forex • Crypto • Stocks • Bonds',
         st_3: 'Dual Timeframe AI',
         st_4: 'AI Analysis',
         st_5_val: 'Powered by',
@@ -4350,7 +4282,7 @@
         copied_toast: 'Gold signal copied to clipboard!'
       },
       zh: {
-        brand_sub: 'AI 黄金交易智能引擎',
+        brand_sub: 'AI 全球金融市场智能平台',
         nav_home: '首页',
         nav_signal: '信号',
         nav_institutions: '机构大单',
@@ -4383,17 +4315,19 @@
         chat_ph: '输入黄金交易笔记或问题...',
         chat_send: '发送',
         nav_get_started: '立即开始 →',
-        hero_eyebrow: '#1 黄金 AI 交易平台',
-        hero_title_html: '用精准的 <span class="gold-accent">KAIRO</span> 信号升级交易',
-        hero_desc: '专为黄金 (XAU/USD) 交易者提供高精度交易信号、强大 AI 图表分析与智能仓位风控工具。',
-        pil_1: '高精度黄金信号',
-        pil_2: 'AI 图表识别',
-        pil_3: '实时行情分析',
-        pil_4: '安全风控可靠',
-        cta_signal: '查看实时信号 →',
-        cta_vision: 'AI 图表识别',
+        hero_eyebrow: '#1 全球 AI 交易平台',
+        hero_title_html: '用智能的 <span class="gold-accent">KAIRO AI</span> 升级交易',
+        hero_sub_html: '洞悉全球 <span class="gold-accent">金融市场全维度走势。</span>',
+        hero_desc: '覆盖外汇 (Forex)、加密货币、股票与债券的先进 AI 行情分析与交易洞察 — 一站式全能平台。',
+        mkt_forex: '外汇 Forex',
+        mkt_crypto: '加密货币',
+        mkt_stocks: '股票 Stocks',
+        mkt_bonds: '债券 Bonds',
+        cta_signal: '探索市场信号 →',
+        cta_vision: 'AI 智能分析',
         st_1: '信号精准度',
-        st_2: '专注黄金品种',
+        st_2_val: '多市场覆盖',
+        st_2: 'Forex • Crypto • Stocks • Bonds',
         st_3: '双周期联动分析',
         st_4: '全天候 AI 分析',
         st_5_val: '核心驱动',
@@ -6533,17 +6467,24 @@
       if (codeEl) codeEl.innerText = lang.toUpperCase();
 
       const dict = I18N[lang];
+      const baseDict = I18N.en;
+      const isNewHeroTranslated = Boolean(dict.hero_sub_html);
+      const multiHeroTextKeys = new Set(['brand_sub', 'hero_desc', 'cta_signal', 'cta_vision', 'st_2_val', 'st_2', 'mkt_forex', 'mkt_crypto', 'mkt_stocks', 'mkt_bonds']);
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.innerText = dict[key];
+        const val = (!isNewHeroTranslated && multiHeroTextKeys.has(key))
+          ? baseDict[key]
+          : (dict[key] || baseDict[key]);
+        if (val) el.innerText = val;
       });
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         const key = el.getAttribute('data-i18n-placeholder');
-        if (dict[key]) el.placeholder = dict[key];
+        if (dict[key] || baseDict[key]) el.placeholder = dict[key] || baseDict[key];
       });
 
       const htmlMap = {
-        heroTitleHtml: dict.hero_title_html,
+        heroTitleHtml: isNewHeroTranslated ? dict.hero_title_html : baseDict.hero_title_html,
+        heroSubHtml: isNewHeroTranslated ? dict.hero_sub_html : baseDict.hero_sub_html,
         plansTitleHtml: dict.plans_title_html,
         signalPageTitleHtml: dict.sig_page_title_html,
         instTitleHtml: dict.inst_title_html,
@@ -6559,6 +6500,33 @@
 
       updateSignalTextForLanguage();
       if (typeof syncKairoBotLanguage === 'function') syncKairoBotLanguage(lang);
+    }
+
+    function openMarketAssetInsight(asset) {
+      if (typeof toggleKairoBot === 'function') toggleKairoBot(true);
+      const prompts = {
+        km: {
+          Forex: 'សូមវិភាគទំនោរទីផ្សារ Forex និង XAU/USD សំខាន់ៗនៅថ្ងៃនេះ (តំបន់គន្លឹះ & ព័ត៌មាន USD)',
+          Cryptocurrency: 'សូមវិភាគទំនោរទីផ្សារ Cryptocurrency (BTC, ETH) និងលំហូរសាច់ប្រាក់នៅថ្ងៃនេះ',
+          Stocks: 'សូមវិភាគទីផ្សារភាគហ៊ុនសកល (S&P 500, NASDAQ) និងកត្តាម៉ាក្រូសេដ្ឋកិច្ចសំខាន់ៗថ្ងៃនេះ',
+          Bonds: 'សូមវិភាគទិន្នផល US Treasury Bonds (10Y Yield) និងផលប៉ះពាល់ដល់ទីផ្សារហិរញ្ញវត្ថុថ្ងៃនេះ'
+        },
+        zh: {
+          Forex: '请分析今天主要外汇 Forex 与黄金 XAU/USD 的趋势、关键位和宏观驱动因素',
+          Cryptocurrency: '请分析今天加密货币市场 (BTC、ETH) 趋势与资金流向',
+          Stocks: '请分析今天全球股票市场 (S&P 500、NASDAQ) 走势与关键驱动因素',
+          Bonds: '请分析今天美债收益率 (US 10Y Treasury Bonds) 及其对全球金融市场的影响'
+        },
+        en: {
+          Forex: 'Give me live market intelligence, trend bias, and key levels for Forex & XAU/USD today.',
+          Cryptocurrency: 'Give me live market intelligence, trend bias, and key levels for Cryptocurrency (BTC/ETH) today.',
+          Stocks: 'Give me live market intelligence and macro drivers for Global Stocks (S&P 500, NASDAQ) today.',
+          Bonds: 'Explain current US Treasury Bonds & 10Y Yield movements and their impact on global markets today.'
+        }
+      };
+      const pack = prompts[currentLang] || prompts.en;
+      const q = pack[asset] || prompts.en[asset] || `Analyze ${asset} market today`;
+      if (typeof handleKairoConversation === 'function') handleKairoConversation(q);
     }
 
     // =========================================================
@@ -6667,7 +6635,7 @@
         const deltaEl = document.getElementById('liveDelta');
         if (deltaEl && (chg !== 0 || pct !== 0)) {
           const sign = chg >= 0 ? '+' : '';
-          deltaEl.style.color = chg >= 0 ? '#34D399' : '#FB7185';
+          deltaEl.style.color = chg >= 0 ? '#22C55E' : '#F43F5E';
           deltaEl.innerText = `${sign}${chg.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
         }
         const best = trueXau > 0 ? trueXau : (paxg > 0 ? paxg - spotBasisOffset : 0);
@@ -7251,10 +7219,10 @@
       const mouse = { x: null, y: null, radius: 150 };
 
       const palette = [
-        { r: 0, g: 229, b: 255, weight: 0.54 },   // Cyan
-        { r: 255, g: 51, b: 102, weight: 0.32 },  // Crimson Rose
-        { r: 226, g: 232, b: 240, weight: 0.09 }, // Crisp Starlight
-        { r: 255, g: 215, b: 0, weight: 0.05 }    // Subtle Gold Accent
+        { r: 0, g: 229, b: 255, weight: 0.56 },   // Cyan Constellation
+        { r: 239, g: 68, b: 68, weight: 0.34 },   // Ruby Red Nodes (matches reference)
+        { r: 226, g: 232, b: 240, weight: 0.06 }, // Starlight
+        { r: 251, g: 191, b: 36, weight: 0.04 }   // Gold Spark
       ];
 
       function pickColor() {
@@ -7275,8 +7243,8 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        maxDist = Math.min(165, Math.max(115, width * 0.11));
-        const count = Math.min(115, Math.max(42, Math.floor((width * height) / 14500)));
+        maxDist = Math.min(180, Math.max(120, width * 0.12));
+        const count = Math.min(132, Math.max(48, Math.floor((width * height) / 12800)));
 
         particles = [];
         for (let i = 0; i < count; i++) {
