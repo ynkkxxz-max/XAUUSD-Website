@@ -3542,29 +3542,29 @@
               </svg>
             </div>
 
-            <button type="button" class="kairo-orbit-chip kairo-chip-topcenter" onclick="showPage('chart')" title="Live XAU/USD Feed & Chart">
+            <button type="button" class="kairo-orbit-chip kairo-chip-topcenter" onclick="showPage('vision')" title="Open AI Chart Vision — Upload &amp; Auto-Mark Gold Chart">
               <span class="kairo-chip-dot live"></span>
-              <span>LIVE • <strong>XAUUSD</strong> <span id="holoLiveSpot" style="color:#34D399; font-weight:800;">$--.--</span></span>
+              <span>LIVE • <strong>AI CHART VISION</strong></span>
             </button>
 
-            <button type="button" class="kairo-orbit-chip kairo-chip-topright" onclick="showPage('signal')" title="Live AI M15/H1 Gold Signal">
+            <button type="button" class="kairo-orbit-chip kairo-chip-topright" onclick="openKairoMeetVoice()" title="Open Meet Voice AI — 21 Languages">
               <span class="kairo-chip-dot"></span>
-              <span>SIGNAL • <strong id="holoLiveSig">LIVE M15/H1</strong></span>
+              <span>LIVE • <strong>21-LANG VOICE AI</strong></span>
             </button>
 
-            <button type="button" class="kairo-orbit-chip kairo-chip-midleft" onclick="showPage('institutions')" title="Live Institutional Whale Flow">
+            <button type="button" class="kairo-orbit-chip kairo-chip-midleft" onclick="showPage('institutions')" title="Open Big Institutions — Live Whale Flow Tracker">
               <span class="kairo-chip-dot cyan"></span>
-              <span>WHALES • <strong id="holoLiveWhale">LIVE FLOW</strong></span>
+              <span>LIVE • <strong>WHALE FLOW TRACKER</strong></span>
             </button>
 
-            <button type="button" class="kairo-orbit-chip kairo-chip-botleft" onclick="showPage('vision')" title="AI Chart Vision Analyzer">
+            <button type="button" class="kairo-orbit-chip kairo-chip-botleft" onclick="openKairoBrainVault()" title="Open KAIRO Self-Learning Brain Vault">
               <span class="kairo-chip-dot cyan"></span>
-              <span><strong>AI VISION</strong> • CHART SCAN</span>
+              <span>LIVE • <strong>SELF-LEARNING BRAIN</strong></span>
             </button>
 
-            <button type="button" class="kairo-orbit-chip kairo-chip-botright" onclick="toggleKairoBot(true)" title="Open KAIRO Pro AI Voice & Chat">
+            <button type="button" class="kairo-orbit-chip kairo-chip-botright" onclick="showPage('signal')" title="Open M15/H1 AI Gold Signals">
               <span class="kairo-chip-dot live"></span>
-              <span><strong>KAIRO AI</strong> • VOICE LIVE</span>
+              <span>LIVE • <strong>M15/H1 AI SIGNALS</strong></span>
             </button>
           </div>
           </div>
@@ -6902,8 +6902,6 @@
       liveSpotPrice = price;
       const navPrice = document.getElementById('livePrice');
       if (navPrice) navPrice.innerText = '$' + fmtNum(price);
-      const holoSpot = document.getElementById('holoLiveSpot');
-      if (holoSpot) holoSpot.innerText = '$' + fmtNum(price);
       if (isFirst) computeLiveGoldSignal();
     }
 
@@ -6965,12 +6963,6 @@
         const isBull = buyUsd >= sellUsd;
         flowEl.style.color = isBull ? 'var(--bull)' : 'var(--bear)';
         flowEl.innerText = isBull ? `BUY +$${Math.round(buyUsd / 1000)}K` : `SELL -$${Math.round(sellUsd / 1000)}K`;
-      }
-      const holoWhale = document.getElementById('holoLiveWhale');
-      if (holoWhale) {
-        const isBull = buyUsd >= sellUsd;
-        holoWhale.style.color = isBull ? '#34D399' : '#FB7185';
-        holoWhale.innerText = isBull ? `BUY +$${Math.round(buyUsd / 1000)}K` : `SELL -$${Math.round(sellUsd / 1000)}K`;
       }
 
       box.innerHTML = whaleOrders.map(o => {
@@ -7109,11 +7101,6 @@
       if (dirEl) {
         dirEl.className = isBuy ? 'signal-dir-title buy' : 'signal-dir-title sell';
         dirEl.innerText = isBuy ? 'BUY SETUP' : 'SELL SETUP';
-      }
-      const holoSig = document.getElementById('holoLiveSig');
-      if (holoSig) {
-        holoSig.style.color = isBuy ? '#34D399' : '#FB7185';
-        holoSig.innerText = `${liveSignal.action} ${liveSignal.confidence}%`;
       }
       if (confEl) confEl.innerText = `${liveSignal.confidence}%`;
       if (elEntry) elEntry.innerText = `$${liveSignal.entryLow.toFixed(2)} - $${liveSignal.entryHigh.toFixed(2)}`;
