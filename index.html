@@ -383,40 +383,209 @@
       padding-left: clamp(0px, 3vw, 44px);
     }
 
-    /* Right Hero: Interactive Animated 3D Holographic Earth Globe */
-    .home-hero-right {
+    /* Right Hero: 3D Holographic KAIRO AI Core + 5 Live Telemetry Badges */
+    .kairo-core-stage {
       position: relative;
       width: 100%;
-      height: clamp(380px, 44vw, 500px);
+      height: clamp(395px, 44vw, 505px);
       display: grid;
       place-items: center;
       user-select: none;
+      perspective: 1100px;
     }
 
-    .home-hero-right::before {
+    .kairo-core-stage::before {
       content: "";
       position: absolute;
-      width: min(86%, 430px);
+      width: min(82%, 440px);
       aspect-ratio: 1;
       border-radius: 50%;
       background:
-        radial-gradient(circle at 42% 42%, rgba(56, 189, 248, 0.17) 0%, rgba(14, 165, 233, 0.08) 44%, rgba(245, 158, 11, 0.05) 66%, transparent 76%);
-      filter: blur(26px);
+        radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.16) 0%, rgba(245, 158, 11, 0.08) 38%, rgba(56, 189, 248, 0.05) 62%, transparent 74%);
+      filter: blur(22px);
+      animation: kairoAuraPulse 5.5s ease-in-out infinite;
       pointer-events: none;
     }
 
-    #kairoEarthCanvas {
-      position: relative;
-      z-index: 2;
+    #kairoHoloCanvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-      cursor: grab;
-      touch-action: pan-y;
+      pointer-events: none;
     }
 
-    #kairoEarthCanvas:active {
-      cursor: grabbing;
+    .kairo-dial-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .kairo-dial-outer {
+      width: clamp(270px, 28vw, 376px);
+      aspect-ratio: 1;
+      border: 1px dashed rgba(251, 191, 36, 0.24);
+      box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.05);
+      animation: kairoSpinCW 36s linear infinite;
+    }
+
+    .kairo-dial-inner {
+      width: clamp(210px, 21.5vw, 290px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-top-color: rgba(251, 191, 36, 0.58);
+      border-bottom-color: rgba(251, 191, 36, 0.42);
+      animation: kairoSpinCCW 22s linear infinite;
+    }
+
+    .kairo-core-emblem {
+      position: relative;
+      z-index: 3;
+      width: clamp(92px, 8.6vw, 118px);
+      aspect-ratio: 1;
+      border-radius: 30px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 28% 22%, rgba(42, 42, 48, 0.92), rgba(10, 13, 21, 0.94));
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      box-shadow:
+        0 0 0 1px rgba(251, 191, 36, 0.14),
+        0 0 42px rgba(251, 191, 36, 0.26),
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      animation: kairoCoreFloat 5s ease-in-out infinite;
+      transition: transform 0.25s ease-out;
+    }
+
+    .kairo-core-emblem svg {
+      width: 56%;
+      height: 56%;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.42));
+    }
+
+    .kairo-orbit-chip {
+      position: absolute;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(11, 16, 28, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kairo-orbit-chip:hover {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(251, 191, 36, 0.62);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(251, 191, 36, 0.18);
+    }
+
+    .kairo-orbit-chip strong {
+      color: #FDE68A;
+      font-weight: 800;
+    }
+
+    .kairo-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulseLive 2s infinite;
+    }
+
+    .kairo-chip-dot.cyan {
+      background: #38BDF8;
+      box-shadow: 0 0 10px #38BDF8;
+    }
+
+    .kairo-chip-dot.live {
+      background: #10B981;
+      box-shadow: 0 0 10px #10B981;
+    }
+
+    .kairo-chip-topcenter {
+      top: 3%;
+      left: 50%;
+      border-color: rgba(16, 185, 129, 0.34);
+      animation: kairoChipFloatCenter 6s ease-in-out infinite;
+    }
+
+    .kairo-chip-topright {
+      top: 17%;
+      right: 3%;
+      border-color: rgba(251, 191, 36, 0.32);
+      animation: kairoChipFloatA 6.2s ease-in-out infinite;
+    }
+
+    .kairo-chip-midleft {
+      top: 29%;
+      left: 2%;
+      border-color: rgba(56, 189, 248, 0.30);
+      animation: kairoChipFloatB 6.6s ease-in-out infinite;
+    }
+
+    .kairo-chip-botleft {
+      bottom: 18%;
+      left: 4%;
+      border-color: rgba(56, 189, 248, 0.28);
+      animation: kairoChipFloatA 7s ease-in-out infinite reverse;
+    }
+
+    .kairo-chip-botright {
+      bottom: 9%;
+      right: 5%;
+      border-color: rgba(251, 191, 36, 0.26);
+      animation: kairoChipFloatB 5.8s ease-in-out infinite reverse;
+    }
+
+    @keyframes kairoSpinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes kairoSpinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes kairoCoreFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-9px) scale(1.025); }
+    }
+
+    @keyframes kairoAuraPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.78; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes kairoChipFloatCenter {
+      0%, 100% { transform: translate(-50%, 0px); }
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    @keyframes kairoChipFloatA {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes kairoChipFloatB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(8px); }
     }
 
     .kairo-orbit-chip {
@@ -3138,7 +3307,10 @@
     /* Responsive */
     @media (max-width: 1080px) {
       .home-split-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; min-height: auto; }
-      .home-hero-right { height: 290px; max-width: 340px; margin: 0 auto; }
+      .kairo-core-stage { height: 330px; max-width: 390px; margin: 0 auto; }
+      .kairo-dial-outer { width: 224px; }
+      .kairo-dial-inner { width: 170px; }
+      .kairo-core-emblem { width: 78px; border-radius: 22px; }
       .hero-stats-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
       .stat-item { justify-content: flex-start; }
       .stat-item::after { display: none; }
@@ -3158,6 +3330,12 @@
       .hero-desc { font-size: 13.5px; }
       .hero-market-pills { gap: 8px; }
       .hero-mkt-pill { padding: 7px 12px 7px 8px; font-size: 12.5px; }
+      .kairo-orbit-chip { padding: 5px 9px; gap: 6px; font-size: 9.5px; letter-spacing: 0.04em; }
+      .kairo-chip-topcenter { top: 2%; }
+      .kairo-chip-topright { top: 17%; right: 0; }
+      .kairo-chip-midleft { top: 17%; left: 0; }
+      .kairo-chip-botleft { bottom: 15%; left: 0; }
+      .kairo-chip-botright { bottom: 3%; right: 0; }
       .hero-stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px; }
       .session-strip { grid-template-columns: minmax(0, 1fr); }
       .spot-pill, .nav-cta-btn { display: none; }
@@ -3341,9 +3519,53 @@
             </div>
           </div>
 
-          <!-- Right Hero Visual: Interactive Animated 3D Earth Globe -->
-          <div class="home-hero-right" id="kairoEarthStage" aria-hidden="true">
-            <canvas id="kairoEarthCanvas"></canvas>
+          <!-- Right Hero Visual: 3D Holographic KAIRO AI Core + 5 Live Telemetry Badges -->
+          <div class="kairo-core-stage" id="kairoCoreStage">
+            <canvas id="kairoHoloCanvas"></canvas>
+            <div class="kairo-dial-ring kairo-dial-outer"></div>
+            <div class="kairo-dial-ring kairo-dial-inner"></div>
+
+            <div class="kairo-core-emblem" id="kairoCoreEmblem">
+              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="kairoCenterGrad" x1="8" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFBEB"/>
+                    <stop offset="32%" stop-color="#FDE68A"/>
+                    <stop offset="68%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#B45309"/>
+                  </linearGradient>
+                </defs>
+                <!-- Double-Line Geometric IK Core Emblem -->
+                <path d="M12.2 10.5V29.5 M16.6 10.5V29.5" stroke="url(#kairoCenterGrad)" stroke-width="2.1" stroke-linecap="square"/>
+                <path d="M27.8 10.5L19.0 20.0L27.8 29.5" stroke="url(#kairoCenterGrad)" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter"/>
+                <path d="M22.2 10.5L16.6 16.8 M22.2 29.5L16.6 23.2" stroke="url(#kairoCenterGrad)" stroke-width="2.0" stroke-linecap="square"/>
+              </svg>
+            </div>
+
+            <button type="button" class="kairo-orbit-chip kairo-chip-topcenter" onclick="showPage('chart')" title="Live XAU/USD Feed & Chart">
+              <span class="kairo-chip-dot live"></span>
+              <span>LIVE • <strong>XAUUSD</strong> <span id="holoLiveSpot" style="color:#34D399; font-weight:800;">$--.--</span></span>
+            </button>
+
+            <button type="button" class="kairo-orbit-chip kairo-chip-topright" onclick="showPage('signal')" title="Live AI M15/H1 Gold Signal">
+              <span class="kairo-chip-dot"></span>
+              <span>SIGNAL • <strong id="holoLiveSig">LIVE M15/H1</strong></span>
+            </button>
+
+            <button type="button" class="kairo-orbit-chip kairo-chip-midleft" onclick="showPage('institutions')" title="Live Institutional Whale Flow">
+              <span class="kairo-chip-dot cyan"></span>
+              <span>WHALES • <strong id="holoLiveWhale">LIVE FLOW</strong></span>
+            </button>
+
+            <button type="button" class="kairo-orbit-chip kairo-chip-botleft" onclick="showPage('vision')" title="AI Chart Vision Analyzer">
+              <span class="kairo-chip-dot cyan"></span>
+              <span><strong>AI VISION</strong> • CHART SCAN</span>
+            </button>
+
+            <button type="button" class="kairo-orbit-chip kairo-chip-botright" onclick="toggleKairoBot(true)" title="Open KAIRO Pro AI Voice & Chat">
+              <span class="kairo-chip-dot live"></span>
+              <span><strong>KAIRO AI</strong> • VOICE LIVE</span>
+            </button>
           </div>
           </div>
 
@@ -6572,8 +6794,8 @@
       if (pushHash && location.hash !== '#' + target) {
         history.replaceState(null, '', '#' + target);
       }
-      if (target === 'home' && typeof window._resizeKairoEarth === 'function') {
-        requestAnimationFrame(window._resizeKairoEarth);
+      if (target === 'home' && typeof window._resizeKairoHolo === 'function') {
+        requestAnimationFrame(window._resizeKairoHolo);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -6680,6 +6902,8 @@
       liveSpotPrice = price;
       const navPrice = document.getElementById('livePrice');
       if (navPrice) navPrice.innerText = '$' + fmtNum(price);
+      const holoSpot = document.getElementById('holoLiveSpot');
+      if (holoSpot) holoSpot.innerText = '$' + fmtNum(price);
       if (isFirst) computeLiveGoldSignal();
     }
 
@@ -6741,6 +6965,12 @@
         const isBull = buyUsd >= sellUsd;
         flowEl.style.color = isBull ? 'var(--bull)' : 'var(--bear)';
         flowEl.innerText = isBull ? `BUY +$${Math.round(buyUsd / 1000)}K` : `SELL -$${Math.round(sellUsd / 1000)}K`;
+      }
+      const holoWhale = document.getElementById('holoLiveWhale');
+      if (holoWhale) {
+        const isBull = buyUsd >= sellUsd;
+        holoWhale.style.color = isBull ? '#34D399' : '#FB7185';
+        holoWhale.innerText = isBull ? `BUY +$${Math.round(buyUsd / 1000)}K` : `SELL -$${Math.round(sellUsd / 1000)}K`;
       }
 
       box.innerHTML = whaleOrders.map(o => {
@@ -6879,6 +7109,11 @@
       if (dirEl) {
         dirEl.className = isBuy ? 'signal-dir-title buy' : 'signal-dir-title sell';
         dirEl.innerText = isBuy ? 'BUY SETUP' : 'SELL SETUP';
+      }
+      const holoSig = document.getElementById('holoLiveSig');
+      if (holoSig) {
+        holoSig.style.color = isBuy ? '#34D399' : '#FB7185';
+        holoSig.innerText = `${liveSignal.action} ${liveSignal.confidence}%`;
       }
       if (confEl) confEl.innerText = `${liveSignal.confidence}%`;
       if (elEntry) elEntry.innerText = `$${liveSignal.entryLow.toFixed(2)} - $${liveSignal.entryHigh.toFixed(2)}`;
@@ -7388,162 +7623,41 @@
       requestAnimationFrame(render);
     }
 
-    function initKairoEarthGlobe() {
-      const stage = document.getElementById('kairoEarthStage');
-      const canvas = document.getElementById('kairoEarthCanvas');
+    function initKairoHoloCore() {
+      const stage = document.getElementById('kairoCoreStage');
+      const canvas = document.getElementById('kairoHoloCanvas');
+      const emblem = document.getElementById('kairoCoreEmblem');
       if (!stage || !canvas) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
       let width = 0, height = 0, dpr = 1;
-      let rotY = 1.48; // Start centered on Asia / Cambodia / Middle East / Europe & Australia
-      let rotX = 0.24;
-      let dragVelY = 0;
-      let dragging = false, lastX = 0, lastY = 0;
-      const hover = { x: 0, y: 0, tx: 0, ty: 0 };
+      const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 
-      // Detailed geographic continent polygons [lon, lat] for crisp coastlines & dot-matrix Earth
-      const CONTINENTS = [
-        // North America + Central America + Alaska
-        [[-168,65],[-162,71],[-140,70],[-125,72],[-95,74],[-78,70],[-64,62],[-55,52],[-60,46],[-67,44],[-75,36],[-81,25],[-83,30],[-90,29],[-97,26],[-96,19],[-87,21],[-84,11],[-79,8],[-88,14],[-95,16],[-105,20],[-112,28],[-117,32],[-124,42],[-130,54],[-148,60],[-160,56]],
-        // Greenland
-        [[-52,60],[-42,60],[-34,68],[-20,74],[-22,82],[-46,83],[-68,78],[-56,70]],
-        // South America
-        [[-78,10],[-70,12],[-62,10],[-50,1],[-35,-6],[-38,-14],[-40,-22],[-48,-28],[-54,-34],[-62,-40],[-67,-50],[-70,-55],[-74,-48],[-72,-35],[-70,-18],[-78,-12],[-81,-4]],
-        // Mainland Europe + Scandinavia + Iberia + Italy + Balkans
-        [[-9,37],[-9,43],[-2,43],[2,49],[4,53],[8,54],[8,58],[5,61],[14,68],[28,71],[42,68],[58,68],[56,52],[46,44],[36,45],[28,41],[22,37],[16,38],[12,44],[4,43],[-4,37]],
-        // UK & Ireland
-        [[-6,50],[1,51],[1,55],[-3,58],[-6,57],[-5,52]],
-        // Africa
-        [[-17,15],[-12,28],[-5,35],[10,37],[12,33],[25,31],[33,31],[40,18],[49,12],[51,11],[41,-1],[40,-11],[35,-24],[28,-33],[18,-35],[14,-22],[12,-6],[9,4],[2,6],[-8,4],[-16,11]],
-        // Madagascar
-        [[44,-25],[47,-25],[50,-15],[49,-12],[45,-17],[43,-22]],
-        // Asia + Middle East + India + Indochina (Cambodia/Thailand/Vietnam) + China + Siberia
-        [[34,36],[40,42],[52,44],[58,52],[58,68],[80,73],[105,76],[135,71],[170,66],[164,58],[156,50],[141,53],[134,43],[129,35],[126,38],[121,39],[122,31],[118,24],[109,20],[109,12],[104,2],[100,6],[98,16],[91,22],[85,19],[80,9],[76,8],[70,21],[62,25],[56,26],[49,29],[45,13],[38,16],[34,29]],
-        // Japan
-        [[130,31],[136,34],[141,38],[145,44],[140,42],[135,36],[130,33]],
-        // Philippines
-        [[120,18],[123,14],[126,7],[123,6],[120,12]],
-        // Sumatra & Java
-        [[95,5],[105,-5],[114,-8],[114,-6],[104,-3],[96,2]],
-        // Borneo
-        [[109,2],[117,6],[118,-3],[112,-3],[109,0]],
-        // Australia
-        [[114,-22],[122,-17],[131,-12],[136,-12],[142,-11],[149,-20],[153,-28],[150,-37],[141,-38],[132,-32],[122,-34],[115,-34],[113,-26]],
-        // New Zealand
-        [[172,-35],[178,-38],[172,-44],[167,-46],[171,-40]]
+      // Fibonacci sphere lattice points for 3D holographic Gold core
+      const POINT_COUNT = 190;
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const spherePoints = Array.from({ length: POINT_COUNT }, (_, i) => {
+        const y = 1 - (i / (POINT_COUNT - 1)) * 2;
+        const r = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = goldenAngle * i;
+        return {
+          x: Math.cos(theta) * r,
+          y,
+          z: Math.sin(theta) * r,
+          cyan: i % 11 === 0,
+          bright: i % 7 === 0,
+          phase: i * 0.43
+        };
+      });
+
+      const orbits = [
+        { rxMul: 1.38, ryMul: 0.44, tiltX: 0.42, tiltZ: -0.46, speed: 0.0095, color: 'rgba(251, 191, 36, 0.42)', nodeColor: '#FDE68A', nodes: 2 },
+        { rxMul: 1.48, ryMul: 0.40, tiltX: -0.35, tiltZ: 0.56, speed: -0.0078, color: 'rgba(56, 189, 248, 0.34)', nodeColor: '#7DD3FC', nodes: 2 },
+        { rxMul: 1.24, ryMul: 0.46, tiltX: 0.16, tiltZ: 0.08, speed: 0.0115, color: 'rgba(245, 158, 11, 0.36)', nodeColor: '#FBBF24', nodes: 1 }
       ];
 
-      function pointInPoly(lon, lat, poly) {
-        let inside = false;
-        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-          const xi = poly[i][0], yi = poly[i][1];
-          const xj = poly[j][0], yj = poly[j][1];
-          if (((yi > lat) !== (yj > lat)) && (lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi)) {
-            inside = !inside;
-          }
-        }
-        return inside;
-      }
-
-      function isLand(lon, lat) {
-        for (let i = 0; i < CONTINENTS.length; i++) {
-          if (pointInPoly(lon, lat, CONTINENTS[i])) return true;
-        }
-        return false;
-      }
-
-      // Standard East/West geographic projection:
-      // lon = 0 faces +Z, lon = +90 (East) points +X (right), lat = +90 (North) points -Y (up)
-      function llToVec(lonDeg, latDeg) {
-        const lon = (lonDeg * Math.PI) / 180;
-        const lat = (latDeg * Math.PI) / 180;
-        const cosLat = Math.cos(lat);
-        return {
-          x: cosLat * Math.sin(lon),
-          y: -Math.sin(lat),
-          z: cosLat * Math.cos(lon)
-        };
-      }
-
-      // Subdivide each continent polygon along 3D unit sphere for silky front-hemisphere fill & coastline stroke
-      const POLY_VECS = CONTINENTS.map(poly => {
-        const vecs = [];
-        for (let i = 0; i < poly.length; i++) {
-          const [lon1, lat1] = poly[i];
-          const [lon2, lat2] = poly[(i + 1) % poly.length];
-          const dist = Math.hypot(lon2 - lon1, lat2 - lat1);
-          const sub = Math.max(1, Math.ceil(dist / 4));
-          for (let s = 0; s < sub; s++) {
-            const u = s / sub;
-            vecs.push(llToVec(lon1 + (lon2 - lon1) * u, lat1 + (lat2 - lat1) * u));
-          }
-        }
-        return vecs;
-      });
-
-      // Precompute 3,600 Fibonacci globe nodes (dense glowing continents, subtle ocean lattice)
-      const SAMPLE_COUNT = 3600;
-      const goldenAng = Math.PI * (3 - Math.sqrt(5));
-      const earthDots = [];
-      for (let i = 0; i < SAMPLE_COUNT; i++) {
-        const y = 1 - (i / (SAMPLE_COUNT - 1)) * 2;
-        const r = Math.sqrt(Math.max(0, 1 - y * y));
-        const theta = goldenAng * i;
-        const x = Math.cos(theta) * r;
-        const z = Math.sin(theta) * r;
-        const lat = -Math.asin(y) * (180 / Math.PI);
-        const lon = Math.atan2(x, z) * (180 / Math.PI);
-        const land = isLand(lon, lat);
-        if (!land && i % 8 !== 0) continue;
-        earthDots.push({
-          x, y, z,
-          land,
-          gold: land && (i % 8 === 0),
-          phase: i * 0.29
-        });
-      }
-
-      // Real major financial & market hubs
-      const HUBS = [
-        { lon: -74.0, lat: 40.7, color: '#38BDF8' },  // New York
-        { lon: -0.1,  lat: 51.5, color: '#FDE047' },  // London
-        { lon: 8.5,   lat: 47.4, color: '#38BDF8' },  // Zurich
-        { lon: 55.3,  lat: 25.2, color: '#FBBF24' },  // Dubai
-        { lon: 103.8, lat: 1.3,  color: '#34D399' },  // Singapore
-        { lon: 104.9, lat: 11.5, color: '#FDE047' },  // Phnom Penh
-        { lon: 114.2, lat: 22.3, color: '#38BDF8' },  // Hong Kong
-        { lon: 139.7, lat: 35.7, color: '#38BDF8' },  // Tokyo
-        { lon: 151.2, lat: -33.9, color: '#34D399' }  // Sydney
-      ].map(h => ({ ...h, vec: llToVec(h.lon, h.lat) }));
-
-      const ARCS = [
-        [0, 1, '#38BDF8'], // NY <-> London
-        [1, 3, '#FBBF24'], // London <-> Dubai
-        [3, 4, '#34D399'], // Dubai <-> Singapore
-        [4, 5, '#FDE047'], // Singapore <-> Phnom Penh
-        [5, 6, '#38BDF8'], // Phnom Penh <-> HK
-        [6, 7, '#38BDF8'], // HK <-> Tokyo
-        [4, 8, '#34D399'], // Singapore <-> Sydney
-        [1, 2, '#FDE047'], // London <-> Zurich
-        [3, 5, '#FBBF24']  // Dubai <-> Phnom Penh
-      ].map(([a, b, color], idx) => {
-        const va = HUBS[a].vec, vb = HUBS[b].vec;
-        const pts = [];
-        const steps = 30;
-        for (let s = 0; s <= steps; s++) {
-          const u = s / steps;
-          const lx = va.x + (vb.x - va.x) * u;
-          const ly = va.y + (vb.y - va.y) * u;
-          const lz = va.z + (vb.z - va.z) * u;
-          const len = Math.hypot(lx, ly, lz) || 1;
-          const lift = 1 + Math.sin(u * Math.PI) * 0.22;
-          pts.push({ x: (lx / len) * lift, y: (ly / len) * lift, z: (lz / len) * lift });
-        }
-        return { pts, color, speed: 0.34 + idx * 0.035, offset: idx * 0.27 };
-      });
-
-      function resizeEarth() {
+      function resizeHolo() {
         const rect = stage.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -7554,356 +7668,187 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      window._resizeKairoEarth = resizeEarth;
-      resizeEarth();
-      window.addEventListener('resize', resizeEarth);
+      window._resizeKairoHolo = resizeHolo;
+      resizeHolo();
+      window.addEventListener('resize', resizeHolo);
 
-      canvas.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        canvas.setPointerCapture?.(e.pointerId);
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (dragging) {
-          const dx = e.clientX - lastX;
-          const dy = e.clientY - lastY;
-          rotY -= dx * 0.0075;
-          rotX = Math.max(-0.65, Math.min(0.65, rotX - dy * 0.005));
-          dragVelY = -dx * 0.003;
-          lastX = e.clientX;
-          lastY = e.clientY;
-        } else {
+      const homePage = document.getElementById('page-home');
+      if (homePage) {
+        homePage.addEventListener('mousemove', (e) => {
           const r = stage.getBoundingClientRect();
-          if (r.width && r.height) {
-            hover.tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.8)));
-            hover.ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.8)));
-          }
-        }
-      }, { passive: true });
-      window.addEventListener('pointerup', () => { dragging = false; });
-
-      function rotVec(v, cy, sy, cxRot, sxRot) {
-        const x1 = v.x * cy - v.z * sy;
-        const z1 = v.z * cy + v.x * sy;
-        const y2 = v.y * cxRot - z1 * sxRot;
-        const z2 = z1 * cxRot + v.y * sxRot;
-        return { x: x1, y: y2, z: z2 };
-      }
-
-      // Clip a rotated 3D polygon to front hemisphere (z >= 0) so continent fills/coastlines never wrap behind globe
-      function clipFrontPoly(rotatedPts) {
-        const out = [];
-        const n = rotatedPts.length;
-        for (let i = 0; i < n; i++) {
-          const cur = rotatedPts[i];
-          const nxt = rotatedPts[(i + 1) % n];
-          const cIn = cur.z >= 0;
-          const nIn = nxt.z >= 0;
-          if (cIn && nIn) {
-            out.push({ x: cur.x, y: cur.y, rim: false });
-          } else if (cIn && !nIn) {
-            out.push({ x: cur.x, y: cur.y, rim: false });
-            const u = cur.z / (cur.z - nxt.z);
-            const ix = cur.x + (nxt.x - cur.x) * u;
-            const iy = cur.y + (nxt.y - cur.y) * u;
-            const ilen = Math.hypot(ix, iy) || 1;
-            out.push({ x: ix / ilen, y: iy / ilen, rim: true });
-          } else if (!cIn && nIn) {
-            const u = cur.z / (cur.z - nxt.z);
-            const ix = cur.x + (nxt.x - cur.x) * u;
-            const iy = cur.y + (nxt.y - cur.y) * u;
-            const ilen = Math.hypot(ix, iy) || 1;
-            out.push({ x: ix / ilen, y: iy / ilen, rim: true });
-          }
-        }
-        return out;
-      }
-
-      function traceOrbitRing(cx, cyPos, rx, ry, tilt, half) {
-        ctx.save();
-        ctx.translate(cx, cyPos);
-        ctx.rotate(tilt);
-        ctx.beginPath();
-        if (half === 'back') ctx.ellipse(0, 0, rx, ry, 0, Math.PI, Math.PI * 2);
-        else ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
-        ctx.restore();
+          if (!r.width || !r.height) return;
+          mouse.tx = Math.max(-1, Math.min(1, ((e.clientX - (r.left + r.width / 2)) / (r.width * 0.65))));
+          mouse.ty = Math.max(-1, Math.min(1, ((e.clientY - (r.top + r.height / 2)) / (r.height * 0.65))));
+        });
+        homePage.addEventListener('mouseleave', () => { mouse.tx = 0; mouse.ty = 0; });
       }
 
       let t = 0;
       let animId = null;
 
-      function drawEarthFrame() {
+      function projectPoint(px, py, pz, cx, cy, baseR, rotY, rotX) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const x1 = px * cosY - pz * sinY;
+        const z1 = pz * cosY + px * sinY;
+
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const y2 = py * cosX - z1 * sinX;
+        const z2 = z1 * cosX + py * sinX;
+
+        const fov = 3.2;
+        const scale = fov / (fov - z2 * 0.72);
+        return {
+          x: cx + x1 * baseR * scale,
+          y: cy + y2 * baseR * scale,
+          z: z2,
+          scale
+        };
+      }
+
+      function drawHoloFrame() {
         if (document.hidden || width < 10 || height < 10) {
-          animId = requestAnimationFrame(drawEarthFrame);
+          animId = requestAnimationFrame(drawHoloFrame);
           return;
         }
-        t += 0.016;
-        if (!dragging) {
-          rotY -= 0.0026 - dragVelY;
-          dragVelY *= 0.92;
-        }
-        hover.x += (hover.tx - hover.x) * 0.05;
-        hover.y += (hover.ty - hover.y) * 0.05;
+        t += 0.014;
+        mouse.x += (mouse.tx - mouse.x) * 0.06;
+        mouse.y += (mouse.ty - mouse.y) * 0.06;
 
-        const curRotY = rotY - hover.x * 0.24;
-        const curRotX = rotX - hover.y * 0.16;
-        const cy = Math.cos(curRotY), sy = Math.sin(curRotY);
-        const cxr = Math.cos(curRotX), sxr = Math.sin(curRotX);
+        if (emblem) {
+          emblem.style.transform = `translate3d(${(mouse.x * 7).toFixed(2)}px, ${(Math.sin(t * 1.6) * 7 + mouse.y * 6).toFixed(2)}px, 0)`;
+        }
 
         ctx.clearRect(0, 0, width, height);
         const cx = width * 0.5;
-        const cyPos = height * 0.5;
-        const R = Math.min(width, height) * 0.41;
+        const cy = height * 0.5;
+        const globeR = Math.min(width, height) * 0.30;
 
-        // 0. Back half of orbital rings (behind Earth sphere)
-        const tilt1 = -0.34 + hover.x * 0.06;
-        traceOrbitRing(cx, cyPos, R * 1.24, R * 0.30, tilt1, 'back');
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        traceOrbitRing(cx, cyPos, R * 1.15, R * 0.24, 0.42 - hover.y * 0.05, 'back');
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.11)';
-        ctx.lineWidth = 0.9;
-        ctx.stroke();
-
-        // 1. Outer atmospheric Fresnel glow around Earth
-        const atmo = ctx.createRadialGradient(cx, cyPos, R * 0.78, cx, cyPos, R * 1.26);
-        atmo.addColorStop(0, 'rgba(56, 189, 248, 0.26)');
-        atmo.addColorStop(0.55, 'rgba(14, 165, 233, 0.10)');
-        atmo.addColorStop(1, 'transparent');
-        ctx.beginPath();
-        ctx.arc(cx, cyPos, R * 1.26, 0, Math.PI * 2);
-        ctx.fillStyle = atmo;
-        ctx.fill();
-
-        // 2. Dark 3D oceanic sphere body + sunlit specular shading
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cyPos, R, 0, Math.PI * 2);
-        const ocean = ctx.createRadialGradient(cx - R * 0.36, cyPos - R * 0.32, R * 0.08, cx, cyPos, R * 1.04);
-        ocean.addColorStop(0, 'rgba(22, 68, 122, 0.92)');
-        ocean.addColorStop(0.52, 'rgba(9, 27, 56, 0.95)');
-        ocean.addColorStop(1, 'rgba(3, 9, 22, 0.98)');
-        ctx.fillStyle = ocean;
-        ctx.fill();
-
-        ctx.clip();
-
-        // 3. Subtle latitude/longitude graticules on globe
-        ctx.lineWidth = 0.65;
-        for (let lon = -150; lon <= 180; lon += 30) {
+        // 1. Expanding ambient pulse waves
+        for (let p = 0; p < 2; p++) {
+          const progress = ((t * 0.28 + p * 0.5) % 1);
+          const waveR = globeR * (0.95 + progress * 0.75);
+          const waveAlpha = (1 - progress) * 0.16;
           ctx.beginPath();
-          let started = false;
-          for (let lat = -84; lat <= 84; lat += 6) {
-            const p = rotVec(llToVec(lon, lat), cy, sy, cxr, sxr);
-            if (p.z > -0.02) {
-              const px = cx + p.x * R;
-              const py = cyPos + p.y * R;
-              if (!started) { ctx.moveTo(px, py); started = true; }
-              else ctx.lineTo(px, py);
-            } else {
-              started = false;
-            }
-          }
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
-          ctx.stroke();
-        }
-        for (let lat = -60; lat <= 60; lat += 30) {
-          ctx.beginPath();
-          let started = false;
-          for (let lon = -180; lon <= 180; lon += 6) {
-            const p = rotVec(llToVec(lon, lat), cy, sy, cxr, sxr);
-            if (p.z > -0.02) {
-              const px = cx + p.x * R;
-              const py = cyPos + p.y * R;
-              if (!started) { ctx.moveTo(px, py); started = true; }
-              else ctx.lineTo(px, py);
-            } else {
-              started = false;
-            }
-          }
-          ctx.strokeStyle = lat === 0 ? 'rgba(251, 191, 36, 0.16)' : 'rgba(56, 189, 248, 0.08)';
+          ctx.arc(cx, cy, waveR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(251, 191, 36, ${waveAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.15;
           ctx.stroke();
         }
 
-        // 3b. Luminous translucent holographic continent silhouettes & coastlines
-        for (let c = 0; c < POLY_VECS.length; c++) {
-          const pv = POLY_VECS[c];
-          const rotPts = new Array(pv.length);
-          for (let k = 0; k < pv.length; k++) {
-            rotPts[k] = rotVec(pv[k], cy, sy, cxr, sxr);
-          }
-          const clipped = clipFrontPoly(rotPts);
-          if (clipped.length < 3) continue;
+        const rotY = t * 0.42 + mouse.x * 0.45;
+        const rotX = 0.22 + Math.sin(t * 0.35) * 0.08 - mouse.y * 0.35;
+
+        const projected = spherePoints.map((pt) => {
+          const pr = projectPoint(pt.x, pt.y, pt.z, cx, cy, globeR, rotY, rotX);
+          return { ...pt, ...pr };
+        }).sort((a, b) => a.z - b.z);
+
+        // 2. Back hemisphere points
+        for (const p of projected) {
+          if (p.z > 0.05) continue;
+          const depth = (p.z + 1) * 0.5;
+          const alpha = 0.10 + depth * 0.22;
           ctx.beginPath();
-          for (let k = 0; k < clipped.length; k++) {
-            const pt = clipped[k];
-            const prev = clipped[(k - 1 + clipped.length) % clipped.length];
-            const px = cx + pt.x * R;
-            const py = cyPos + pt.y * R;
-            if (k === 0) {
-              ctx.moveTo(px, py);
-            } else if (pt.rim && prev.rim) {
-              const a1 = Math.atan2(prev.y, prev.x);
-              const a2 = Math.atan2(pt.y, pt.x);
-              let diff = a2 - a1;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              ctx.arc(cx, cyPos, R, a1, a1 + diff, diff < 0);
-            } else {
-              ctx.lineTo(px, py);
-            }
-          }
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
+          ctx.arc(p.x, p.y, 1.05 * p.scale, 0, Math.PI * 2);
+          ctx.fillStyle = p.cyan ? `rgba(56, 189, 248, ${alpha.toFixed(2)})` : `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(56, 224, 255, 0.42)';
-          ctx.lineWidth = 1.05;
-          ctx.stroke();
         }
 
-        // 4. Geographic dot-matrix landmasses & oceans
-        for (let i = 0; i < earthDots.length; i++) {
-          const d = earthDots[i];
-          const p = rotVec(d, cy, sy, cxr, sxr);
-          if (p.z < -0.05) continue;
-          const depth = Math.max(0, (p.z + 0.05) / 1.05);
-          const sx = cx + p.x * R;
-          const syPos = cyPos + p.y * R;
-          if (!d.land) {
-            ctx.fillStyle = `rgba(56, 189, 248, ${(0.04 + depth * 0.07).toFixed(2)})`;
-            ctx.fillRect(sx - 0.6, syPos - 0.6, 1.2, 1.2);
+        // 3. Subtle rotating equatorial constellation meridian arcs
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(mouse.x * 0.12);
+        for (let m = 0; m < 2; m++) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, globeR * 1.03, globeR * (0.34 + m * 0.28), (m === 0 ? 0.38 : -0.45) + Math.sin(t * 0.3) * 0.05, 0, Math.PI * 2);
+          ctx.strokeStyle = m === 0 ? 'rgba(251, 191, 36, 0.14)' : 'rgba(56, 189, 248, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 4. Intersecting 3D tilted gyroscopic orbits + glowing comet particles
+        orbits.forEach((orb, idx) => {
+          const rx = globeR * orb.rxMul;
+          const ry = globeR * orb.ryMul;
+          const tiltAngle = orb.tiltZ + Math.sin(t * 0.32 + idx) * 0.08 + mouse.x * 0.08;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tiltAngle);
+
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = orb.color;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          for (let n = 0; n < orb.nodes; n++) {
+            const ang = t * orb.speed * 70 + (n * Math.PI * 2) / orb.nodes + idx * 1.4;
+            for (let tail = 5; tail >= 1; tail--) {
+              const ta = ang - Math.sign(orb.speed) * tail * 0.07;
+              const tx = Math.cos(ta) * rx;
+              const ty = Math.sin(ta) * ry;
+              ctx.beginPath();
+              ctx.arc(tx, ty, 2.8 - tail * 0.35, 0, Math.PI * 2);
+              ctx.fillStyle = idx === 1
+                ? `rgba(125, 211, 252, ${(0.28 - tail * 0.045).toFixed(2)})`
+                : `rgba(253, 230, 138, ${(0.32 - tail * 0.05).toFixed(2)})`;
+              ctx.fill();
+            }
+
+            const nx = Math.cos(ang) * rx;
+            const ny = Math.sin(ang) * ry;
+            const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, 13);
+            halo.addColorStop(0, orb.nodeColor);
+            halo.addColorStop(0.35, idx === 1 ? 'rgba(56, 189, 248, 0.45)' : 'rgba(251, 191, 36, 0.5)');
+            halo.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(nx, ny, 13, 0, Math.PI * 2);
+            ctx.fillStyle = halo;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(nx, ny, 2.7, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // 5. Front hemisphere points with specular sparkle
+        for (const p of projected) {
+          if (p.z <= 0.05) continue;
+          const depth = Math.min(1, p.z);
+          const twinkle = 0.78 + 0.22 * Math.sin(t * 2.6 + p.phase);
+          const radius = (p.bright ? 2.15 : 1.45) * p.scale * (0.85 + depth * 0.35);
+
+          if (p.bright) {
+            const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius * 4.2);
+            glow.addColorStop(0, p.cyan ? 'rgba(125, 211, 252, 0.55)' : 'rgba(253, 230, 138, 0.65)');
+            glow.addColorStop(1, 'transparent');
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, radius * 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = glow;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          if (p.cyan) {
+            ctx.fillStyle = `rgba(125, 211, 252, ${(0.55 + depth * 0.4) * twinkle})`;
+          } else if (p.bright) {
+            ctx.fillStyle = `rgba(255, 251, 235, ${(0.72 + depth * 0.28) * twinkle})`;
           } else {
-            const twinkle = 0.78 + 0.22 * Math.sin(t * 2.2 + d.phase);
-            const alpha = (0.34 + depth * 0.66) * twinkle;
-            const dotR = (d.gold ? 1.65 : 1.35) * (0.72 + depth * 0.36);
-            ctx.beginPath();
-            ctx.arc(sx, syPos, dotR, 0, Math.PI * 2);
-            ctx.fillStyle = d.gold
-              ? `rgba(253, 224, 71, ${alpha.toFixed(2)})`
-              : `rgba(56, 224, 255, ${alpha.toFixed(2)})`;
-            ctx.fill();
+            ctx.fillStyle = `rgba(251, 191, 36, ${(0.46 + depth * 0.45) * twinkle})`;
           }
-        }
-
-        // Inner Fresnel edge glow inside sphere
-        const innerRim = ctx.createRadialGradient(cx - R * 0.2, cyPos - R * 0.2, R * 0.62, cx, cyPos, R);
-        innerRim.addColorStop(0, 'transparent');
-        innerRim.addColorStop(1, 'rgba(56, 189, 248, 0.24)');
-        ctx.fillStyle = innerRim;
-        ctx.fillRect(cx - R, cyPos - R, R * 2, R * 2);
-
-        ctx.restore();
-
-        // Crisp atmospheric outer limb highlight
-        ctx.beginPath();
-        ctx.arc(cx, cyPos, R, 0, Math.PI * 2);
-        const rimGrad = ctx.createLinearGradient(cx - R, cyPos - R, cx + R, cyPos + R);
-        rimGrad.addColorStop(0, 'rgba(125, 211, 252, 0.72)');
-        rimGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.26)');
-        rimGrad.addColorStop(1, 'rgba(251, 191, 36, 0.45)');
-        ctx.strokeStyle = rimGrad;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        // 5. Front half of orbital rings + orbiting satellites
-        traceOrbitRing(cx, cyPos, R * 1.24, R * 0.30, tilt1, 'front');
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.26)';
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-
-        traceOrbitRing(cx, cyPos, R * 1.15, R * 0.24, 0.42 - hover.y * 0.05, 'front');
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.20)';
-        ctx.lineWidth = 1.0;
-        ctx.stroke();
-
-        const satAng = t * 0.58;
-        ctx.save();
-        ctx.translate(cx, cyPos);
-        ctx.rotate(tilt1);
-        const sxSat = Math.cos(satAng) * R * 1.24;
-        const sySat = Math.sin(satAng) * R * 0.30;
-        if (Math.sin(satAng) >= -0.15) {
-          const satGlow = ctx.createRadialGradient(sxSat, sySat, 0, sxSat, sySat, 9);
-          satGlow.addColorStop(0, '#FFFFFF');
-          satGlow.addColorStop(0.4, '#FDE047');
-          satGlow.addColorStop(1, 'transparent');
-          ctx.beginPath();
-          ctx.arc(sxSat, sySat, 9, 0, Math.PI * 2);
-          ctx.fillStyle = satGlow;
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // 6. Elevated 3D Global Market Arcs + Flying Light Packets
-        for (let a = 0; a < ARCS.length; a++) {
-          const arc = ARCS[a];
-          const proj = [];
-          let anyFront = false;
-          for (let s = 0; s < arc.pts.length; s++) {
-            const p = rotVec(arc.pts[s], cy, sy, cxr, sxr);
-            proj.push({ sx: cx + p.x * R, sy: cyPos + p.y * R, z: p.z });
-            if (p.z > 0.02) anyFront = true;
-          }
-          if (!anyFront) continue;
-          ctx.beginPath();
-          let drew = false;
-          for (let s = 0; s < proj.length; s++) {
-            if (proj[s].z > -0.02) {
-              if (!drew) { ctx.moveTo(proj[s].sx, proj[s].sy); drew = true; }
-              else ctx.lineTo(proj[s].sx, proj[s].sy);
-            } else {
-              drew = false;
-            }
-          }
-          ctx.strokeStyle = arc.color === '#FBBF24' || arc.color === '#FDE047'
-            ? 'rgba(251, 191, 36, 0.36)'
-            : 'rgba(56, 189, 248, 0.38)';
-          ctx.lineWidth = 1.25;
-          ctx.stroke();
-
-          // Flying trade pulse along arc
-          const u = (t * arc.speed + arc.offset) % 1;
-          const idx = Math.min(proj.length - 1, Math.floor(u * (proj.length - 1)));
-          const pt = proj[idx];
-          if (pt && pt.z > 0.04) {
-            const g = ctx.createRadialGradient(pt.sx, pt.sy, 0, pt.sx, pt.sy, 8.5);
-            g.addColorStop(0, '#FFFFFF');
-            g.addColorStop(0.4, arc.color);
-            g.addColorStop(1, 'transparent');
-            ctx.beginPath();
-            ctx.arc(pt.sx, pt.sy, 8.5, 0, Math.PI * 2);
-            ctx.fillStyle = g;
-            ctx.fill();
-          }
-        }
-
-        // 7. Pulsing Financial Hub Beacons
-        for (let h = 0; h < HUBS.length; h++) {
-          const hb = HUBS[h];
-          const p = rotVec(hb.vec, cy, sy, cxr, sxr);
-          if (p.z <= 0.08) continue;
-          const hx = cx + p.x * R;
-          const hy = cyPos + p.y * R;
-          const wave = ((t * 0.9 + h * 0.25) % 1);
-          ctx.beginPath();
-          ctx.arc(hx, hy, 2.5 + wave * 9.5, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(253, 224, 71, ${((1 - wave) * 0.58).toFixed(2)})`;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(hx, hy, 2.7, 0, Math.PI * 2);
-          ctx.fillStyle = hb.color;
           ctx.fill();
         }
 
-        animId = requestAnimationFrame(drawEarthFrame);
+        animId = requestAnimationFrame(drawHoloFrame);
       }
 
-      if (!animId) drawEarthFrame();
+      if (!animId) drawHoloFrame();
     }
 
     // =========================================================
@@ -10508,7 +10453,7 @@ ${endScr}</body></html>`;
     syncPageFromHash();
     updateLotResult();
     initNeuralMeshBackground();
-    initKairoEarthGlobe();
+    initKairoHoloCore();
     updateSessionAndCountdown();
     setInterval(updateSessionAndCountdown, 1000);
 
